@@ -1,7 +1,7 @@
 /* Service worker: guarda o jogo no aparelho para abrir offline.
    Todos os caminhos são relativos, então funciona em usuario.github.io/nome-do-repo/.
    Ao mudar qualquer arquivo do jogo, aumente o número de VERSION para forçar a atualização. */
-const VERSION = 'v5';
+const VERSION = 'v6';
 const CACHE = 'ilha-dos-bes-' + VERSION;
 
 const CORE = [
@@ -10,7 +10,7 @@ const CORE = [
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-192.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'
 ];
 // Fotos opcionais: se o arquivo não existir, é ignorado sem quebrar a instalação.
-const PHOTOS = [1, 2, 3, 4, 5].flatMap(n => ['jpg', 'jpeg', 'png', 'webp'].map(e => `./assets/fotos/lembranca${n}.${e}`));
+const PHOTOS = ['1', '2a', '2b', '3', '4', '5'].flatMap(n => ['jpg', 'jpeg', 'png', 'webp'].map(e => `./assets/fotos/lembranca${n}.${e}`));
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {

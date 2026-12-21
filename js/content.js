@@ -33,13 +33,18 @@ window.CONTENT = {
     },
     {
       id: "beijo",
-      titulo: "O primeiro beijo na areia",
-      foto: "assets/fotos/lembranca2.jpg",
-      legenda: "Busto de Tamandaré, João Pessoa",
+      titulo: "O primeiro beijo e o primeiro \"amei\"",
+      // Várias fotos: toque na foto para trocar. ratio = proporção da moldura (largura/altura).
+      fotos: [
+        { src: "assets/fotos/lembranca2b.jpg", legenda: "Depois do nosso primeiro encontro" },
+        { src: "assets/fotos/lembranca2a.jpg", legenda: "Abraços de despedida" }
+      ],
+      ratio: "9 / 8",
       texto:
         "Quando o sorvete acabou, fomos caminhar na areia, bem em frente ao mar, pertinho do Busto de Tamandaré. " +
-        "Sentamos ali mesmo, na areia, e demos o nosso primeiro beijo. " +
-        "Depois disso a gente nunca mais parou de se falar: cafés, praias, passeios… cada encontro era uma desculpa pra ver você de novo."
+        "Sentamos ali mesmo e demos o nosso primeiro beijo. Naquela noite, as mensagens vieram logo: \"foi melhor do que imaginei\", \"eu também achei\", \"tu é muito lindo, por fora e por dentro\". " +
+        "No começo a gente ainda não morava junto. Você passava uns dias comigo e depois voltava pra casa da sua mãe, de coração apertado, e eu ficava com o meu apertado também. " +
+        "Os abraços de despedida eram longos, daqueles que a gente não queria soltar. Cada encontro era uma desculpa pra ver você de novo."
     },
     {
       id: "namoro",

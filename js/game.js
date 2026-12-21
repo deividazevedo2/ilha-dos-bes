@@ -248,20 +248,31 @@
     state.memos[m.id] = true; save(); buildHud();
     $('memoCount').textContent = 'Lembrança ' + (idx + 1) + ' de 5';
     $('memoTitle').textContent = m.titulo;
-    $('memoCaption').textContent = m.legenda || '';
     $('memoText').textContent = m.texto;
     $('memoFig').style.transform = 'rotate(' + (idx % 2 ? 1.6 : -1.6) + 'deg)';
     const box = $('memoPhoto'); box.innerHTML = '';
-    const ph = () => {
-      box.innerHTML = '<div class="ph"><b>♥</b>Aqui vai uma foto nossa' + (DEV ? '<code>' + m.foto + '</code>' : '') + '</div>';
-    };
-    if (m.foto) {
+    const fotos = m.fotos || [{ src: m.foto, pos: m.fotoPos, legenda: m.legenda }];
+    box.style.aspectRatio = m.ratio || '';
+    const dots = $('memoDots'); dots.innerHTML = ''; dots.hidden = fotos.length < 2;
+    let cur = 0;
+    const show = (i) => {
+      cur = i; const f = fotos[i];
+      $('memoCaption').textContent = f.legenda || '';
+      [...dots.children].forEach((d, k) => d.classList.toggle('on', k === i));
+      const ph = () => {
+        box.innerHTML = '<div class="ph"><b>♥</b>Aqui vai uma foto nossa' + (DEV ? '<code>' + f.src + '</code>' : '') + '</div>';
+      };
+      if (!f.src) return ph();
       const img = new Image(); img.alt = m.titulo; img.draggable = false;
-      img.onload = () => { box.innerHTML = ''; box.appendChild(img); };
-      img.style.objectPosition = m.fotoPos || '50% 40%';
-      img.onerror = ph; img.src = m.foto;
+      img.onload = () => { if (cur === i) { box.innerHTML = ''; box.appendChild(img); } };
+      img.style.objectPosition = f.pos || '50% 40%';
+      img.onerror = ph; img.src = f.src;
       ph();
-    } else ph();
+    };
+    fotos.forEach((_, i) => { const d = document.createElement('i'); dots.appendChild(d); });
+    box.onclick = fotos.length > 1 ? () => { A.sfx('memo'); show((cur + 1) % fotos.length); } : null;
+    box.classList.toggle('multi', fotos.length > 1);
+    show(0);
     $('memo').hidden = false; $('memo').querySelector('.card').scrollTop = 0;
     mode = 'modal'; memoOpenAt = performance.now();
     A.sfx('memo');
