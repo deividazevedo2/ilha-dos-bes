@@ -11,7 +11,7 @@
 
   /* =========================== ESTADO / SALVAMENTO =========================== */
   function defaults() {
-    return { memos: {}, hearts: {}, items: {}, quests: {}, rewards: {}, pots: {}, pools: {}, cats: {}, lighted: false, chave: 0, avisou: false, finished: false, intro: false, uber: 0, visita: 0, started: false, sound: true, x: POI.start[0] * TILE, y: POI.start[1] * TILE, dir: 0 };
+    return { memos: {}, hearts: {}, items: {}, quests: {}, rewards: {}, pots: {}, pools: {}, cats: {}, lighted: false, alertaGatos: false, chave: 0, avisou: false, finished: false, intro: false, uber: 0, visita: 0, started: false, sound: true, x: POI.start[0] * TILE, y: POI.start[1] * TILE, dir: 0 };
   }
   let state = defaults();
   let memStore = null; // se localStorage falhar
@@ -313,7 +313,7 @@
     $('memo').hidden = true; mode = 'play';
     if (window.EXTRAS) EXTRAS.afterMemo();
     if (lastMemoId === 'mudanca' && state.visita === 0) setTimeout(startVisita, 1100);
-    if (lastMemoId === 'chile' && modalFirst) setTimeout(() => toast(C.npcs.cleide.urgente, 5200), 3600);
+    if (lastMemoId === 'chile' && modalFirst) setTimeout(showAlerta, 500);
     if (allDone() && !state.lighted) checkLight();
     else if (modalFirst) {
       if (memoCount() < NMEMO) toast('Lembrança guardada! ' + memoCount() + '/' + NMEMO + ' · outra lembrança surgiu pela ilha ✨', 3400);
@@ -343,6 +343,12 @@
     say('', C.portao_abriu, () => setTimeout(() => say('', C.farol_acendeu), 250));
   }
   $('memoClose').addEventListener('click', () => closeMemo());
+  /* aviso URGENTE no centro da tela, com botão FECHAR */
+  function showAlerta() {
+    if (state.alertaGatos || (state.quests.cleide || 0) > 0 || mode !== 'play') return;
+    $('alertaText').textContent = C.npcs.cleide.urgente; $('alerta').hidden = false; mode = 'alerta'; A.sfx('quest');
+  }
+  $('alertaClose').addEventListener('click', () => { $('alerta').hidden = true; if (mode === 'alerta') mode = 'play'; state.alertaGatos = true; save(); });
 
   /* =========================== FINAL =========================== */
   let hug = null;
@@ -470,7 +476,7 @@
     const nome = k === 'niko' ? 'Niko' : 'Gato';
     say(nome, ['Miau! 🐱', nome + ' saiu correndo de volta para casa.'], () => {
       const rem = remaining('cleide');
-      if (rem) toast('Falta ' + rem + ' gatinho'); else finishQuest('cleide');
+      if (rem) toast('Falta ' + rem + ' gatinho'); else toast('Os dois correram pra casa! Vá ver como eles estão 🏠', 4200);
     });
   }
   function collect(it) {
@@ -490,6 +496,7 @@
     if (mode === 'title') return;
     if (mode === 'dialog') return advanceDialog();
     if (mode === 'modal') return closeMemo();
+    if (mode === 'alerta') return $('alertaClose').click();
     if (mode === 'play' && cand) cand.use();
   }
 
@@ -591,7 +598,7 @@
     // fervedouros (Jalapão)
     if (questOn('ze')) for (const p of poolSpots) list.push({ y: p.y - 6, f: g => { g.drawImage(S.get('fervedouro', { done: !!state.pools[p.id] }), Math.round(p.x) - 14, Math.round(p.y) - 14); g.fillStyle = '#fff'; for (let k = 0; k < 3; k++) { const ph = (time * 1.6 + k * .37 + p.x) % 1; g.globalAlpha = 1 - ph; g.fillRect(Math.round(p.x) - 5 + k * 5, Math.round(p.y) - 10 - Math.round(ph * 7), 1, 1); } g.globalAlpha = 1; } });
     // vasos
-    for (const p of potSpots) list.push({ y: p.y, f: g => { shadow(g, p.x, p.y, 8); g.drawImage(S.get('vaso', { bloom: !!state.pots[p.id] }), Math.round(p.x) - 7, Math.round(p.y) - 15); } });
+    if (questOn('lala')) for (const p of potSpots) list.push({ y: p.y, f: g => { shadow(g, p.x, p.y, 8); g.drawImage(S.get('vaso', { bloom: !!state.pots[p.id] }), Math.round(p.x) - 7, Math.round(p.y) - 15); } });
     // gatos
     if (window.EXTRAS && state.finished) EXTRAS.collect(list);
     else for (const k of ['niko', 'gato']) {
@@ -675,9 +682,7 @@
     if (!s) {
       if (state.lighted) return state.finished ? null : [deivid.x, deivid.y - 8];
       if (allDone()) return state.chave === 1 ? [POI.farolFront[0] * TILE, POI.farolFront[1] * TILE - 8] : [npcById.albano.x, npcById.albano.y - 8];
-      let best = null, bd = 1e9;   // faltam só corações: aponta o mais próximo
-      for (const h of heartSpots) if (!state.hearts[h.id]) { const d = Math.hypot(h.x - P.x, h.y - P.y); if (d < bd) { bd = d; best = h; } }
-      return best ? [best.x, best.y - 10] : null;
+      return null;                  // só faltam corações: sem seta, o Júnior procura sozinho
     }
     if (memoAvail(s)) return [s.x, s.y - 8];
     const q = C.lembrancas[s.i].missao; if (!q) return null;
@@ -903,6 +908,7 @@
     if (state.uber === 1) toast(C.abertura.dirigir, 4500);
     else if (state.uber === 0 && state.intro) setTimeout(() => openPhone(), 400);
     if (state.uber === 2 && state.memos.mudanca && (state.visita === 0 || state.visita === 2)) setTimeout(startVisita, 700);
+    if (state.memos.chile && !state.alertaGatos && !(state.quests.cleide || 0)) setTimeout(showAlerta, 900);
     if (!state.intro) {
       state.intro = true; save();
       const lines = C.abertura.narrador.slice();

@@ -194,3 +194,8 @@ body.photo-mode #hud, body.photo-mode #btnMenu, body.photo-mode #btnCam, body.ph
 #painelTeste .card { width: min(94vw, 460px); max-height: 92%; }
 #painelTeste .btn { margin-top: 6px; padding: 10px 12px; font-size: 14px; }
 #painelTeste .teste-h { margin: 12px 0 2px !important; font-size: 13px !important; font-weight: 900 !important; color: var(--terra); text-align: left; text-transform: uppercase; }
+
+.alerta-card { width: min(90vw, 380px); border-color: #b3261e; text-align: center; }
+.alerta-card h2 { color: #b3261e; letter-spacing: .5px; }
+.alerta-card p { text-align: center; font-size: 18px; }
+.alerta-card .btn { background: #b3261e; }

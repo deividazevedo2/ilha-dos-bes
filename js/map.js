@@ -252,7 +252,7 @@
   const conchas = randomSpots(3, [T.SAND], { sep: 9, avoid: 3 });
   conchas.forEach((p, i) => { POI.items['concha' + (i + 1)] = p; });
   POI.items.sombrinha = randomSpots(1, gTipos, { avoid: 4 })[0];
-  POI.items.cenoura = randomSpots(1, [T.SNOW], { avoid: 3 })[0];
+  POI.items.cenoura = randomSpots(1, [T.SOIL], { avoid: 1.6, sep: 2 })[0];   // sempre dentro da horta (campo ao sul)
   POI.pots = randomSpots(3, [T.GRASS], { sep: 7, avoid: 4 });
   POI.pools = randomSpots(3, [T.ORANGE], { sep: 5, avoid: 3, clear: 1 });
   const gatos = randomSpots(2, gTipos.concat([T.PATH]), { sep: 14, avoid: 4, far: [20.5, 21], farD: 10 });

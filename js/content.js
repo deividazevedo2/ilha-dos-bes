@@ -280,14 +280,15 @@ window.CONTENT = {
         "URGENTE! Alguém deixou a porta da nossa casa aberta e Niko e Gato fugiram!",
         "Procure por eles pela ilha e traga-os de volta pra casa! Um é rajadinho, de olhos amarelos. O outro é tricolor: branco, marrom e preto."
       ],
-      andamento: ["Niko e Gato ainda estão soltos pela ilha. Faltam {faltam}. Procure nos cantinhos mais escondidos!"],
+      andamento: ["Niko e Gato ainda estão soltos pela ilha. Faltam {faltam}. Procure nos cantinhos mais escondidos!", "(Quando os dois voltarem pra casa, é só vir aqui conferir.)"],
       fim: [
-        "Os dois voltaram! Niko e Gato já estão de volta na varanda, dormindo como se nada tivesse acontecido. 🐱🐱",
+        "Você abre a porta e… Niko e Gato estão aqui, a salvo! Os dois correram direto pra casa e já estão dormindo na varanda. 🐱🐱",
+        "A porta agora está bem fechada. Nunca mais vai ficar aberta!",
         "Mas… algo brilhou aqui na frente da nossa casa. Parece uma lembrança! ✨"
       ],
       bloqueado: ["Nossa casa. Dois cantinhos de trabalho lado a lado e os melhores colegas do mundo.", "(Aqui sempre cheira a café e tem pelo de gato no sofá.)"],
       depois: ["Niko e Gato estão dormindo na varanda, igual anjinhos. 🐱🐱"],
-      urgente: "URGENTE! Algo aconteceu lá na nossa casa. Corra pra lá! 🏠"
+      urgente: "Algo aconteceu lá em casa! Alguém deixou a porta aberta e precisamos correr pra lá agora. 🏠"
     },
     ze: {
       nome: "Seu Zé",
