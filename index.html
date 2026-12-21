@@ -101,6 +101,28 @@
     </div>
   </div>
 
+  <!-- Celular: chamar o Uber (abertura) -->
+  <div id="phone" class="overlay" hidden>
+    <div class="phone">
+      <div class="phone-top"><span id="phTitle">Uber</span></div>
+      <div id="phA" class="ph-screen">
+        <div class="ph-q" id="phQ"></div>
+        <div class="ph-dest"><span class="ph-pin">📍</span><div><b id="phDest"></b><small id="phDestSub"></small></div></div>
+        <button id="phAsk" class="btn big"></button>
+      </div>
+      <div id="phB" class="ph-screen" hidden>
+        <div class="ph-spin"></div>
+        <div class="ph-q" id="phSearch"></div>
+      </div>
+      <div id="phC" class="ph-screen" hidden>
+        <div class="ph-q" id="phFound"></div>
+        <div class="ph-driver"><canvas id="phAvatar" width="48" height="48"></canvas><div><b id="phName"></b> <span class="ph-star">★ 5,0</span><small id="phCar"></small></div></div>
+        <div class="ph-joke" id="phJoke"></div>
+        <button id="phGo" class="btn big"></button>
+      </div>
+    </div>
+  </div>
+
   <!-- Confirmação -->
   <div id="confirm" class="overlay" hidden>
     <div class="card menu-card">

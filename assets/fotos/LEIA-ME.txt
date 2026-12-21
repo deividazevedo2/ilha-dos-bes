@@ -2,12 +2,14 @@ ESPAÇO DAS FOTOS DAS LEMBRANÇAS
 ================================
 Coloque aqui as fotos, com EXATAMENTE estes nomes:
 
-  lembranca1.jpg   A casquinha e o nariz sujo   (Chiquinho Sorvetes)
-  lembranca2.jpg   O primeiro beijo na areia    (Busto de Tamandaré)
-  lembranca3.jpg   Rua da Aurora                (pedido de namoro, Recife)
-  lembranca4.jpg   O anel na areia              (pedido de casamento)
-  lembranca5.jpg   Nossa vida: casa, gatos e estrada
+  lembranca1.jpg    1. A casquinha e o nariz sujo   (Chiquinho Sorvetes)
+  lembranca2b.jpg   2. Primeiro beijo: print das mensagens
+  lembranca2a.jpg   2. Primeiro beijo: abraço de despedida (toque na foto para trocar)
+  lembranca3.jpg    3. Rua da Aurora / Carnaval em Recife
+  lembranca4.jpg    4. O anel na areia
+  lembranca4b.jpg   4. Nossa casa, nossa família (com Niko e Gato)
+  lembranca5.jpg    5. A primeira neve (Chile)   <-- AINDA FALTA ESTA
 
 Dicas: formato horizontal (4:3), ~900 px de largura, até ~300 KB cada.
 Enquanto o arquivo não existir, o jogo mostra a moldura "Aqui vai uma foto nossa".
-Depois de trocar as fotos, aumente VERSION em sw.js (ex.: 'v2') para o celular baixar as novas.
+Depois de trocar as fotos, aumente VERSION em sw.js para o celular baixar as novas.

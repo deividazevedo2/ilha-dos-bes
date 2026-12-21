@@ -10,7 +10,35 @@ window.CONTENT = {
   /* ---------- Tela inicial ---------- */
   titulo: "Rumo ao Farol, Bê",                       // ✏️ EDITE AQUI: nome do jogo
   subtitulo: "Uma aventura para o Júnior",      // ✏️ EDITE AQUI
-  dica_inicio: "Explore a ilha, ajude os moradores e encontre as 5 lembranças da nossa história.",
+  dica_inicio: "Explore a ilha, ajude os moradores e encontre as 5 lembranças da nossa história, na ordem em que aconteceram.",
+
+  /* ---------- Abertura: casa da mãe, Uber e a viagem até a Chiquinho ---------- */
+  abertura: {
+    narrador: [
+      "Júnior, esta ilha foi feita pra você. 💙",
+      "Hoje você tem um encontro: vai tomar sorvete na Chiquinho Sorvetes com um rapaz que conheceu pelo Tinder.",
+      "Você está na casa da sua mãe. Que tal chamar um Uber?"
+    ],
+    celular: {
+      titulo: "Uber",
+      pergunta: "Para onde vamos?",
+      destino: "Chiquinho Sorvetes",
+      destinoSub: "Busto de Tamandaré, João Pessoa",
+      pedir: "Pedir carro",
+      buscando: "Procurando motorista por perto…",
+      achou: "Motorista encontrado!",
+      motorista: "Júnior",
+      carro: "Carro azul-marinho · chegando agora",
+      piada: "Ué… o motorista é você! 😅",
+      entrar: "Entrar no carro"
+    },
+    dirigir: "Dirija até a Chiquinho Sorvetes! Siga a seta 🍦",
+    chegada: [
+      "Chegou! Dá pra sentir o cheirinho de casquinha no ar. 🍦",
+      "Tem um rapaz te esperando ali na frente do mar… mas primeiro, fale com o Seu Chiquinho."
+    ],
+    casaMae: ["A casa da sua mãe. Sempre que você ia embora daqui, o coração apertava um pouquinho. 💜"]
+  },
 
   /* ---------- As 5 lembranças ----------
      foto: caminho da imagem dentro do repositório.
@@ -27,6 +55,7 @@ window.CONTENT = {
       legenda: "Chiquinho Sorvetes, João Pessoa",
       texto:
         "A gente se conheceu pelo Tinder e marcou de tomar um sorvete na Chiquinho Sorvetes. " +
+        "Você saiu da casa da sua mãe de Uber e a gente se encontrou ali, de frente pro mar. " +
         "Cada um pegou a sua casquinha e sentamos bem em frente à sorveteria. " +
         "Você abocanhou o sorvete e sujou o nariz — e eu, sentado de frente pra você, limpei. " +
         "Você achou tão fofo que lembra até hoje. Eu também lembro, Bê. Foi ali que tudo começou."
@@ -54,31 +83,32 @@ window.CONTENT = {
       legenda: "Carnaval em Recife",
       texto:
         "Viajamos pra Recife pro Carnaval e, na Rua da Aurora, você se ajoelhou e me pediu em namoro. " +
-        "Eu aceitei na hora, com o coração disparado. " +
-        "Pouco tempo depois a gente já estava morando junto, e o nosso cantinho virou lar."
+        "Eu aceitei na hora, com o coração disparado, no meio da folia e das sombrinhas coloridas de frevo."
     },
     {
       id: "casamento",
-      titulo: "O anel na areia",
-      foto: "assets/fotos/lembranca4.jpg",
-      fotoPos: "50% 75%",
-      legenda: "Praia — o dia do pedido",
+      titulo: "O anel na areia e o nosso lar",
+      fotos: [
+        { src: "assets/fotos/lembranca4.jpg", pos: "50% 75%", legenda: "Praia: o dia do pedido" },
+        { src: "assets/fotos/lembranca4b.jpg", pos: "50% 20%", legenda: "Nossa casa, nossa família" }
+      ],
       texto:
         "Num outro dia, ainda antes de morarmos juntos, eu levei um anel até a areia da praia e pedi você em casamento. " +
-        "Você aceitou. " +
-        "Foi o meu \"sim\" mais bonito: a gente na beira do mar, e a vida inteira pela frente."
+        "Você aceitou. Foi o meu \"sim\" mais bonito: a gente na beira do mar, e a vida inteira pela frente. " +
+        "Pouco depois, fomos morar juntos, e o nosso cantinho virou lar. " +
+        "O Niko e o Gato viraram nossos filhos, e a casa ficou completa."
     },
     {
-      id: "vida",
-      titulo: "Nossa vida: casa, gatos e estrada",
-      foto: "assets/fotos/lembranca5.jpg",
-      fotoPos: "50% 20%",        // enquadramento da foto na moldura (x% y%); ajuste se cortar algo importante
-      legenda: "Chile, Jalapão, Tabatinga, Natal, Recife…",
+      id: "chile",
+      titulo: "A primeira neve",
+      foto: "assets/fotos/lembranca5.jpg",       // ✏️ EDITE AQUI: foto de vocês na neve do Chile
+      fotoPos: "50% 30%",
+      legenda: "Chile, a nossa primeira viagem juntos pra fora do país",
       texto:
-        "O Niko e o Gato viraram nossos filhos, e a casa ficou completa. " +
-        "A gente ama viajar: Jalapão, Recife, Natal, Tabatinga, e o Chile, a sua primeira viagem internacional, onde você conheceu a neve pela primeira vez. " +
-        "Compramos o nosso primeiro carro. Trabalhamos lado a lado, em casa, no mesmo escritório. " +
-        "Hoje somos muito mais que companheiros: somos o braço direito um do outro."
+        "O Chile foi a sua primeira viagem internacional, e o dia em que você conheceu a neve pela primeira vez. " +
+        "A gente fez passeio atrás de passeio e eu amei estar do seu lado em cada um deles. " +
+        "Depois vieram Jalapão, Recife, Natal, Tabatinga, o nosso primeiro carro… " +
+        "A gente trabalha lado a lado, em casa, no mesmo escritório, e hoje somos muito mais que companheiros: somos o braço direito um do outro."
     }
   ],
 
@@ -112,7 +142,8 @@ window.CONTENT = {
       andamento: ["Já achou as conchas? Procure na areia, pela orla. Faltam {faltam}."],
       fim: [
         "Você achou todas! Tome uma casquinha por conta da casa.",
-        "Mas cuidado com o nariz… 😉"
+        "Mas cuidado com o nariz… 😉",
+        "Ah, e olha só: algo brilhou ali perto das cadeirinhas da sorveteria. Parece uma lembrança sua! ✨"
       ],
       depois: ["Casquinha boa é a que a gente divide com quem ama."]
     },
@@ -179,7 +210,7 @@ window.CONTENT = {
       nome: "Seu Albano",
       antes: [
         "Sou o faroleiro. O farol está apagado e o portão, trancado.",
-        "Ele só acende quando as 5 lembranças forem encontradas. Procure os brilhos azuis espalhados pela ilha!"
+        "Ele só acende quando as 5 lembranças forem encontradas. Procure os brilhos azuis pela ilha: eles aparecem um de cada vez, na ordem em que tudo aconteceu!"
       ],
       depois: ["O farol acendeu! Vá logo: tem alguém esperando por você lá em cima."]
     }

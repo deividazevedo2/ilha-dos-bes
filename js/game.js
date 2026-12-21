@@ -9,14 +9,19 @@
 
   /* =========================== ESTADO / SALVAMENTO =========================== */
   function defaults() {
-    return { memos: {}, hearts: {}, items: {}, quests: {}, rewards: {}, pots: {}, cats: {}, lighted: false, finished: false, intro: false, started: false, sound: true, x: POI.start[0] * TILE, y: POI.start[1] * TILE, dir: 0 };
+    return { memos: {}, hearts: {}, items: {}, quests: {}, rewards: {}, pots: {}, cats: {}, lighted: false, finished: false, intro: false, uber: 0, started: false, sound: true, x: POI.start[0] * TILE, y: POI.start[1] * TILE, dir: 0 };
   }
   let state = defaults();
   let memStore = null; // se localStorage falhar
+  // saves antigos: sem abertura de Uber; lembrança 'vida' virou 'chile'
+  function migrate(saved) {
+    if (saved.uber === undefined && saved.intro) state.uber = 2;
+    if (state.memos && state.memos.vida) { delete state.memos.vida; state.memos.chile = true; }
+  }
   function load() {
     try {
       const raw = localStorage.getItem(SAVE_KEY);
-      if (raw) { const o = JSON.parse(raw); if (o && o.v === 1) state = Object.assign(defaults(), o.d); }
+      if (raw) { const o = JSON.parse(raw); if (o && o.v === 1) { state = Object.assign(defaults(), o.d); migrate(o.d); } }
     } catch (e) { if (memStore) state = Object.assign(defaults(), memStore); }
   }
   function save() {
@@ -286,7 +291,7 @@
     if (memoCount() >= 5 && !state.lighted) {
       state.lighted = true; save(); A.sfx('light'); M.farol.variant = { lit: true };
       setTimeout(() => say('', C.farol_acendeu), 350);
-    } else if (modalFirst) toast('Lembrança guardada! ' + memoCount() + '/5');
+    } else if (modalFirst) toast('Lembrança guardada! ' + memoCount() + '/5' + (memoCount() < 5 ? ' · outra lembrança surgiu pela ilha ✨' : ''), 3400);
   }
   $('memoClose').addEventListener('click', () => closeMemo());
 
@@ -340,6 +345,7 @@
     placaViagens: () => say('Placa', ['Chile ❄️  ·  Jalapão 🌾  ·  Natal  ·  Recife  ·  Rio de Janeiro  ·  Tabatinga', 'E o próximo destino ainda está por vir…'])
   };
   const MEMO_IDS = C.lembrancas.map(l => l.id);
+  const memoAvail = s => !!state.memos[s.id] || (s.i === 0 ? state.quests.chico === 2 : !!state.memos[MEMO_IDS[s.i - 1]]);
   const memoSpots = MEMO_IDS.map((id, i) => ({ id, i, x: POI.spots[id][0] * TILE, y: POI.spots[id][1] * TILE }));
   const potSpots = POI.pots.map((p, i) => ({ id: 'pot' + i, x: p[0] * TILE, y: p[1] * TILE }));
   const catSpots = { niko: { x: POI.cats.niko[0] * TILE, y: POI.cats.niko[1] * TILE }, gato: { x: POI.cats.gato[0] * TILE, y: POI.cats.gato[1] * TILE } };
@@ -348,13 +354,15 @@
   const itemSpots = Object.keys(POI.items).map(id => ({ id, x: POI.items[id][0] * TILE, y: POI.items[id][1] * TILE }));
 
   function interactables() {
+    if (state.uber === 1) return [];
     const out = [];
     for (const n of npcList) out.push({ x: n.x, y: n.y, r: 22, label: 'Falar', use: () => talkNpc(n.id) });
     out.push({ x: gelinho.x, y: gelinho.y, r: 22, label: 'Falar', use: () => talkQuest('gelinho') });
-    for (const s of memoSpots) out.push({ x: s.x, y: s.y, r: 20, label: 'Lembrança', use: () => openMemo(s.i), prio: 2 });
+    for (const s of memoSpots) if (memoAvail(s)) out.push({ x: s.x, y: s.y, r: 20, label: 'Lembrança', use: () => openMemo(s.i), prio: 2 });
     for (const p of potSpots) if (!state.pots[p.id] && questOn('lala')) out.push({ x: p.x, y: p.y, r: 18, label: 'Cuidar', use: () => carePot(p.id) });
     for (const k of ['niko', 'gato']) if (!state.cats[k] && questOn('cleide')) out.push({ x: catSpots[k].x, y: catSpots[k].y, r: 20, label: 'Pegar', use: () => findCat(k) });
     out.push({ x: 20.5 * TILE, y: 20.6 * TILE, r: 16, label: 'Abrir', use: () => doorHome() });
+    out.push({ x: 6.5 * TILE, y: 20.6 * TILE, r: 16, label: 'Abrir', use: () => say('Casa da mãe', C.abertura.casaMae) });
     const placaRua = M.allObjects.find(o => o.id === 'placaRua'), placaV = M.allObjects.find(o => o.id === 'placaViagens');
     if (placaRua) out.push({ x: (placaRua.tx + 0.5) * TILE, y: (placaRua.ty + 1.6) * TILE, r: 18, label: 'Ler', use: SIGN.placaRua });
     if (placaV) out.push({ x: (placaV.tx + 1) * TILE, y: (placaV.ty + 1.6) * TILE, r: 20, label: 'Ler', use: SIGN.placaViagens });
@@ -427,12 +435,14 @@
     if (mode === 'play') {
       const [ix, iy] = inputVec();
       if (ix || iy) {
-        const sp = 58 * dt;
+        const sp = (state.uber === 1 ? 105 : 58) * dt;
+        if (ix) P.carFlip = ix < 0;
         tryMove(ix * sp, 0); tryMove(0, iy * sp);
         P.moving = true;
         P.dir = Math.abs(ix) > Math.abs(iy) ? (ix < 0 ? 2 : 3) : (iy < 0 ? 1 : 0);
         P.anim += dt;
       } else P.anim = 0;
+      if (state.uber === 1 && Math.hypot(P.x - npcById.chico.x, P.y - npcById.chico.y) < 36) arrive();
       // coleta automática
       for (const h of heartSpots) if (!state.hearts[h.id] && Math.hypot(P.x - h.x, (P.y - 6) - h.y) < 11) collectHeart(h);
       for (const it of itemSpots) if (!state.items[it.id] && questOn(ITEM_INFO[it.id].quest) && Math.hypot(P.x - it.x, (P.y - 6) - it.y) < 11) collect(it);
@@ -512,12 +522,13 @@
     // corações
     for (const h of heartSpots) if (!state.hearts[h.id]) list.push({ y: h.y - 6, f: g => { const bob = Math.round(Math.sin(time * 3 + h.x) * 1.5); shadow(g, h.x, h.y, 7); g.drawImage(heartSpr, Math.round(h.x - 6), Math.round(h.y - 14 + bob)); } });
     // lembranças (brilhos)
-    for (const s of memoSpots) list.push({ y: s.y - 4, f: g => drawSpot(g, s) });
+    for (const s of memoSpots) if (memoAvail(s)) list.push({ y: s.y - 4, f: g => drawSpot(g, s) });
     // Deivid
     const showD = state.lighted || memoCount() >= 5;
     if (showD && !hug) list.push({ y: deivid.y, f: g => drawPerson(g, 'deivid', deivid.x, deivid.y, 2, Math.floor(time * 1.5) % 2 ? 0 : 2) });
     // jogador
-    if (!hug) list.push({ y: P.y, f: g => { const fr = P.moving ? [1, 0, 3, 2][Math.floor(P.anim / 0.11) % 4] : 0; drawPerson(g, 'junior', P.x, P.y, P.dir, fr); } });
+    if (!hug && state.uber === 1) list.push({ y: P.y, f: g => drawCar(g) });
+    else if (!hug) list.push({ y: P.y, f: g => { const fr = P.moving ? [1, 0, 3, 2][Math.floor(P.anim / 0.11) % 4] : 0; drawPerson(g, 'junior', P.x, P.y, P.dir, fr); } });
     else list.push({ y: deivid.y, f: g => drawHug(g) });
     list.sort((a, b) => a.y - b.y);
     for (const e of list) e.f(ctx);
@@ -538,6 +549,8 @@
       else { ctx.fillStyle = p.c; ctx.fillRect(Math.round(p.x), Math.round(p.y), 2, 2); }
     }
     ctx.globalAlpha = 1;
+
+    drawGuide();
 
     // luz do farol (entardecer + feixes)
     if (memoCount() >= 5) {
@@ -560,6 +573,61 @@
       ctx.restore();
     }
   }
+
+  function drawCar(g) {
+    const car = S.get('carro'), bob = P.moving ? Math.round(Math.sin(time * 30) * 0.6) : 0;
+    shadow(g, P.x, P.y, 30);
+    g.save();
+    if (P.carFlip) { g.translate(Math.round(P.x) + 18, 0); g.scale(-1, 1); g.drawImage(car, 0, Math.round(P.y) - 20 + bob); }
+    else g.drawImage(car, Math.round(P.x) - 18, Math.round(P.y) - 20 + bob);
+    g.restore();
+  }
+  // seta na borda da tela apontando para o destino (Chiquinho ao dirigir; próxima lembrança depois)
+  function guideTarget() {
+    if (state.uber === 1) return [npcById.chico.x, npcById.chico.y - 6];
+    if (mode !== 'play') return null;
+    const s = memoSpots.find(m => memoAvail(m) && !state.memos[m.id]);
+    return s ? [s.x, s.y - 8] : null;
+  }
+  function drawGuide() {
+    const t = guideTarget(); if (!t) return;
+    const cx = Math.round(cam.x), cy = Math.round(cam.y);
+    const px = t[0] - cx, py = t[1] - cy, L = 14, R = vw - 14, T = 40, B = vh - 68;
+    if (px > L && px < R && py > T && py < B) return;
+    const mx = vw / 2, my = (T + B) / 2, dx = px - mx, dy = py - my;
+    const k = Math.min(dx ? ((dx > 0 ? R : L) - mx) / dx : 1e9, dy ? ((dy > 0 ? B : T) - my) / dy : 1e9);
+    const ex = mx + dx * k, ey = my + dy * k, a = Math.atan2(dy, dx), pulse = 1 + Math.sin(time * 7) * 0.15;
+    ctx.save(); ctx.translate(ex + cx, ey + cy); ctx.rotate(a); ctx.scale(pulse, pulse);
+    ctx.globalAlpha = 0.9; ctx.fillStyle = '#f4d35e'; ctx.strokeStyle = '#14213d'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(8, 0); ctx.lineTo(-5, -6); ctx.lineTo(-2, 0); ctx.lineTo(-5, 6); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+  function arrive() {
+    state.uber = 2; save(); P.moving = false; P.dir = 0;
+    A.sfx('quest');
+    for (let i = 0; i < 12; i++) spawn('heart', P.x + Math.random() * 20 - 10, P.y - 10, true);
+    say('', C.abertura.chegada);
+  }
+  /* --- celular: chamar o Uber --- */
+  function openPhone() {
+    const T = C.abertura.celular;
+    $('phTitle').textContent = T.titulo; $('phQ').textContent = T.pergunta; $('phDest').textContent = T.destino; $('phDestSub').textContent = T.destinoSub;
+    $('phAsk').textContent = T.pedir; $('phSearch').textContent = T.buscando; $('phFound').textContent = T.achou;
+    $('phName').textContent = T.motorista; $('phCar').textContent = T.carro; $('phJoke').textContent = T.piada; $('phGo').textContent = T.entrar;
+    const av = $('phAvatar').getContext('2d'), spr = S.personSprite('junior', 0, 0);
+    av.clearRect(0, 0, 48, 48); av.imageSmoothingEnabled = false;
+    const sc2 = Math.floor(48 / spr.height * 2) / 2 || 1; av.drawImage(spr, Math.round((48 - spr.width * sc2) / 2), 48 - Math.round(spr.height * sc2) + 4, Math.round(spr.width * sc2), Math.round(spr.height * sc2));
+    $('phA').hidden = false; $('phB').hidden = true; $('phC').hidden = true;
+    $('phone').hidden = false; mode = 'phone';
+  }
+  $('phAsk').addEventListener('click', () => {
+    $('phA').hidden = true; $('phB').hidden = false; A.sfx('blip');
+    setTimeout(() => { $('phB').hidden = true; $('phC').hidden = false; A.sfx('item'); }, 1700);
+  });
+  $('phGo').addEventListener('click', () => {
+    $('phone').hidden = true; state.uber = 1; P.carFlip = false; save(); mode = 'play'; A.sfx('item');
+    toast(C.abertura.dirigir, 4500);
+  });
 
   function drawSpot(g, s) {
     const found = !!state.memos[s.id];
@@ -698,10 +766,14 @@
     setTimeout(() => { $('title').hidden = true; }, 520);
     $('hud').hidden = false; $('btnMenu').hidden = false; $('controls').hidden = false;
     state.started = true; save();
-    mode = 'play'; time = 0;
+    mode = state.uber === 0 ? 'cutscene' : 'play'; time = 0;
+    if (state.uber === 1) toast(C.abertura.dirigir, 4500);
+    else if (state.uber === 0 && state.intro) setTimeout(openPhone, 400);
     if (!state.intro) {
       state.intro = true; save();
-      setTimeout(() => say('', ['Júnior, esta ilha foi feita pra você. 💙', 'Explore, converse com os moradores e encontre as 5 lembranças — os brilhos azuis espalhados pelo mapa.', document.body.classList.contains('mouse') ? 'Use WASD ou as setas para andar e E (ou Enter) para interagir.' : 'Use o joystick para andar e o botão ♥ para interagir.']), 500);
+      const lines = C.abertura.narrador.slice();
+      lines.splice(2, 0, document.body.classList.contains('mouse') ? 'Use WASD ou as setas para andar e E (ou Enter) para interagir.' : 'Use o joystick para andar e o botão ♥ para interagir.');
+      setTimeout(() => say('', lines, openPhone), 500);
     }
   }
   $('btnStart').addEventListener('click', start);
@@ -718,7 +790,7 @@
   window.__ilha = {
     get state() { return state; }, get mode() { return mode; }, P, M, C, QUESTS, remaining, memoCount, heartCount, TOTAL_HEARTS,
     tp(tx, ty) { P.x = tx * TILE; P.y = ty * TILE; cam.x = P.x; cam.y = P.y; }, action, start, save, load,
-    get cand() { return cand; }, questOn, interactables, boxBlocked, memoSpots, itemSpots, heartSpots, potSpots, catSpots, npcList, gelinho, deivid, say, openMemo, closeMemo, openLetter, TILE,
+    get cand() { return cand; }, questOn, memoAvail, openPhone, arrive, interactables, boxBlocked, memoSpots, itemSpots, heartSpots, potSpots, catSpots, npcList, gelinho, deivid, say, openMemo, closeMemo, openLetter, TILE,
     reload() { load(); }, get hug() { return hug; }
   };
 })();

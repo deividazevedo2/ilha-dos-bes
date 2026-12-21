@@ -1,5 +1,7 @@
 # 🏝️ Rumo ao Farol, Bê
 
+> **Ordem da aventura:** Júnior começa na casa da mãe, chama um Uber (e dirige ele mesmo) até a Chiquinho Sorvetes, ajuda o Seu Chiquinho e então as lembranças surgem uma de cada vez, na ordem em que aconteceram: sorvete → primeiro beijo → Carnaval → anel e lar → Chile → farol.
+
 Um jogo de exploração em pixel art, feito com amor para o Júnior.
 HTML + CSS + JavaScript puro, **sem build**, instalável como aplicativo (PWA) e com suporte offline.
 
@@ -31,10 +33,10 @@ Coloque as imagens na pasta **`assets/fotos/`** com exatamente estes nomes:
 | Lembrança | Arquivo |
 |---|---|
 | 1. A casquinha e o nariz sujo | `assets/fotos/lembranca1.jpg` |
-| 2. O primeiro beijo na areia | `assets/fotos/lembranca2.jpg` |
-| 3. Rua da Aurora | `assets/fotos/lembranca3.jpg` |
-| 4. O anel na areia | `assets/fotos/lembranca4.jpg` |
-| 5. Nossa vida: casa, gatos e estrada | `assets/fotos/lembranca5.jpg` |
+| 2. O primeiro beijo e o primeiro "amei" (2 fotos: mensagens e abraço) | `lembranca2b.jpg` e `lembranca2a.jpg` |
+| 3. Rua da Aurora (Carnaval em Recife) | `assets/fotos/lembranca3.jpg` |
+| 4. O anel na areia e o nosso lar (2 fotos) | `lembranca4.jpg` e `lembranca4b.jpg` |
+| 5. A primeira neve (Chile) | `assets/fotos/lembranca5.jpg` ← **falta enviar** |
 
 - Tamanho ideal: ~900 px de largura, até ~300 KB cada (formato horizontal 4:3 fica melhor).
 - Enquanto uma foto não existir, o jogo mostra uma moldura "Aqui vai uma foto nossa ♥". Para ver o nome do arquivo esperado dentro da moldura, abra o jogo com `?dev` no final do endereço.
