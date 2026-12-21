@@ -92,6 +92,9 @@ window.CONTENT = {
       "De lá pra cá teve café, praia, Carnaval em Recife, neve no Chile, estrada, dois gatos que viraram nossos filhos e uma casa que a gente foi montando do nosso jeito, com o seu olhar de designer em cada cantinho.",
       "Eu trabalho do seu lado, sonho do seu lado e acordo do seu lado. Você é meu braço direito, meu melhor amigo e o meu lugar favorito no mundo.",
       "Obrigado por cada viagem, por cada risada, por cada \"vai dar certo\" e por me escolher todos os dias.",
+      "E o melhor é que a nossa história ainda está no começo. Eu quero muito mais com você: mais viagens, mais manhãs de café lado a lado, mais cantinhos da nossa casa pra você transformar, mais gatinhos bagunçando tudo.",
+      "É com você que eu quero envelhecer. Quero ver o seu cabelo ficar branquinho, rir das mesmas piadas pela milésima vez e continuar te achando a pessoa mais linda do mundo. Quero viver com você o resto dos meus dias.",
+      "Porque eu sou, e vou ser pra sempre, eternamente apaixonado por você.",
       "Esta ilha é pequena perto de tudo que você é pra mim, mas queria que você soubesse: sempre vai ter um farol aceso esperando você.",
       "Te amo, Bê. Hoje, amanhã e sempre."
     ],
