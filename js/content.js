@@ -138,7 +138,7 @@ window.CONTENT = {
       legenda: "Nosso lar, Niko e Gato",
       texto:
         "No nosso lar, o Niko e o Gato viraram nossos filhos, e a casa ficou completa. " +
-        "A gente ama viajar: Jalapão, Recife, Natal, Tabatinga… e compramos o nosso primeiro carro. " +
+        "A gente ama viajar: Jalapão, Recife, Natal, a nossa Tabatinga 2… e compramos o nosso primeiro carro. " +
         "Trabalhamos lado a lado, em casa, no mesmo escritório. " +
         "Hoje somos muito mais que companheiros: somos o braço direito um do outro."
     }
@@ -150,7 +150,7 @@ window.CONTENT = {
   carta: {
     saudacao: "Meu Bê,",
     paragrafos: [
-      "Desde aquela casquinha de sorvete em João Pessoa eu já sabia que ia gostar de limpar o seu nariz pelo resto da vida.",
+      "Desde aquela casquinha de sorvete eu já sabia que ia gostar de limpar o seu nariz pelo resto da vida.",
       "De lá pra cá teve café, praia, Carnaval em Recife, neve no Chile, estrada, dois gatos que viraram nossos filhos e uma casa que a gente foi montando do nosso jeito, com o seu olhar de designer em cada cantinho.",
       "Eu trabalho do seu lado, sonho do seu lado e acordo do seu lado. Você é meu braço direito, meu melhor amigo e o meu lugar favorito no mundo.",
       "Obrigado por cada viagem, por cada risada, por cada \"vai dar certo\" e por me escolher todos os dias.",
@@ -166,25 +166,25 @@ window.CONTENT = {
   /* ---------- Etapa obrigatória: visita à casa da mãe (depois da lembrança do novo apê) ---------- */
   visita: {
     convite: [
-      "Mudança feita! Mas ainda tem uma coisa importante pra fazer.",
-      "A Celiane, sua mãe, precisa ouvir isso de você. Peça um Uber e vá até a casa dela."
+      "Primeiro apê arrumado! Mas ainda falta uma conversa importante.",
+      "A Celiane, sua mãe, precisa ouvir de você que vocês vão morar juntos. Peça um Uber e vá contar pra ela."
     ],
     celularIda: {
-      destino: "Casa da Celiane", destinoSub: "Casa da mãe, lá no nordeste da ilha",
+      destino: "Casa da Celiane", destinoSub: "Casa da mãe, lá no cantinho noroeste da ilha",
       motorista: "Marcos", carro: "Carro prata · chegando em 2 min", viagem: "", piada: "", avatar: "ze", entrar: "Entrar no carro"
     },
     viagemIda: "🚗 A caminho da casa da Celiane…",
     chegada: [
       "A casa da sua mãe. Quantas vezes você saiu daqui de coração apertado…",
-      "Hoje é diferente. Vá falar com a Celiane."
+      "Hoje é diferente: você veio contar uma novidade. Vá falar com a Celiane."
     ],
     // ✏️ EDITE AQUI: a conversa com a Celiane. Cada bloco é uma fala; nome = quem fala.
     cena: [
-      { nome: "Celiane", falas: ["Júnior! Meu filho! Entra, entra!", "Já comeu? Fiz um bolo, um cuscuz e embrulhei uma marmita pra você levar. Tá magrinho!"] },
-      { nome: "Júnior", falas: ["Mãe, eu já almocei… mas o bolo eu aceito. 😄"] },
-      { nome: "Celiane", falas: ["Filho… posso te perguntar uma coisa?", "Não é cedo demais pra você morar com o Deivid? Vocês se conheceram faz tão pouco tempo…"] },
+      { nome: "Celiane", falas: ["Juninho! Meu filho! Entra, entra!", "Já comeu? Fiz um bolo, um cuscuz e embrulhei uma marmita pra você levar. Tá magrinho!"] },
+      { nome: "Júnior", falas: ["Mãe, eu já almocei… mas o bolo eu aceito. 😄", "Vim aqui porque tenho uma novidade: eu vou morar junto com o Deivid."] },
+      { nome: "Celiane", falas: ["Juninho?! Já? Mas vocês se conheceram faz tão pouco tempo…", "Não é cedo demais, meu filho?"] },
       { nome: "Júnior", falas: ["Não, mãe. A gente já sabe o que quer.", "Eu sei o que eu sinto, e ele também. É ele."] },
-      { nome: "Celiane", falas: ["Eu só quero te ver feliz, meu filho.", "Então vai. Casa nova, vida nova. E a minha porta vai estar sempre aberta pra vocês dois. 💜"] }
+      { nome: "Celiane", falas: ["Eu só quero te ver feliz, Juninho.", "Então vai. Casa nova, vida nova. E a minha porta vai estar sempre aberta pra vocês dois. 💜"] }
     ],
     abraco: ["Você abraça a Celiane bem apertado. Dessa vez, a despedida não aperta o coração."],
     convite_volta: ["Hora de voltar pra casa. Peça um Uber de volta pro nosso apê."],

@@ -60,7 +60,7 @@
     ['chico', 'chico'], ['aurora', 'aurora'], ['lala', 'lala'], ['cleide', 'cleide'], ['ze', 'ze'], ['albano', 'albano']
   ].map(([id, style]) => ({ id, style, x: POI.npcs[id][0] * TILE, y: POI.npcs[id][1] * TILE, dir: 0 }));
   const gelinho = { id: 'gelinho', x: POI.npcs.gelinho[0] * TILE, y: POI.npcs.gelinho[1] * TILE };
-  const celiane = { id: 'celiane', style: 'celiane', x: 39.9 * TILE, y: 11.9 * TILE, dir: 2 };
+  const celiane = { id: 'celiane', style: 'celiane', x: 10.9 * TILE, y: 11.9 * TILE, dir: 2 };
   const celianeOn = () => state.visita === 1;
   const deivid = { id: 'deivid', x: POI.deivid[0] * TILE, y: POI.deivid[1] * TILE, dir: 3 };
   const npcById = {}; npcList.forEach(n => npcById[n.id] = n);
@@ -232,8 +232,6 @@
     if (st === 0) {
       say(N.nome, N.inicio, () => {
         state.quests[id] = 1; save();
-        const pts = QUESTS[id].store === 'items' ? itemSpots.filter(i => QUESTS[id].ids.includes(i.id)) : QUESTS[id].store === 'pots' ? potSpots : [catSpots.niko, catSpots.gato];
-        pts.forEach(p => { for (let i = 0; i < 6; i++) spawn('spark', p.x, p.y - 6, true); });
         A.sfx('item'); toast('Missão aceita! Procure pela ilha.');
         if (remaining(id) === 0) finishQuest(id);
       });
@@ -361,7 +359,7 @@
   /* =========================== INTERAÇÕES =========================== */
   const SIGN = {
     placaRua: () => say('Placa', ['Rua da Aurora, Recife.', 'Dizem que aqui os corações disparam mais rápido. ♥']),
-    placaViagens: () => say('Placa', ['Chile ❄️  ·  Jalapão 🌾  ·  Natal  ·  Recife  ·  Rio de Janeiro  ·  Tabatinga', 'E o próximo destino ainda está por vir…'])
+    placaViagens: () => say('Placa', ['Chile ❄️  ·  Jalapão 🌾  ·  Natal  ·  Recife  ·  Rio de Janeiro  ·  Tabatinga 2', 'E o próximo destino ainda está por vir…'])
   };
   const MEMO_IDS = C.lembrancas.map(l => l.id);
   // ordem da aventura: cada etapa só chega depois da lembrança anterior; se tem missão, só depois de cumpri-la
@@ -385,7 +383,7 @@
     for (const p of potSpots) if (!state.pots[p.id] && questOn('lala')) out.push({ x: p.x, y: p.y, r: 18, label: 'Cuidar', use: () => carePot(p.id) });
     for (const k of ['niko', 'gato']) if (!state.cats[k] && questOn('cleide')) out.push({ x: catSpots[k].x, y: catSpots[k].y, r: 20, label: 'Pegar', use: () => findCat(k) });
     out.push({ x: 20.5 * TILE, y: 20.6 * TILE, r: 16, label: 'Abrir', use: () => doorHome() });
-    out.push({ x: 38.5 * TILE, y: 11.6 * TILE, r: 16, label: 'Abrir', use: () => say('Casa da Celiane', C.abertura.casaMae) });
+    out.push({ x: 9.5 * TILE, y: 11.6 * TILE, r: 16, label: 'Abrir', use: () => say('Casa da Celiane', C.abertura.casaMae) });
     const placaRua = M.allObjects.find(o => o.id === 'placaRua'), placaV = M.allObjects.find(o => o.id === 'placaViagens');
     if (placaRua) out.push({ x: (placaRua.tx + 0.5) * TILE, y: (placaRua.ty + 1.6) * TILE, r: 18, label: 'Ler', use: SIGN.placaRua });
     if (placaV) out.push({ x: (placaV.tx + 1) * TILE, y: (placaV.ty + 1.6) * TILE, r: 20, label: 'Ler', use: SIGN.placaViagens });
@@ -628,11 +626,7 @@
     }
     if (memoAvail(s)) return [s.x, s.y - 8];
     const q = C.lembrancas[s.i].missao; if (!q) return null;
-    if ((state.quests[q] || 0) >= 1 && remaining(q) > 0) {
-      let best = null, bd = 1e9;
-      for (const t of questTargets(q)) { const d = Math.hypot(t.x - P.x, t.y - P.y); if (d < bd) { bd = d; best = t; } }
-      if (best) return [best.x, best.y - 8];
-    }
+    if ((state.quests[q] || 0) >= 1 && remaining(q) > 0) return null;   // a busca pelos itens é sem ajuda: o Júnior explora sozinho
     const [nx, ny] = npcPos(q); return [nx, ny - 8];
   }
   function drawGuide() {
@@ -693,7 +687,7 @@
     else if (state.visita === 2) say('', V.convite_volta, () => openPhone(V.celularVolta, goVolta));
   }
   function goIda() {
-    fadeRide(C.visita.viagemIda, () => { P.x = 38.5 * TILE; P.y = 12.8 * TILE; P.dir = 1; state.visita = 1; save(); },
+    fadeRide(C.visita.viagemIda, () => { P.x = 9.5 * TILE; P.y = 12.8 * TILE; P.dir = 1; state.visita = 1; save(); },
       () => { mode = 'play'; say('', C.visita.chegada); });
   }
   function talkCeliane() {
