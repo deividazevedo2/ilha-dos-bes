@@ -1,6 +1,7 @@
 /* Motor do jogo: movimento, colisão, interação, missões, lembranças, final. */
 (function () {
   'use strict';
+  const NMEMO = window.CONTENT.lembrancas.length;
   const C = window.CONTENT, M = window.MAP, S = window.SPR, A = window.AUDIO;
   const TILE = 16, POI = M.POI;
   const SAVE_KEY = 'ilha-dos-bes-v1';
@@ -13,10 +14,10 @@
   }
   let state = defaults();
   let memStore = null; // se localStorage falhar
-  // saves antigos: sem abertura de Uber; lembrança 'vida' virou 'chile'
+  // saves antigos: sem abertura de Uber
   function migrate(saved) {
     if (saved.uber === undefined && saved.intro) state.uber = 2;
-    if (state.memos && state.memos.vida) { delete state.memos.vida; state.memos.chile = true; }
+    if (state.lighted && Object.keys(state.memos || {}).length < NMEMO) { state.lighted = false; state.finished = false; }
   }
   function load() {
     try {
@@ -76,7 +77,7 @@
   const questOn = q => (state.quests[q] || 0) >= 1;
 
   /* =========================== SOLIDEZ / MOVIMENTO =========================== */
-  const gateClosed = () => memoCount() < 5;
+  const gateClosed = () => memoCount() < NMEMO;
   function tileBlocked(tx, ty) {
     if (tx < 0 || ty < 0 || tx >= M.W || ty >= M.H) return true;
     if (M.blocked[ty][tx]) return true;
@@ -91,7 +92,7 @@
   }
   function solids() {
     const list = npcList.concat([gelinho]);
-    if (state.lighted || memoCount() >= 5) list.push(deivid);
+    if (state.lighted || memoCount() >= NMEMO) list.push(deivid);
     return list;
   }
   function hitsSolid(x, y) {
@@ -172,8 +173,8 @@
   $('heartIcon').src = heartURL;
   function buildHud() {
     const m = $('hudMemos'); m.innerHTML = '';
-    for (let i = 0; i < 5; i++) { const im = document.createElement('img'); im.className = 'star' + (i < memoCount() ? ' on' : ''); im.src = starURL; im.alt = ''; m.appendChild(im); }
-    const sp = document.createElement('span'); sp.textContent = memoCount() + '/5'; m.appendChild(sp);
+    for (let i = 0; i < NMEMO; i++) { const im = document.createElement('img'); im.className = 'star' + (i < memoCount() ? ' on' : ''); im.src = starURL; im.alt = ''; m.appendChild(im); }
+    const sp = document.createElement('span'); sp.textContent = memoCount() + '/' + NMEMO; m.appendChild(sp);
     $('heartCount').textContent = heartCount() + '/' + TOTAL_HEARTS;
   }
 
@@ -251,7 +252,7 @@
     const m = C.lembrancas[idx];
     const first = !state.memos[m.id];
     state.memos[m.id] = true; save(); buildHud();
-    $('memoCount').textContent = 'Lembrança ' + (idx + 1) + ' de 5';
+    $('memoCount').textContent = 'Lembrança ' + (idx + 1) + ' de ' + NMEMO;
     $('memoTitle').textContent = m.titulo;
     $('memoText').textContent = m.texto;
     $('memoFig').style.transform = 'rotate(' + (idx % 2 ? 1.6 : -1.6) + 'deg)';
@@ -288,10 +289,10 @@
   function closeMemo() {
     if (performance.now() - memoOpenAt < 500) return;
     $('memo').hidden = true; mode = 'play';
-    if (memoCount() >= 5 && !state.lighted) {
+    if (memoCount() >= NMEMO && !state.lighted) {
       state.lighted = true; save(); A.sfx('light'); M.farol.variant = { lit: true };
       setTimeout(() => say('', C.farol_acendeu), 350);
-    } else if (modalFirst) toast('Lembrança guardada! ' + memoCount() + '/5' + (memoCount() < 5 ? ' · outra lembrança surgiu pela ilha ✨' : ''), 3400);
+    } else if (modalFirst) toast('Lembrança guardada! ' + memoCount() + '/' + NMEMO + (memoCount() < NMEMO ? ' · outra lembrança surgiu pela ilha ✨' : ''), 3400);
   }
   $('memoClose').addEventListener('click', () => closeMemo());
 
@@ -362,19 +363,19 @@
     for (const p of potSpots) if (!state.pots[p.id] && questOn('lala')) out.push({ x: p.x, y: p.y, r: 18, label: 'Cuidar', use: () => carePot(p.id) });
     for (const k of ['niko', 'gato']) if (!state.cats[k] && questOn('cleide')) out.push({ x: catSpots[k].x, y: catSpots[k].y, r: 20, label: 'Pegar', use: () => findCat(k) });
     out.push({ x: 20.5 * TILE, y: 20.6 * TILE, r: 16, label: 'Abrir', use: () => doorHome() });
-    out.push({ x: 6.5 * TILE, y: 20.6 * TILE, r: 16, label: 'Abrir', use: () => say('Casa da mãe', C.abertura.casaMae) });
+    out.push({ x: 6.5 * TILE, y: 20.6 * TILE, r: 16, label: 'Abrir', use: () => say('Casa da Celiane', C.abertura.casaMae) });
     const placaRua = M.allObjects.find(o => o.id === 'placaRua'), placaV = M.allObjects.find(o => o.id === 'placaViagens');
     if (placaRua) out.push({ x: (placaRua.tx + 0.5) * TILE, y: (placaRua.ty + 1.6) * TILE, r: 18, label: 'Ler', use: SIGN.placaRua });
     if (placaV) out.push({ x: (placaV.tx + 1) * TILE, y: (placaV.ty + 1.6) * TILE, r: 20, label: 'Ler', use: SIGN.placaViagens });
     if (gateClosed()) out.push({ x: POI.farolFront[0] * TILE, y: POI.farolFront[1] * TILE, r: 20, label: 'Portão', use: () => say('', C.portao_fechado) });
-    if (state.lighted || memoCount() >= 5) out.push({ x: deivid.x, y: deivid.y, r: 24, label: state.finished ? 'Conversar' : 'Abraçar', use: () => talkDeivid(), prio: 3 });
+    if (state.lighted || memoCount() >= NMEMO) out.push({ x: deivid.x, y: deivid.y, r: 24, label: state.finished ? 'Conversar' : 'Abraçar', use: () => talkDeivid(), prio: 3 });
     return out;
   }
   function talkNpc(id) {
     if (QUESTS[id]) return talkQuest(id);
     const N = C.npcs[id];
     if (id === 'ze') return say(N.nome, N.falas);
-    if (id === 'albano') return say(N.nome, memoCount() >= 5 ? N.depois : N.antes);
+    if (id === 'albano') return say(N.nome, memoCount() >= NMEMO ? N.depois : N.antes);
   }
   function talkDeivid() {
     if (!state.finished) startEnding();
@@ -524,7 +525,7 @@
     // lembranças (brilhos)
     for (const s of memoSpots) if (memoAvail(s)) list.push({ y: s.y - 4, f: g => drawSpot(g, s) });
     // Deivid
-    const showD = state.lighted || memoCount() >= 5;
+    const showD = state.lighted || memoCount() >= NMEMO;
     if (showD && !hug) list.push({ y: deivid.y, f: g => drawPerson(g, 'deivid', deivid.x, deivid.y, 2, Math.floor(time * 1.5) % 2 ? 0 : 2) });
     // jogador
     if (!hug && state.uber === 1) list.push({ y: P.y, f: g => drawCar(g) });
@@ -553,7 +554,7 @@
     drawGuide();
 
     // luz do farol (entardecer + feixes)
-    if (memoCount() >= 5) {
+    if (memoCount() >= NMEMO) {
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.fillStyle = 'rgba(25, 30, 90, 0.17)'; ctx.fillRect(0, 0, cv.width, cv.height);
       ctx.setTransform(sc, 0, 0, sc, -camX * sc, -camY * sc);
@@ -753,7 +754,7 @@
     A.setEnabled(false); // só liga após o toque em Começar
     P.x = state.x; P.y = state.y; P.dir = state.dir;
     if (boxBlocked(P.x, P.y)) { P.x = POI.start[0] * TILE; P.y = POI.start[1] * TILE; }
-    if (memoCount() >= 5) M.farol.variant = { lit: true };
+    if (memoCount() >= NMEMO) M.farol.variant = { lit: true };
     buildHud();
     $('btnStart').textContent = state.started ? 'Continuar' : 'Começar';
     try { drawTitleArt(); } catch (e) { console.warn(e); }

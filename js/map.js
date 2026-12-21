@@ -157,7 +157,7 @@
   const POI = {
     start: [6.5, 20.8],
     spots: {
-      sorvete: [15.0, 33.6], beijo: [27.2, 34.8], namoro: [9.5, 22.0], casamento: [41.0, 27.5], chile: [14.6, 7.4]
+      sorvete: [15.0, 33.6], beijo: [27.2, 34.8], namoro: [9.5, 22.0], casamento: [41.0, 27.5], chile: [14.6, 7.4], vida: [29.4, 14.7]
     },
     npcs: {
       chico: [17.6, 30.7], aurora: [11.6, 19.8], gelinho: [16.5, 9.8], lala: [25.4, 20.6],

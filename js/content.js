@@ -10,14 +10,14 @@ window.CONTENT = {
   /* ---------- Tela inicial ---------- */
   titulo: "Rumo ao Farol, Bê",                       // ✏️ EDITE AQUI: nome do jogo
   subtitulo: "Uma aventura para o Júnior",      // ✏️ EDITE AQUI
-  dica_inicio: "Explore a ilha, ajude os moradores e encontre as 5 lembranças da nossa história, na ordem em que aconteceram.",
+  dica_inicio: "Explore a ilha, ajude os moradores e encontre as 6 lembranças da nossa história, na ordem em que aconteceram.",
 
   /* ---------- Abertura: casa da mãe, Uber e a viagem até a Chiquinho ---------- */
   abertura: {
     narrador: [
       "Júnior, esta ilha foi feita pra você. 💙",
       "Hoje você tem um encontro: vai tomar sorvete na Chiquinho Sorvetes com um rapaz que conheceu pelo Tinder.",
-      "Você está na casa da sua mãe. Que tal chamar um Uber?"
+      "Você está na casa da sua mãe, a Celiane. Que tal chamar um Uber?"
     ],
     celular: {
       titulo: "Uber",
@@ -37,10 +37,10 @@ window.CONTENT = {
       "Chegou! Dá pra sentir o cheirinho de casquinha no ar. 🍦",
       "Tem um rapaz te esperando ali na frente do mar… mas primeiro, fale com o Seu Chiquinho."
     ],
-    casaMae: ["A casa da sua mãe. Sempre que você ia embora daqui, o coração apertava um pouquinho. 💜"]
+    casaMae: ["A casa da Celiane, sua mãe. Sempre que você ia embora daqui, o coração apertava um pouquinho. 💜"]
   },
 
-  /* ---------- As 5 lembranças ----------
+  /* ---------- As 6 lembranças ----------
      foto: caminho da imagem dentro do repositório.
      ✏️ EDITE AQUI: coloque suas fotos em  assets/fotos/  com EXATAMENTE
      estes nomes (jpg) — ou mude o caminho abaixo. Tamanho ideal: ~900px de
@@ -87,28 +87,41 @@ window.CONTENT = {
     },
     {
       id: "casamento",
-      titulo: "O anel na areia e o nosso lar",
-      fotos: [
-        { src: "assets/fotos/lembranca4.jpg", pos: "50% 75%", legenda: "Praia: o dia do pedido" },
-        { src: "assets/fotos/lembranca4b.jpg", pos: "50% 20%", legenda: "Nossa casa, nossa família" }
-      ],
+      titulo: "O anel na areia",
+      foto: "assets/fotos/lembranca4.jpg",
+      fotoPos: "50% 75%",
+      legenda: "Praia: o dia do pedido",
       texto:
         "Num outro dia, ainda antes de morarmos juntos, eu levei um anel até a areia da praia e pedi você em casamento. " +
-        "Você aceitou. Foi o meu \"sim\" mais bonito: a gente na beira do mar, e a vida inteira pela frente. " +
-        "Pouco depois, fomos morar juntos, e o nosso cantinho virou lar. " +
-        "O Niko e o Gato viraram nossos filhos, e a casa ficou completa."
+        "Você aceitou. " +
+        "Foi o meu \"sim\" mais bonito: a gente na beira do mar, e a vida inteira pela frente."
     },
     {
       id: "chile",
       titulo: "A primeira neve",
-      foto: "assets/fotos/lembranca5.jpg",       // ✏️ EDITE AQUI: foto de vocês na neve do Chile
-      fotoPos: "50% 30%",
-      legenda: "Chile, a nossa primeira viagem juntos pra fora do país",
+      // Várias fotos: toque na foto para trocar.
+      fotos: [
+        { src: "assets/fotos/lembranca5.jpg", pos: "50% 58%", legenda: "Chile: a primeira neve" },
+        { src: "assets/fotos/lembranca5b.jpg", pos: "50% 20%", legenda: "Um beijo na neve" },
+        { src: "assets/fotos/lembranca5c.jpg", pos: "50% 68%", legenda: "Nossa primeira viagem internacional" }
+      ],
       texto:
-        "O Chile foi a sua primeira viagem internacional, e o dia em que você conheceu a neve pela primeira vez. " +
-        "A gente fez passeio atrás de passeio e eu amei estar do seu lado em cada um deles. " +
-        "Depois vieram Jalapão, Recife, Natal, Tabatinga, o nosso primeiro carro… " +
-        "A gente trabalha lado a lado, em casa, no mesmo escritório, e hoje somos muito mais que companheiros: somos o braço direito um do outro."
+        "Já morando juntos, a gente embarcou pro Chile: a sua primeira viagem internacional e o dia em que você conheceu a neve pela primeira vez. " +
+        "Fizemos passeio atrás de passeio, e eu amei estar do seu lado em cada um deles. " +
+        "Foi ali, no meio da neve, de óculos de esqui e bochecha vermelha de frio, que eu tive certeza de que quero viajar o mundo com você."
+    },
+    {
+      id: "vida",
+      titulo: "Nossa vida: casa, gatos e estrada",
+      foto: "assets/fotos/lembranca6.jpg",
+      fotoPos: "50% 20%",        // enquadramento da foto na moldura (x% y%); ajuste se cortar algo importante
+      legenda: "Nosso lar, Niko e Gato",
+      texto:
+        "Depois do pedido, a gente foi morar junto e o nosso cantinho virou lar. " +
+        "O Niko e o Gato viraram nossos filhos, e a casa ficou completa. " +
+        "A gente ama viajar: Jalapão, Recife, Natal, Tabatinga… e compramos o nosso primeiro carro. " +
+        "Trabalhamos lado a lado, em casa, no mesmo escritório. " +
+        "Hoje somos muito mais que companheiros: somos o braço direito um do outro."
     }
   ],
 
@@ -210,7 +223,7 @@ window.CONTENT = {
       nome: "Seu Albano",
       antes: [
         "Sou o faroleiro. O farol está apagado e o portão, trancado.",
-        "Ele só acende quando as 5 lembranças forem encontradas. Procure os brilhos azuis pela ilha: eles aparecem um de cada vez, na ordem em que tudo aconteceu!"
+        "Ele só acende quando as 6 lembranças forem encontradas. Procure os brilhos azuis pela ilha: eles aparecem um de cada vez, na ordem em que tudo aconteceu!"
       ],
       depois: ["O farol acendeu! Vá logo: tem alguém esperando por você lá em cima."]
     }
@@ -224,10 +237,10 @@ window.CONTENT = {
   casa_gatos: [
     "Niko e Gato estão dormindo na varanda. 🐱🐱"
   ],
-  portao_fechado: ["O portão do farol está trancado. Ele só abre quando as 5 lembranças forem encontradas."],
+  portao_fechado: ["O portão do farol está trancado. Ele só abre quando as 6 lembranças forem encontradas."],
   falta_memoria: "Ainda faltam {n} lembranças.",
   farol_acendeu: [
-    "As 5 lembranças foram encontradas!",
+    "As 6 lembranças foram encontradas!",
     "Lá no norte, o farol acendeu. Siga o caminho até o portão!"
   ],
   deivid: {
