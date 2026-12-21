@@ -222,6 +222,7 @@
   /* =========================== MISSÕES =========================== */
   function talkQuest(id) {
     const N = C.npcs[id], q = QUESTS[id], st = state.quests[id] || 0;
+    if (st === 0 && !stageReached(questStage[id])) return say(N.nome, N.bloqueado);
     const rep = s => s.replace('{faltam}', remaining(id));
     if (st === 0) {
       say(N.nome, N.inicio, () => {
@@ -346,7 +347,10 @@
     placaViagens: () => say('Placa', ['Chile ❄️  ·  Jalapão 🌾  ·  Natal  ·  Recife  ·  Rio de Janeiro  ·  Tabatinga', 'E o próximo destino ainda está por vir…'])
   };
   const MEMO_IDS = C.lembrancas.map(l => l.id);
-  const memoAvail = s => !!state.memos[s.id] || (s.i === 0 ? state.quests.chico === 2 : !!state.memos[MEMO_IDS[s.i - 1]]);
+  // ordem da aventura: cada etapa só chega depois da lembrança anterior; se tem missão, só depois de cumpri-la
+  const stageReached = i => i === 0 || !!state.memos[MEMO_IDS[i - 1]];
+  const questStage = {}; C.lembrancas.forEach((l, i) => { if (l.missao) questStage[l.missao] = i; });
+  const memoAvail = s => !!state.memos[s.id] || (stageReached(s.i) && (!C.lembrancas[s.i].missao || state.quests[C.lembrancas[s.i].missao] === 2));
   const memoSpots = MEMO_IDS.map((id, i) => ({ id, i, x: POI.spots[id][0] * TILE, y: POI.spots[id][1] * TILE }));
   const potSpots = POI.pots.map((p, i) => ({ id: 'pot' + i, x: p[0] * TILE, y: p[1] * TILE }));
   const catSpots = { niko: { x: POI.cats.niko[0] * TILE, y: POI.cats.niko[1] * TILE }, gato: { x: POI.cats.gato[0] * TILE, y: POI.cats.gato[1] * TILE } };
@@ -363,7 +367,7 @@
     for (const p of potSpots) if (!state.pots[p.id] && questOn('lala')) out.push({ x: p.x, y: p.y, r: 18, label: 'Cuidar', use: () => carePot(p.id) });
     for (const k of ['niko', 'gato']) if (!state.cats[k] && questOn('cleide')) out.push({ x: catSpots[k].x, y: catSpots[k].y, r: 20, label: 'Pegar', use: () => findCat(k) });
     out.push({ x: 20.5 * TILE, y: 20.6 * TILE, r: 16, label: 'Abrir', use: () => doorHome() });
-    out.push({ x: 6.5 * TILE, y: 20.6 * TILE, r: 16, label: 'Abrir', use: () => say('Casa da Celiane', C.abertura.casaMae) });
+    out.push({ x: 38.5 * TILE, y: 11.6 * TILE, r: 16, label: 'Abrir', use: () => say('Casa da Celiane', C.abertura.casaMae) });
     const placaRua = M.allObjects.find(o => o.id === 'placaRua'), placaV = M.allObjects.find(o => o.id === 'placaViagens');
     if (placaRua) out.push({ x: (placaRua.tx + 0.5) * TILE, y: (placaRua.ty + 1.6) * TILE, r: 18, label: 'Ler', use: SIGN.placaRua });
     if (placaV) out.push({ x: (placaV.tx + 1) * TILE, y: (placaV.ty + 1.6) * TILE, r: 20, label: 'Ler', use: SIGN.placaViagens });
@@ -436,7 +440,7 @@
     if (mode === 'play') {
       const [ix, iy] = inputVec();
       if (ix || iy) {
-        const sp = (state.uber === 1 ? 105 : 58) * dt;
+        const sp = (state.uber === 1 ? 80 : 58) * dt;
         if (ix) P.carFlip = ix < 0;
         tryMove(ix * sp, 0); tryMove(0, iy * sp);
         P.moving = true;
@@ -584,11 +588,25 @@
     g.restore();
   }
   // seta na borda da tela apontando para o destino (Chiquinho ao dirigir; próxima lembrança depois)
+  function questTargets(q) {
+    const Q = QUESTS[q];
+    if (Q.store === 'items') return itemSpots.filter(i => Q.ids.includes(i.id) && !state.items[i.id]);
+    if (Q.store === 'pots') return potSpots.filter(p => !state.pots[p.id]);
+    return ['niko', 'gato'].filter(k => !state.cats[k]).map(k => catSpots[k]);
+  }
   function guideTarget() {
     if (state.uber === 1) return [npcById.chico.x, npcById.chico.y - 6];
     if (mode !== 'play') return null;
-    const s = memoSpots.find(m => memoAvail(m) && !state.memos[m.id]);
-    return s ? [s.x, s.y - 8] : null;
+    const s = memoSpots.find(m => !state.memos[m.id]);
+    if (!s) return state.lighted && !state.finished ? [deivid.x, deivid.y - 8] : null;
+    if (memoAvail(s)) return [s.x, s.y - 8];
+    const q = C.lembrancas[s.i].missao; if (!q) return null;
+    if ((state.quests[q] || 0) >= 1 && remaining(q) > 0) {
+      let best = null, bd = 1e9;
+      for (const t of questTargets(q)) { const d = Math.hypot(t.x - P.x, t.y - P.y); if (d < bd) { bd = d; best = t; } }
+      if (best) return [best.x, best.y - 8];
+    }
+    const [nx, ny] = npcPos(q); return [nx, ny - 8];
   }
   function drawGuide() {
     const t = guideTarget(); if (!t) return;
@@ -614,7 +632,7 @@
     const T = C.abertura.celular;
     $('phTitle').textContent = T.titulo; $('phQ').textContent = T.pergunta; $('phDest').textContent = T.destino; $('phDestSub').textContent = T.destinoSub;
     $('phAsk').textContent = T.pedir; $('phSearch').textContent = T.buscando; $('phFound').textContent = T.achou;
-    $('phName').textContent = T.motorista; $('phCar').textContent = T.carro; $('phJoke').textContent = T.piada; $('phGo').textContent = T.entrar;
+    $('phName').textContent = T.motorista; $('phCar').textContent = T.carro; $('phTrip').textContent = T.viagem; $('phJoke').textContent = T.piada; $('phGo').textContent = T.entrar;
     const av = $('phAvatar').getContext('2d'), spr = S.personSprite('junior', 0, 0);
     av.clearRect(0, 0, 48, 48); av.imageSmoothingEnabled = false;
     const sc2 = Math.floor(48 / spr.height * 2) / 2 || 1; av.drawImage(spr, Math.round((48 - spr.width * sc2) / 2), 48 - Math.round(spr.height * sc2) + 4, Math.round(spr.width * sc2), Math.round(spr.height * sc2));
@@ -791,7 +809,7 @@
   window.__ilha = {
     get state() { return state; }, get mode() { return mode; }, P, M, C, QUESTS, remaining, memoCount, heartCount, TOTAL_HEARTS,
     tp(tx, ty) { P.x = tx * TILE; P.y = ty * TILE; cam.x = P.x; cam.y = P.y; }, action, start, save, load,
-    get cand() { return cand; }, questOn, memoAvail, openPhone, arrive, interactables, boxBlocked, memoSpots, itemSpots, heartSpots, potSpots, catSpots, npcList, gelinho, deivid, say, openMemo, closeMemo, openLetter, TILE,
+    get cand() { return cand; }, questOn, memoAvail, stageReached, guideTarget, openPhone, arrive, interactables, boxBlocked, memoSpots, itemSpots, heartSpots, potSpots, catSpots, npcList, gelinho, deivid, say, openMemo, closeMemo, openLetter, TILE,
     reload() { load(); }, get hug() { return hug; }
   };
 })();

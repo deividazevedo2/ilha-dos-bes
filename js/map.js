@@ -76,7 +76,7 @@
   paint(T.PATH, 12, 19, 17, 19, { skip: SK });        // frente dos sobrados
   paint(T.PATH, 12, 15, 15, 15, { skip: SK });
   paint(T.PATH, 20, 20, 20, 20, { skip: SK });        // porta da casa
-  paint(T.PATH, 6, 20, 6, 20, { skip: SK });          // porta da casa da mãe
+  paint(T.PATH, 32, 11, 38, 11, { skip: SK });        // caminho até a casa da mãe
   paint(T.PATH, 28, 20, 28, 20, { skip: SK });
 
   // água rasa (perto da terra)
@@ -121,7 +121,7 @@
   place('casa', 27, 19, { roof: '#2c4a7a', roofD: '#1d3557', wall: '#efe0c8', door: '#c8643c' });
   place('casa', 33, 26, { roof: '#2f5d46', roofD: '#1f4332', wall: '#f4efe0', door: '#d9a441' });
   // casa da mãe do Júnior (ponto de partida da aventura)
-  const casaMae = place('casa', 5, 19, { roof: '#7a4a8c', roofD: '#5e3770', wall: '#f6e9d9', door: '#d9a441' }, { id: 'casaMae' });
+  const casaMae = place('casa', 37, 10, { roof: '#7a4a8c', roofD: '#5e3770', wall: '#f6e9d9', door: '#d9a441' }, { id: 'casaMae' });
   // Recife
   place('sobrado', 12, 18, { wall: '#f4a6b0', door: '#2f5d46' });
   place('sobrado', 14, 18, { wall: '#f6d365', door: '#2c4a7a' });
@@ -148,16 +148,16 @@
   const portao = place('portao', 23, 10, { open: false }, { id: 'portao', force: true });
   portao.col = null; // o bloqueio do portão é dinâmico (ver game.js)
   // Jalapão & Tabatinga
-  place('duna', 34, 13); place('duna', 38, 10); place('duna', 36, 17);
+  place('duna', 34, 13); place('duna', 41, 14); place('duna', 36, 17);
   place('falesia', 41, 24);
   // pedras
   [[10, 36], [37, 29], [6, 26], [29, 9], [40, 33]].forEach(([x, y]) => place('pedra', x, y));
 
   /* ----- pontos de interesse (em tiles, centro = x+.5) ----- */
   const POI = {
-    start: [6.5, 20.8],
+    start: [38.5, 11.8],
     spots: {
-      sorvete: [15.0, 33.6], beijo: [27.2, 34.8], namoro: [9.5, 22.0], casamento: [41.0, 27.5], chile: [14.6, 7.4], vida: [29.4, 14.7]
+      sorvete: [15.0, 33.6], beijo: [27.2, 34.8], namoro: [9.5, 22.0], casamento: [41.0, 27.5], mudanca: [27.4, 24.6], chile: [14.6, 7.4], vida: [29.4, 14.7]
     },
     npcs: {
       chico: [17.6, 30.7], aurora: [11.6, 19.8], gelinho: [16.5, 9.8], lala: [25.4, 20.6],

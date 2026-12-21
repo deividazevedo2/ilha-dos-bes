@@ -7,10 +7,11 @@ Fotos com EXATAMENTE estes nomes (toque na foto no jogo para trocar quando há m
   lembranca2a.jpg   2. Primeiro beijo: abraço de despedida
   lembranca3.jpg    3. Rua da Aurora / Carnaval em Recife
   lembranca4.jpg    4. O anel na areia
-  lembranca5.jpg    5. A primeira neve (Chile): selfie
-  lembranca5b.jpg   5. A primeira neve (Chile): beijo
-  lembranca5c.jpg   5. A primeira neve (Chile): nós dois de corpo inteiro
-  lembranca6.jpg    6. Nossa vida: casa, gatos e estrada (com Niko e Gato)
+  lembranca5.jpg    5. O nosso novo apê (mudança)   <-- AINDA FALTA ESTA
+  lembranca6.jpg    6. A primeira neve (Chile): selfie
+  lembranca6b.jpg   6. A primeira neve (Chile): beijo
+  lembranca6c.jpg   6. A primeira neve (Chile): nós dois de corpo inteiro
+  lembranca7.jpg    7. Nossa vida: casa, gatos e estrada (com Niko e Gato)
 
 Dicas: ~900 px de largura, até ~300 KB cada.
 Enquanto o arquivo não existir, o jogo mostra a moldura "Aqui vai uma foto nossa".

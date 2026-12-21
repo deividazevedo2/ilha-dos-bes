@@ -10,14 +10,14 @@ window.CONTENT = {
   /* ---------- Tela inicial ---------- */
   titulo: "Rumo ao Farol, Bê",                       // ✏️ EDITE AQUI: nome do jogo
   subtitulo: "Uma aventura para o Júnior",      // ✏️ EDITE AQUI
-  dica_inicio: "Explore a ilha, ajude os moradores e encontre as 6 lembranças da nossa história, na ordem em que aconteceram.",
+  dica_inicio: "Explore a ilha, ajude os moradores e encontre as 7 lembranças da nossa história, na ordem em que aconteceram.",
 
   /* ---------- Abertura: casa da mãe, Uber e a viagem até a Chiquinho ---------- */
   abertura: {
     narrador: [
       "Júnior, esta ilha foi feita pra você. 💙",
       "Hoje você tem um encontro: vai tomar sorvete na Chiquinho Sorvetes com um rapaz que conheceu pelo Tinder.",
-      "Você está na casa da sua mãe, a Celiane. Que tal chamar um Uber?"
+      "Você está na casa da sua mãe, a Celiane, que fica bem longe da orla. Que tal chamar um Uber?"
     ],
     celular: {
       titulo: "Uber",
@@ -29,6 +29,7 @@ window.CONTENT = {
       achou: "Motorista encontrado!",
       motorista: "Júnior",
       carro: "Carro azul-marinho · chegando agora",
+      viagem: "Viagem longa: 14 km · cerca de 25 min",
       piada: "Ué… o motorista é você! 😅",
       entrar: "Entrar no carro"
     },
@@ -40,7 +41,7 @@ window.CONTENT = {
     casaMae: ["A casa da Celiane, sua mãe. Sempre que você ia embora daqui, o coração apertava um pouquinho. 💜"]
   },
 
-  /* ---------- As 6 lembranças ----------
+  /* ---------- As 7 lembranças ----------
      foto: caminho da imagem dentro do repositório.
      ✏️ EDITE AQUI: coloque suas fotos em  assets/fotos/  com EXATAMENTE
      estes nomes (jpg) — ou mude o caminho abaixo. Tamanho ideal: ~900px de
@@ -49,6 +50,7 @@ window.CONTENT = {
   lembrancas: [
     {
       id: "sorvete",
+      missao: "chico",
       titulo: "A casquinha e o nariz sujo",
       foto: "assets/fotos/lembranca1.jpg",
       fotoPos: "50% 38%",
@@ -77,6 +79,7 @@ window.CONTENT = {
     },
     {
       id: "namoro",
+      missao: "aurora",                     // a lembrança só aparece depois de cumprir esta missão
       titulo: "Rua da Aurora",
       foto: "assets/fotos/lembranca3.jpg",
       fotoPos: "50% 50%",
@@ -97,13 +100,25 @@ window.CONTENT = {
         "Foi o meu \"sim\" mais bonito: a gente na beira do mar, e a vida inteira pela frente."
     },
     {
+      id: "mudanca",
+      missao: "lala",
+      titulo: "O nosso novo apê",
+      foto: "assets/fotos/lembranca5.jpg",       // ✏️ EDITE AQUI: foto da mudança pro novo apartamento
+      fotoPos: "50% 40%",
+      legenda: "A mudança: começando a nossa casa",
+      texto:
+        "Depois do pedido, chegou a hora de morar juntos. Entre caixas, plantas e vasos espalhados por todo canto, a gente se mudou pro nosso novo apê. " +
+        "Você, com o seu olho de designer, transformou cada cantinho, e foi assim que um apartamento virou o nosso lar."
+    },
+    {
       id: "chile",
+      missao: "gelinho",
       titulo: "A primeira neve",
       // Várias fotos: toque na foto para trocar.
       fotos: [
-        { src: "assets/fotos/lembranca5.jpg", pos: "50% 58%", legenda: "Chile: a primeira neve" },
-        { src: "assets/fotos/lembranca5b.jpg", pos: "50% 20%", legenda: "Um beijo na neve" },
-        { src: "assets/fotos/lembranca5c.jpg", pos: "50% 68%", legenda: "Nossa primeira viagem internacional" }
+        { src: "assets/fotos/lembranca6.jpg", pos: "50% 58%", legenda: "Chile: a primeira neve" },
+        { src: "assets/fotos/lembranca6b.jpg", pos: "50% 20%", legenda: "Um beijo na neve" },
+        { src: "assets/fotos/lembranca6c.jpg", pos: "50% 68%", legenda: "Nossa primeira viagem internacional" }
       ],
       texto:
         "Já morando juntos, a gente embarcou pro Chile: a sua primeira viagem internacional e o dia em que você conheceu a neve pela primeira vez. " +
@@ -112,13 +127,13 @@ window.CONTENT = {
     },
     {
       id: "vida",
+      missao: "cleide",
       titulo: "Nossa vida: casa, gatos e estrada",
-      foto: "assets/fotos/lembranca6.jpg",
+      foto: "assets/fotos/lembranca7.jpg",
       fotoPos: "50% 20%",        // enquadramento da foto na moldura (x% y%); ajuste se cortar algo importante
       legenda: "Nosso lar, Niko e Gato",
       texto:
-        "Depois do pedido, a gente foi morar junto e o nosso cantinho virou lar. " +
-        "O Niko e o Gato viraram nossos filhos, e a casa ficou completa. " +
+        "No nosso lar, o Niko e o Gato viraram nossos filhos, e a casa ficou completa. " +
         "A gente ama viajar: Jalapão, Recife, Natal, Tabatinga… e compramos o nosso primeiro carro. " +
         "Trabalhamos lado a lado, em casa, no mesmo escritório. " +
         "Hoje somos muito mais que companheiros: somos o braço direito um do outro."
@@ -169,8 +184,10 @@ window.CONTENT = {
       andamento: ["Minha sombrinha de frevo está do outro lado da ponte, meu bem."],
       fim: [
         "Minha sombrinha! Agora é só abrir e dançar! 💃",
-        "Aqui na Rua da Aurora muito amor já atravessou essa ponte. Dizem que é lugar de pedido de namoro…"
+        "Aqui na Rua da Aurora muito amor já atravessou essa ponte. Dizem que é lugar de pedido de namoro…",
+        "Olha ali, perto da ponte: algo brilhou. Parece uma lembrança sua! ✨"
       ],
+      bloqueado: ["Bom dia, meu querido! Hoje a Rua da Aurora está linda, né?", "Agora está tudo em ordem por aqui. Passe mais tarde, quem sabe eu precise de você."],
       depois: ["Que o frevo acompanhe vocês dois, sempre!"]
     },
     gelinho: {
@@ -182,21 +199,25 @@ window.CONTENT = {
       andamento: ["A cenoura fica na horta, ao sul da ilha. Estou te esperando aqui, sem derreter!"],
       fim: [
         "Agora sim! Que charme! Obrigado, Júnior.",
-        "Sabia que eu já ouvi falar de alguém que viu a neve pela primeira vez no Chile? Disseram que os olhos brilharam mais que a neve. ❄️"
+        "Sabia que eu já ouvi falar de alguém que viu a neve pela primeira vez no Chile? Disseram que os olhos brilharam mais que a neve. ❄️",
+        "Ei, tem um brilho azul aqui pertinho na neve. Parece uma lembrança sua! ✨"
       ],
+      bloqueado: ["Brrr… prazer! Eu sou o Gelinho.", "Agora estou só me aquecendo e admirando a neve. Volte mais tarde!"],
       depois: ["A neve é bonita, mas o melhor da viagem é quem vai com a gente."]
     },
     lala: {
       nome: "Lalá",
       inicio: [
         "Oi! Eu sou a Lalá, decoradora.",
-        "Esses 3 vasos aqui por perto estão sem vida, e eu sozinha não dou conta. Você tem olho de designer, né? Pode dar um jeito neles?"
+        "Esses 3 vasos de design aqui por perto estão sem vida, e eu sozinha não dou conta. Você tem olho de designer, né? Pode dar um jeito neles?"
       ],
       andamento: ["Ainda faltam {faltam} vasos para você enfeitar. Você tem olho de designer, confio!"],
       fim: [
         "Ficou lindo! Você entende mesmo de decoração.",
-        "Todo canto bonito começa com um olhar cuidadoso."
+        "Todo canto bonito começa com um olhar cuidadoso.",
+        "Olha só: algo brilhou aqui pertinho. Parece uma lembrança sua! ✨"
       ],
+      bloqueado: ["Oi! Eu sou a Lalá, decoradora.", "No momento estou só escolhendo cores de tinta. Volte mais tarde, tá?"],
       depois: ["Quando precisar de inspiração, é só voltar aqui."]
     },
     cleide: {
@@ -208,8 +229,10 @@ window.CONTENT = {
       andamento: ["Os gatinhos ainda estão por aí. Faltam {faltam}. Procure nos cantinhos da ilha!"],
       fim: [
         "Eles voltaram pra casa! Que alívio. Nossa, que lindos!",
-        "Acho que eles já sabem onde fica o melhor lar da ilha. 🐱"
+        "Acho que eles já sabem onde fica o melhor lar da ilha. 🐱",
+        "Ah, e tem um brilho azul ali na rua. Parece uma lembrança sua! ✨"
       ],
+      bloqueado: ["Olá, Júnior! Cuidado com o sol forte, hein?", "Por aqui está tudo tranquilo. Passe mais tarde pra conversar."],
       depois: ["Os dois estão na varanda da casa de vocês, dormindo igual anjinhos."]
     },
     ze: {
@@ -223,7 +246,7 @@ window.CONTENT = {
       nome: "Seu Albano",
       antes: [
         "Sou o faroleiro. O farol está apagado e o portão, trancado.",
-        "Ele só acende quando as 6 lembranças forem encontradas. Procure os brilhos azuis pela ilha: eles aparecem um de cada vez, na ordem em que tudo aconteceu!"
+        "Ele só acende quando as 7 lembranças forem encontradas. Procure os brilhos azuis pela ilha: eles aparecem um de cada vez, na ordem em que tudo aconteceu!"
       ],
       depois: ["O farol acendeu! Vá logo: tem alguém esperando por você lá em cima."]
     }
@@ -237,10 +260,10 @@ window.CONTENT = {
   casa_gatos: [
     "Niko e Gato estão dormindo na varanda. 🐱🐱"
   ],
-  portao_fechado: ["O portão do farol está trancado. Ele só abre quando as 6 lembranças forem encontradas."],
+  portao_fechado: ["O portão do farol está trancado. Ele só abre quando as 7 lembranças forem encontradas."],
   falta_memoria: "Ainda faltam {n} lembranças.",
   farol_acendeu: [
-    "As 6 lembranças foram encontradas!",
+    "As 7 lembranças foram encontradas!",
     "Lá no norte, o farol acendeu. Siga o caminho até o portão!"
   ],
   deivid: {
