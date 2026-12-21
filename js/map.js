@@ -136,8 +136,11 @@
   [[12, 32], [20, 32], [35, 32], [14, 35], [30, 36], [34, 34], [18, 34], [24, 35]].forEach(([x, y]) => place('palma', x, y));
   place('guardasol', 18, 36, { a: '#2f5d46' }); place('guardasol', 31, 34, { a: '#c8643c' });
   place('barco', 21, 37);
-  [[38, 25], [41, 30], [37, 33], [43, 28], [39, 23]].forEach(([x, y]) => place('palma', x, y));
-  place('guardasol', 38, 28, { a: '#2f5d46' });
+  // Praia de Tabatinga 2: falésia, pedras, mar calmo e só as nossas coisas (cadeiras e guarda-sol azul e branco, canga). Sem coqueiros, sem barracas.
+  place('guardasol', 38, 27, { a: '#2c5aa0' });
+  place('cadeira', 37, 28); place('cadeira', 40, 28);
+  [[36, 26], [41, 26], [40, 31], [37, 32], [42, 27]].forEach(([x, y]) => place('pedra', x, y));
+  place('veleiro', 43, 29, {}, { force: true, id: 'veleiro' });
   place('banquinho', 14, 34); place('banquinho', 16, 34);
   // praça das viagens
   place('placaViagens', 30, 13, {}, { id: 'placaViagens' });
@@ -150,13 +153,14 @@
   // Jalapão & Tabatinga
   place('duna', 34, 13); place('duna', 38, 10); place('duna', 40, 16);
   place('jipe', 36, 16, {}, { id: 'jipe' });
-  place('falesia', 41, 24);
+  place('falesia', 38, 24); place('falesia', 41, 24);
   // pedras
-  [[10, 36], [37, 29], [6, 26], [29, 9], [40, 33]].forEach(([x, y]) => place('pedra', x, y));
+  [[10, 36], [6, 26], [29, 9]].forEach(([x, y]) => place('pedra', x, y));
 
   /* ----- pontos de interesse (em tiles, centro = x+.5) ----- */
   const POI = {
     start: [9.5, 11.8],
+    tabatinga: { sentar: [39.0, 29.9], cais: [42.0, 29.7], barco: [45.0, 29.6] },
     spots: {
       sorvete: [15.0, 33.6], beijo: [27.2, 34.8], namoro: [9.5, 22.0], casamento: [41.0, 27.5], mudanca: [27.4, 24.6], chile: [14.6, 7.4], vida: [20.5, 22.6], jalapao: [37.0, 17.5]
     },
@@ -313,6 +317,7 @@
   }
   // canteiros de flores no pátio do farol e em volta de casas
   for (let x = 21; x <= 26; x++) { if (x !== 23 && x !== 24) decor.push({ name: 'flor', variant: { k: x % 5 }, x: x * 16 + 4, y: 9 * 16 + 5 }); }
+  decor.push({ name: 'canga', variant: undefined, x: 38 * 16, y: 29 * 16 });   // canga estendida na areia da Tabatinga 2
   const sortedObjs = objects.slice().sort((a, b) => a.sortY - b.sortY);
   recalcBlocked();
 

@@ -14,6 +14,29 @@ window.CONTENT = {
 
   /* ---------- Abertura: casa da mãe, Uber e a viagem até a Chiquinho ---------- */
   abertura: {
+    bilhete: {
+      titulo: "Para o Júnior 💌",
+      linhas: [
+        "Bê,",
+        "Eu fiz este jogo escondido, pensando em você a cada detalhe.",
+        "A ilha inteira é feita de nós dois: dos lugares que a gente viveu, das viagens, dos nossos gatinhos e de tudo que ainda vem por aí.",
+        "Passeie sem pressa, converse com todo mundo e ajude quem precisar. No caminho você vai encontrar lembranças nossas e, no fim, um farol com uma pessoa te esperando.",
+        "Feito com muito amor,",
+        "Deivid"
+      ],
+      botao: "Abrir o jogo ♥"
+    },
+    tabatinga: {
+      sentar: [
+        "🏖️ Praia de Tabatinga 2",
+        "A falésia ali atrás, as pedrinhas na areia e o mar mansinho. Aqui não tem barraca nem coqueiro: só as nossas cadeiras listradas, o nosso guarda-sol e a nossa canga.",
+        "Desde o começo, a Tabatinga 2 é a nossa praia preferida. É a calmaria daqui que combina tanto com a gente. 💙"
+      ],
+      barco_antes: [
+        "Um veleiro azul e branco balança devagarinho no mar calmo da Tabatinga 2.",
+        "Parece estar esperando por vocês… quem sabe mais tarde, depois do farol. ⛵"
+      ]
+    },
     narrador: [
       "Júnior, esta ilha foi feita pra você. 💙",
       "Hoje você tem um encontro: vai tomar sorvete na Chiquinho Sorvetes com um rapaz que conheceu pelo Tinder.",
@@ -150,7 +173,7 @@ window.CONTENT = {
       legenda: "Nosso lar, Niko e Gato",
       texto:
         "No nosso lar, o Niko e o Gato viraram nossos filhos, e a casa ficou completa. " +
-        "A gente ama viajar: Jalapão, Recife, Natal, a nossa Tabatinga 2… e compramos o nosso primeiro carro. " +
+        "A gente ama viajar: Jalapão, Recife, Natal, a nossa Praia de Tabatinga 2… e compramos o nosso primeiro carro. " +
         "Trabalhamos lado a lado, em casa, no mesmo escritório. " +
         "Hoje somos muito mais que companheiros: somos o braço direito um do outro."
     }
@@ -391,6 +414,23 @@ window.CONTENT = {
       "“Quando bater um dia difícil, lembra: eu tô ao seu lado, sempre. 🫶” — Deivid",
       "“Último bilhete: eu te escolheria mil vezes, em qualquer vida, em qualquer ilha. Eternamente seu, Bê. 💙🏝️” — Deivid"
     ],
+    bilhete_tabatinga: "“Aqui, nesta canga, a gente nunca precisou de mais nada: só do mar, do silêncio e de você do meu lado. A Praia de Tabatinga 2 sempre foi a nossa calmaria, Bê. 💙🏖️” — Deivid",
+    barco: {
+      acao: "Embarcar", descer: "Desembarcar", voltar_cais: "Voltar ao cais",
+      embarcar: ["Todos a bordo! ⛵", "Júnior, Deivid, Niko e Gato: a família inteira no mesmo barquinho.", "Use o joystick para navegar. Pra descer, chegue pertinho da areia e toque em Desembarcar."],
+      longe_titulo: "Estamos longe da areia. Quer voltar para o cais da Praia de Tabatinga 2?",
+      continuar: "Continuar navegando",
+      desceu: "Desembarcaram! O barco volta sozinho para o cais da Tabatinga 2 ⛵",
+      frases: [
+        "O mar da Tabatinga 2 está calminho hoje. 🌊",
+        "Niko está de olho nas gaivotas. 🐱",
+        "Gato cochilou no meio da viagem. 💤",
+        "Deivid: “Com você, qualquer mar é calmaria.” 💙",
+        "O vento balança a vela azul e branca. ⛵",
+        "Dá pra ver o farol de longe, piscando pra vocês. ✨",
+        "Deivid encosta a cabeça no seu ombro. 🥰"
+      ]
+    },
     bilhetes_todos: ["Você achou todos os bilhetes! 💌", "Dá pra ouvir o Deivid de longe: “Te amo, Bê!”"],
     bilhetes_contador: "Bilhetes: {n}/{t}",
 

@@ -36,7 +36,10 @@ window.EXTRAS = (function () {
     R(g, '#6b4a2f', 6, 4, 2, 12); R(g, '#c98f5a', 1, 0, 12, 6); R(g, '#8a5a35', 1, 5, 12, 1);
     R(g, '#2c7ab5', 3, 2, 5, 2); R(g, '#2c7ab5', 8, 1, 2, 4); R(g, '#fff', 4, 2, 1, 1);
     const placa = c;
-    spr = { garrafa, bolinha, placa };
+    [c, g] = S.mk(11, 9);            // bilhete dobrado (canga da Tabatinga 2)
+    R(g, '#00000030', 1, 8, 10, 1); R(g, '#f6ecd9', 0, 1, 11, 7); R(g, '#d9c9a8', 0, 1, 11, 1); R(g, '#2c5aa0', 1, 2, 1, 1); R(g, '#e0525e', 4, 4, 1, 1); R(g, '#e0525e', 6, 4, 1, 1); R(g, '#e0525e', 3, 3, 5, 1); R(g, '#e0525e', 4, 5, 3, 1); R(g, '#e0525e', 5, 6, 1, 1);
+    const nota = c;
+    spr = { garrafa, bolinha, placa, nota };
     return spr;
   }
 
@@ -91,11 +94,12 @@ window.EXTRAS = (function () {
   }
   function update(dt) {
     if (!G) return;
-    const camShow = fin() && ['play', 'dialog', 'cutscene', 'choice'].includes(G.getMode());
+    const camShow = fin() && !boat && ['play', 'dialog', 'cutscene', 'choice'].includes(G.getMode());
     if ($('btnCam').hidden === camShow) $('btnCam').hidden = !camShow;
     if (!fin()) return;
     if (!inited) initPositions();
     const P = G.P, e = ex();
+    if (boat) { boatTick(dt); return; }
     // trilha do Júnior
     const last = trail[trail.length - 1];
     if (!last || Math.hypot(P.x - last.x, P.y - last.y) > 40) { trail.length = 0; trail.push({ x: P.x, y: P.y }); for (const k of Object.keys(F)) if (follows(k)) { F[k].x = P.x - 6; F[k].y = P.y; } }
@@ -139,12 +143,15 @@ window.EXTRAS = (function () {
     // placas de pesca e garrafas
     for (const s of fishSpots) list.push({ y: s.y - 1, f: g => { g.drawImage(sp.placa, Math.round(s.x) - 7, Math.round(s.y) - 15); } });
     bottleSpots.forEach((b, i) => { if (e.bilhetes[i]) return; list.push({ y: b.y, f: g => { const bob = Math.round(Math.sin(time * 2 + i) * 0.8); G.shadow(g, b.x, b.y, 8); g.drawImage(sp.garrafa, Math.round(b.x) - 5, Math.round(b.y) - 13 + bob); } }); });
+    if (!e.bilhetes[NOTE_TAB]) { const n = tabNote(); list.push({ y: n.y + 1, f: g => { const bob = Math.round(Math.sin(time * 2.3) * 0.8); g.drawImage(sp.nota, Math.round(n.x) - 5, Math.round(n.y) - 8 + bob); } }); }
+    if (boat) list.push({ y: G.P.y, f: g => drawBoat(g) });
     // piquenique: toalha
     if (picnic) list.push({ y: picnic.y - 12, f: g => drawBlanket(g) });
     // Deivid seguidor
-    if (!G.hugging()) list.push({ y: F.deivid.y, f: g => G.drawPerson(g, 'deivid', F.deivid.x, F.deivid.y, F.deivid.dir, frameOf(F.deivid)) });
+    if (!G.hugging() && !boat) list.push({ y: F.deivid.y, f: g => G.drawPerson(g, 'deivid', F.deivid.x, F.deivid.y, F.deivid.dir, frameOf(F.deivid)) });
     // gatos (sempre depois do final)
     for (const k of ['niko', 'gato']) {
+      if (boat) break;
       const f = F[k], fr = f.mv ? Math.floor(time * 6) % 2 : Math.floor(time * 2 + (k === 'gato' ? 1 : 0)) % 2;
       list.push({ y: f.y, f: g => { G.shadow(g, f.x, f.y, 9); g.drawImage(S.catSprite(k, fr), Math.round(f.x) - 7, Math.round(f.y) - 13); } });
     }
@@ -257,6 +264,7 @@ window.EXTRAS = (function () {
     const out = [];
     if (!G || !fin()) return out;
     const e = ex(), L = P2();
+    if (boat) return [{ x: G.P.x, y: G.P.y, r: 999, label: (P2().barco || C.pos.barco).descer, use: () => disembark(), prio: -9 }];
     // Deivid
     out.push({ x: F.deivid.x, y: F.deivid.y, r: 26, label: 'Deivid', use: deividMenu, prio: follows('deivid') ? -3 : 3 });
     // gatos
@@ -265,6 +273,8 @@ window.EXTRAS = (function () {
     for (const s of fishSpots) out.push({ x: s.x, y: s.y, r: 20, label: L.pesca.acao, use: () => startFish(s) });
     // bilhetes
     bottleSpots.forEach((b, i) => { if (!e.bilhetes[i]) out.push({ x: b.x, y: b.y, r: 18, label: L.bilhete_acao, use: () => readNote(i), prio: 2 }); });
+    // bilhete da canga (Praia de Tabatinga 2)
+    if (!e.bilhetes[NOTE_TAB]) { const n = tabNote(); out.push({ x: n.x, y: n.y, r: 20, label: L.bilhete_acao, use: () => readNote(NOTE_TAB), prio: 4 }); }
     // fervedouros de novo
     for (const p of G.poolSpots) if (G.state.pools[p.id]) out.push({ x: p.x, y: p.y, r: 18, label: 'Boiar', use: () => G.say('', rnd(L.boiar_de_novo)) });
     return out;
@@ -331,9 +341,124 @@ window.EXTRAS = (function () {
     if (e.bilhetes[i]) return;
     e.bilhetes[i] = true; G.save(); A.sfx('quest');
     for (let k = 0; k < 8; k++) G.spawn('heart', G.P.x + (Math.random() * 16 - 8), G.P.y - 14, true);
-    const n = Object.keys(e.bilhetes).length, tot = L.bilhetes.length;
-    const lines = [L.bilhetes[n - 1]];
+    const n = Object.keys(e.bilhetes).length, tot = L.bilhetes.length + 1;
+    const generic = Object.keys(e.bilhetes).filter(k => Number(k) !== NOTE_TAB).length;
+    const lines = [i === NOTE_TAB ? L.bilhete_tabatinga : L.bilhetes[generic - 1]];
     G.say('', lines, () => { G.toast(L.bilhetes_contador.replace('{n}', n).replace('{t}', tot), 2400); if (n >= tot) setTimeout(() => G.say('', L.bilhetes_todos), 500); });
+  }
+
+
+  /* ---------- Tabatinga 2: veleiro (navegar depois do final) e bilhete da canga ---------- */
+  let boat = null;                       // { home:{x,y,dir}, wake:[], t, msgT }
+  const boating = () => !!boat;
+  const TAB = () => G.POI.tabatinga;
+  const NOTE_TAB = 6;                    // chave do bilhete fixo da Tabatinga 2
+  const tabNote = () => ({ x: (TAB().sentar[0] + 0.55) * T16, y: (TAB().sentar[1] - 0.2) * T16 });
+  const LIM = 12;                        // tiles de mar aberto além da ilha
+  function seaOK(x, y) {
+    const T = M.T, tx = Math.floor(x / T16), ty = Math.floor(y / T16);
+    if (tx < -LIM || ty < -LIM || tx >= M.W + LIM || ty >= M.H + LIM) return false;
+    if (!M.inb(tx, ty)) return true;
+    const t = M.G[ty][tx];
+    return t === T.WATER || t === T.SHALLOW;
+  }
+  function boatFree(x, y) { return seaOK(x - 7, y - 4) && seaOK(x + 7, y - 4) && seaOK(x - 7, y) && seaOK(x + 7, y); }
+  function boatMove(dx, dy) {
+    const P = G.P, sp = 0.8;
+    const nx = P.x + dx * sp, ny = P.y + dy * sp;
+    if (dx && boatFree(nx, P.y)) P.x = nx;
+    if (dy && boatFree(P.x, ny)) P.y = ny;
+  }
+  function embark() {
+    if (!fin() || boat) return;
+    const L = P2().barco || C.pos.barco;
+    G.say('', L.embarcar, () => {
+      const P = G.P, e = ex();
+      for (const k of ['deivid', 'niko', 'gato']) call(k);
+      boat = { home: { x: P.x, y: P.y, dir: P.dir }, wake: [], t: 0, msgT: 9 };
+      P.x = TAB().barco[0] * T16; P.y = TAB().barco[1] * T16; P.dir = 3; P.carFlip = false;
+      G.save(); void e;
+      A.sfx('quest');
+      for (let k = 0; k < 8; k++) G.spawn('heart', P.x + Math.random() * 30 - 15, P.y - 30, true);
+    });
+  }
+  function nearLand(maxR) {
+    const P = G.P;
+    for (let r = 6; r <= maxR; r += 3) for (let a = 0; a < 32; a++) {
+      const x = P.x + Math.cos(a / 32 * Math.PI * 2) * r, y = P.y + Math.sin(a / 32 * Math.PI * 2) * r;
+      const tx = Math.floor(x / T16), ty = Math.floor(y / T16);
+      if (!M.inb(tx, ty)) continue;
+      if (!G.boxBlocked(x, y)) return { x, y };
+    }
+    return null;
+  }
+  function disembark(forceHome) {
+    if (!boat) return;
+    const P = G.P, L = P2().barco || C.pos.barco;
+    let spot = forceHome ? { x: boat.home.x, y: boat.home.y } : nearLand(64);
+    if (!spot) { askBack(); return; }
+    P.x = spot.x; P.y = spot.y; P.dir = 0;
+    boat = null;
+    trail.length = 0;
+    for (const k of Object.keys(F)) { F[k].x = P.x - 6 + (k === 'gato' ? 10 : k === 'niko' ? -12 : 0); F[k].y = P.y + 2; }
+    G.save(); A.sfx('item'); G.toast(L.desceu, 3200);
+    for (let k = 0; k < 6; k++) G.spawn('heart', P.x + Math.random() * 16 - 8, P.y - 14, true);
+  }
+  function askBack() {
+    const L = P2().barco || C.pos.barco;
+    choose(L.longe_titulo, [{ label: L.voltar_cais, fn: () => disembark(true) }, { label: L.continuar, alt: true, fn: () => {} }]);
+  }
+  function boatTick(dt) {
+    const P = G.P;
+    boat.t += dt;
+    if (P.moving) {
+      boat.wk = (boat.wk || 0) + dt;
+      if (boat.wk > 0.1) { boat.wk = 0; boat.wake.push({ x: P.x + (P.carFlip ? 22 : -22), y: P.y - 1 + (Math.random() * 3 - 1), t: 0 }); }
+    }
+    for (let i = boat.wake.length - 1; i >= 0; i--) { boat.wake[i].t += dt; if (boat.wake[i].t > 1.4) boat.wake.splice(i, 1); }
+    boat.msgT -= dt;
+    if (boat.msgT <= 0 && G.getMode() === 'play') {
+      boat.msgT = 16 + Math.random() * 10;
+      G.toast(rnd((P2().barco || C.pos.barco).frases), 3600);
+      for (let k = 0; k < 4; k++) G.spawn('heart', P.x + Math.random() * 30 - 15, P.y - 36, true);
+    }
+  }
+  let boatCv = null;
+  function boatFrame(flip, t) {
+    if (!boatCv) { boatCv = document.createElement('canvas'); boatCv.width = 58; boatCv.height = 50; }
+    const g = boatCv.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, 58, 50);
+    const fr = Math.floor(t * 2) % 2;
+    g.drawImage(S.get('veleiro'), 0, 0);
+    const person = (n, x) => g.drawImage(S.personSprite(n, 0, 0), x, 43 - 24);
+    person('junior', 3); person('deivid', 18);
+    g.drawImage(S.catSprite('niko', fr), 33, 43 - 13); g.drawImage(S.catSprite('gato', (fr + 1) % 2), 44, 43 - 13);
+    g.drawImage(S.get('veleiro', { front: true }), 0, 0);
+    if (!flip) return boatCv;
+    const c2 = boatFrame.c2 || (boatFrame.c2 = document.createElement('canvas')); c2.width = 58; c2.height = 50;
+    const g2 = c2.getContext('2d'); g2.imageSmoothingEnabled = false; g2.clearRect(0, 0, 58, 50); g2.translate(58, 0); g2.scale(-1, 1); g2.drawImage(boatCv, 0, 0);
+    return c2;
+  }
+  function drawBoat(g) {
+    const P = G.P, t = G.time(), bob = Math.round(Math.sin(t * 1.7) * 0.8);
+    for (const w of boat.wake) { g.globalAlpha = Math.max(0, 0.7 - w.t / 2); const r = 2 + Math.floor(w.t * 4); g.fillStyle = '#ffffff'; g.fillRect(Math.round(w.x) - r, Math.round(w.y), r * 2, 1); }
+    g.globalAlpha = 1;
+    g.fillStyle = 'rgba(10,40,90,.25)'; g.fillRect(Math.round(P.x) - 24, Math.round(P.y) + 1, 48, 2);
+    g.drawImage(boatFrame(!!P.carFlip, t), Math.round(P.x) - 29, Math.round(P.y) - 44 + bob);
+  }
+  function drawSea(ctx, camX, camY, vw, vh) {
+    const t = G.time();
+    const x0 = Math.floor(camX / T16) - 1, y0 = Math.floor(camY / T16) - 1, x1 = Math.ceil((camX + vw) / T16) + 1, y1 = Math.ceil((camY + vh) / T16) + 1;
+    ctx.fillStyle = '#2a6faa';
+    for (let gy = y0; gy <= y1; gy++) for (let gx = x0; gx <= x1; gx++) {
+      if (gx >= 0 && gy >= 0 && gx < M.W && gy < M.H) continue;
+      const h = M.hash(gx, gy, 31);
+      if (h < 0.45) continue;
+      const ox = Math.floor(h * 9) + Math.round(Math.sin(t * 0.8 + gx + gy) * 1.5);
+      ctx.globalAlpha = 0.55; ctx.fillStyle = '#6fb6e0';
+      ctx.fillRect(gx * T16 + ox, gy * T16 + Math.floor(M.hash(gx, gy, 32) * 12), 5 + Math.floor(h * 4), 1);
+    }
+    // borda: tiles fora do mapa na cor do mar fundo
+    ctx.globalAlpha = 1;
   }
 
   /* piquenique */
@@ -355,6 +480,7 @@ window.EXTRAS = (function () {
   /* ---------- modo foto ---------- */
   let lastBlob = null;
   function openPhoto() {
+    if (boat) { G.closeMenu && G.closeMenu(); G.toast('Desembarque para tirar fotos. 📸', 2200); return; }
     G.closeMenu && G.closeMenu();
     G.setMode('photo'); document.body.classList.add('photo-mode');
     $('photoHint').textContent = P2().foto.dica; $('photoBar').hidden = false;
@@ -424,7 +550,7 @@ window.EXTRAS = (function () {
       grid.appendChild(b);
     });
     const P = P2().pesca;
-    $('albumInfo').textContent = fin() ? L['coleção'] + ' · ' + P.total.replace('{n}', e.pescas).replace('{p}', e.peixes).replace('{c}', e.conchas) + ' · ' + P2().bilhetes_contador.replace('{n}', Object.keys(e.bilhetes).length).replace('{t}', P2().bilhetes.length) : '';
+    $('albumInfo').textContent = fin() ? L['coleção'] + ' · ' + P.total.replace('{n}', e.pescas).replace('{p}', e.peixes).replace('{c}', e.conchas) + ' · ' + P2().bilhetes_contador.replace('{n}', Object.keys(e.bilhetes).length).replace('{t}', P2().bilhetes.length + 1) : '';
     $('albumLetter').hidden = !fin(); $('albumLetter').textContent = L.carta; $('albumClose').textContent = L.voltar;
     $('album').hidden = false; G.setMode('album');
   }
@@ -506,8 +632,8 @@ window.EXTRAS = (function () {
     $('mAlbum').addEventListener('click', () => { G.closeMenu(); openAlbum(); });
     $('mPhoto').addEventListener('click', () => { G.closeMenu(); openPhoto(); });
     $('btnCam').addEventListener('click', () => { if (G.getMode() === 'play') openPhoto(); });
-    $('mDeivid').addEventListener('click', () => { const e = ex(); if (e.seg.deivid) dismiss('deivid'); else { call('deivid'); snapDeivid(); G.toast(P2().deivid_chamado, 2200); } G.save(); refreshMenu(); });
-    $('mGatos').addEventListener('click', () => { const e = ex(), on = !(e.seg.niko && e.seg.gato); if (on) { call('niko'); call('gato'); trail.length = 0; G.toast(P2().gatos_seguir, 2200); } else { dismiss('niko', true); dismiss('gato', true); G.toast(P2().gatos_ficar, 2200); } G.save(); refreshMenu(); });
+    $('mDeivid').addEventListener('click', () => { if (boat) { G.toast('Todos estão a bordo! ⛵', 1800); return; } const e = ex(); if (e.seg.deivid) dismiss('deivid'); else { call('deivid'); snapDeivid(); G.toast(P2().deivid_chamado, 2200); } G.save(); refreshMenu(); });
+    $('mGatos').addEventListener('click', () => { if (boat) { G.toast('Todos estão a bordo! ⛵', 1800); return; } const e = ex(), on = !(e.seg.niko && e.seg.gato); if (on) { call('niko'); call('gato'); trail.length = 0; G.toast(P2().gatos_seguir, 2200); } else { dismiss('niko', true); dismiss('gato', true); G.toast(P2().gatos_ficar, 2200); } G.save(); refreshMenu(); });
     $('mHorario').addEventListener('click', () => { const e = ex(); setHora(HORAS[(HORAS.indexOf(e.hora) + 1) % HORAS.length]); });
     $('photoShot').addEventListener('click', shoot);
     $('photoClose').addEventListener('click', closePhoto);
@@ -526,9 +652,9 @@ window.EXTRAS = (function () {
   }
 
   return {
-    init, update, collect, interactables, follows, drawTint, drawFireflies, refreshMenu, afterMemo, enterOffice,
+    init, update, collect, interactables, boating, boatMove, boatHome: () => boat ? boat.home : null, embark, disembark, drawSea, follows, drawTint, drawFireflies, refreshMenu, afterMemo, enterOffice,
     catsDrawn: () => fin(), deividDrawn: () => fin(), deividSolid: () => (fin() && !follows('deivid')) ? F.deivid : null,
     get spots() { return { fish: fishSpots, bottles: bottleSpots }; }, get followers() { return F; },
-    api: { setHora, openAlbum, closeAlbum, openPhoto, closePhoto, shoot, startFish, finishFish, readNote, startPicnic, catMenu, deividMenu, throwBall, enterOffice, closeOffice, ex, trail, get ball() { return ball; }, get picnic() { return picnic; }, get fishing() { return fishing; } }
+    api: { boatFree, nearLand, setHora, openAlbum, closeAlbum, openPhoto, closePhoto, shoot, startFish, finishFish, readNote, startPicnic, catMenu, deividMenu, throwBall, enterOffice, closeOffice, ex, trail, get ball() { return ball; }, get picnic() { return picnic; }, get fishing() { return fishing; } }
   };
 })();

@@ -120,6 +120,7 @@
     return null;
   }
   function tryMove(dx, dy) {
+    if (boating()) { EXTRAS.boatMove(dx, dy); return; }
     if (dx) {
       const nx = P.x + dx;
       if (!boxBlocked(nx, P.y)) { const h = hitsSolid(nx, P.y); if (!h || Math.abs(nx - h.x) > Math.abs(P.x - h.x)) P.x = nx; }
@@ -348,6 +349,16 @@
     if (state.alertaGatos || (state.quests.cleide || 0) > 0 || mode !== 'play') return;
     $('alertaText').textContent = C.npcs.cleide.urgente; $('alerta').hidden = false; mode = 'alerta'; A.sfx('quest');
   }
+  /* bilhete de abertura: aparece uma vez, antes da narração inicial */
+  let aberturaCb = null, aberturaT = 0;
+  function showAbertura(cb) {
+    const B = C.abertura.bilhete;
+    $('aberturaTitulo').textContent = B.titulo; $('aberturaClose').textContent = B.botao;
+    const box = $('aberturaTexto'); box.innerHTML = '';
+    B.linhas.forEach(l => { const p = document.createElement('p'); p.textContent = l; box.appendChild(p); });
+    aberturaCb = cb; aberturaT = performance.now(); $('abertura').hidden = false; mode = 'bilhete'; A.sfx('quest');
+  }
+  $('aberturaClose').addEventListener('click', () => { $('abertura').hidden = true; const cb = aberturaCb; aberturaCb = null; mode = state.uber === 0 ? 'cutscene' : 'play'; if (cb) cb(); });
   $('alertaClose').addEventListener('click', () => { $('alerta').hidden = true; if (mode === 'alerta') mode = 'play'; state.alertaGatos = true; save(); });
 
   /* =========================== FINAL =========================== */
@@ -397,7 +408,7 @@
   /* =========================== INTERAÇÕES =========================== */
   const SIGN = {
     placaRua: () => say('Placa', ['Rua da Aurora, Recife.', 'Dizem que aqui os corações disparam mais rápido. ♥']),
-    placaViagens: () => say('Placa', ['Chile ❄️  ·  Jalapão 🌾  ·  Natal  ·  Recife  ·  Rio de Janeiro  ·  Tabatinga 2', 'E o próximo destino ainda está por vir…'])
+    placaViagens: () => say('Placa', ['Chile ❄️  ·  Jalapão 🌾  ·  Natal  ·  Recife  ·  Rio de Janeiro  ·  Praia de Tabatinga 2', 'E o próximo destino ainda está por vir…'])
   };
   const MEMO_IDS = C.lembrancas.map(l => l.id);
   // ordem da aventura: cada etapa só chega depois da lembrança anterior; se tem missão, só depois de cumpri-la
@@ -412,8 +423,10 @@
   const heartSpots = POI.hearts.map((p, i) => ({ id: i, x: p[0] * TILE, y: p[1] * TILE }));
   const itemSpots = Object.keys(POI.items).map(id => ({ id, x: POI.items[id][0] * TILE, y: POI.items[id][1] * TILE }));
 
+  const boating = () => !!(window.EXTRAS && EXTRAS.boating());
   function interactables() {
     if (state.uber === 1) return [];
+    if (boating()) return EXTRAS.interactables();
     const out = [];
     if (celianeOn()) out.push({ x: celiane.x, y: celiane.y, r: 22, label: 'Falar', use: talkCeliane, prio: 3 });
     for (const n of npcList) out.push({ x: n.x, y: n.y, r: 22, label: 'Falar', use: () => talkNpc(n.id) });
@@ -424,6 +437,9 @@
     for (const k of ['niko', 'gato']) if (!state.cats[k] && questOn('cleide')) out.push({ x: catSpots[k].x, y: catSpots[k].y, r: 20, label: 'Pegar', use: () => findCat(k) });
     out.push({ x: 20.5 * TILE, y: 20.6 * TILE, r: 16, label: 'Abrir', use: () => doorHome() });
     out.push({ x: 9.5 * TILE, y: 11.6 * TILE, r: 16, label: 'Abrir', use: () => say('Casa da Celiane', C.abertura.casaMae) });
+    const TB = POI.tabatinga;
+    out.push({ x: TB.sentar[0] * TILE, y: TB.sentar[1] * TILE, r: 22, label: 'Sentar', use: () => say('', C.abertura.tabatinga.sentar, () => { for (let k = 0; k < 6; k++) spawn('heart', P.x + Math.random() * 16 - 8, P.y - 14, true); }), prio: 1 });
+    out.push({ x: TB.cais[0] * TILE, y: TB.cais[1] * TILE, r: 20, label: (state.finished && window.EXTRAS) ? C.pos.barco.acao : 'Ver o barco', use: () => (state.finished && window.EXTRAS) ? EXTRAS.embark() : say('', C.abertura.tabatinga.barco_antes), prio: 1 });
     const placaRua = M.allObjects.find(o => o.id === 'placaRua'), placaV = M.allObjects.find(o => o.id === 'placaViagens');
     if (placaRua) out.push({ x: (placaRua.tx + 0.5) * TILE, y: (placaRua.ty + 1.6) * TILE, r: 18, label: 'Ler', use: SIGN.placaRua });
     if (placaV) out.push({ x: (placaV.tx + 1) * TILE, y: (placaV.ty + 1.6) * TILE, r: 20, label: 'Ler', use: SIGN.placaViagens });
@@ -497,6 +513,7 @@
     if (mode === 'dialog') return advanceDialog();
     if (mode === 'modal') return closeMemo();
     if (mode === 'alerta') return $('alertaClose').click();
+    if (mode === 'bilhete') { if (performance.now() - aberturaT > 1500) $('aberturaClose').click(); return; }
     if (mode === 'play' && cand) cand.use();
   }
 
@@ -552,13 +569,14 @@
     // câmera
     const tx = P.x - vw / 2, ty = P.y - 10 - vh / 2;
     const mw = M.W * TILE, mh = M.H * TILE;
-    const cx = mw <= vw ? (mw - vw) / 2 : Math.max(0, Math.min(mw - vw, tx));
-    const cy = mh <= vh ? (mh - vh) / 2 : Math.max(0, Math.min(mh - vh, ty));
+    const free = boating();
+    const cx = free ? tx : mw <= vw ? (mw - vw) / 2 : Math.max(0, Math.min(mw - vw, tx));
+    const cy = free ? ty : mh <= vh ? (mh - vh) / 2 : Math.max(0, Math.min(mh - vh, ty));
     if (time < 0.05 || dist2(cam.x, cam.y, cx, cy) > 120 * 120) { cam.x = cx; cam.y = cy; }
     else { const k = 1 - Math.pow(0.0008, dt); cam.x += (cx - cam.x) * k; cam.y += (cy - cam.y) * k; }
 
     saveT += dt;
-    if (saveT > 2 && mode === 'play') { saveT = 0; state.x = P.x; state.y = P.y; state.dir = P.dir; save(); }
+    if (saveT > 2 && mode === 'play') { saveT = 0; const hm = boating() ? EXTRAS.boatHome() : null; state.x = hm ? hm.x : P.x; state.y = hm ? hm.y : P.y; state.dir = P.dir; save(); }
   }
   const dist2 = (a, b, c, d) => (a - c) * (a - c) + (b - d) * (b - d);
 
@@ -575,6 +593,7 @@
     const camX = Math.round(cam.x), camY = Math.round(cam.y);
     ctx.setTransform(sc, 0, 0, sc, -camX * sc, -camY * sc);
     ctx.imageSmoothingEnabled = false;
+    if (boating()) EXTRAS.drawSea(ctx, camX, camY, vw, vh);
     // chão
     const gf = M.ground[Math.floor(time / 0.6) % 2];
     const sx = Math.max(0, camX), sy = Math.max(0, camY);
@@ -591,7 +610,10 @@
 
     // lista ordenada
     const list = [];
-    for (const o of M.objects) if (inView(o.px, o.py, o.w, o.h)) list.push({ y: o.sortY, f: g => g.drawImage(S.get(o.name, o.name === 'portao' ? { open: !gateClosed() } : o.variant), o.px, o.py) });
+    for (const o of M.objects) if (inView(o.px, o.py, o.w, o.h)) {
+      if (o.id === 'veleiro') { if (!boating()) list.push({ y: o.sortY, f: g => g.drawImage(S.get('veleiro'), o.px, o.py + Math.round(Math.sin(time * 1.6) * 0.8)) }); continue; }
+      list.push({ y: o.sortY, f: g => g.drawImage(S.get(o.name, o.name === 'portao' ? { open: !gateClosed() } : o.variant), o.px, o.py) });
+    }
     for (const n of npcList) list.push({ y: n.y, f: g => drawPerson(g, n.style, n.x, n.y, n.dir, 0) });
     if (celianeOn()) list.push({ y: celiane.y, f: g => drawPerson(g, 'celiane', celiane.x, celiane.y, celiane.dir, 0) });
     list.push({ y: gelinho.y, f: g => { shadow(g, gelinho.x, gelinho.y, 12); g.drawImage(S.snowman(state.quests.gelinho === 2), Math.round(gelinho.x) - 9, Math.round(gelinho.y) - 25); } });
@@ -617,6 +639,7 @@
     if (showD && !hug && !(window.EXTRAS && EXTRAS.deividDrawn())) list.push({ y: deivid.y, f: g => drawPerson(g, 'deivid', deivid.x, deivid.y, 2, Math.floor(time * 1.5) % 2 ? 0 : 2) });
     // jogador
     if (!hug && state.uber === 1) list.push({ y: P.y, f: g => drawCar(g) });
+    else if (!hug && boating()) { /* o Júnior vai a bordo do barco (desenhado em EXTRAS.collect) */ }
     else if (!hug) list.push({ y: P.y, f: g => { const fr = P.moving ? [1, 0, 3, 2][Math.floor(P.anim / 0.11) % 4] : 0; drawPerson(g, 'junior', P.x, P.y, P.dir, fr); } });
     else list.push({ y: deivid.y, f: g => drawHug(g) });
     list.sort((a, b) => a.y - b.y);
@@ -910,10 +933,10 @@
     if (state.uber === 2 && state.memos.mudanca && (state.visita === 0 || state.visita === 2)) setTimeout(startVisita, 700);
     if (state.memos.chile && !state.alertaGatos && !(state.quests.cleide || 0)) setTimeout(showAlerta, 900);
     if (!state.intro) {
-      state.intro = true; save();
       const lines = C.abertura.narrador.slice();
       lines.splice(2, 0, document.body.classList.contains('mouse') ? 'Use WASD ou as setas para andar e E (ou Enter) para interagir.' : 'Use o joystick para andar e o botão ♥ para interagir.');
-      setTimeout(() => say('', lines, () => openPhone()), 500);
+      const go = () => { state.intro = true; save(); setTimeout(() => say('', lines, () => openPhone()), 500); };
+      if (/[?&]teste\b/.test(location.search)) go(); else showAbertura(go);
     }
   }
   $('btnStart').addEventListener('click', start);

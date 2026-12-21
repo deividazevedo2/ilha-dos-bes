@@ -463,6 +463,44 @@
     R(g, '#6b4226', 16, 0, 2, 7); R(g, '#f6ecd9', 18, 1, 8, 5);
   });
 
+  /* ---- Praia de Tabatinga 2: cadeira listrada, canga e veleiro ---- */
+  def('cadeira', 16, 20, 1, 1, (g) => {
+    const B = '#2c5aa0', W = '#f6ecd9';
+    R(g, '#6b4226', 2, 15, 2, 5); R(g, '#6b4226', 12, 15, 2, 5);          // pés
+    for (let i = 0; i < 6; i++) { R(g, i % 2 ? W : B, 3 + i * 2, 1 + (i === 0 || i === 5 ? 1 : 0), 2, 9 - (i === 0 || i === 5 ? 1 : 0)); }   // encosto listrado
+    R(g, '#1d3557', 3, 1, 10, 1);
+    R(g, '#6b4226', 2, 5, 1, 8); R(g, '#6b4226', 13, 5, 1, 8);            // braços
+    for (let i = 0; i < 6; i++) R(g, i % 2 ? W : B, 3 + i * 2, 10, 2, 5);  // assento listrado
+    R(g, '#1d3557', 3, 14, 10, 1);
+  });
+  def('canga', 32, 16, 2, 0, (g) => {
+    R(g, '#2c5aa0', 1, 1, 30, 14); R(g, '#f6ecd9', 1, 1, 30, 2); R(g, '#f6ecd9', 1, 13, 30, 2);
+    for (let i = 0; i < 7; i++) R(g, '#f6ecd9', 3 + i * 4, 4, 2, 8);
+    for (let i = 0; i < 8; i++) { R(g, '#f6ecd9', 1 + i * 4, 0, 1, 1); R(g, '#f6ecd9', 2 + i * 4, 15, 1, 1); }
+    R(g, '#00000022', 1, 14, 30, 1);
+  });
+  def('veleiro', 58, 50, 4, 0, (g, o) => {
+    const B = '#2c5aa0', W = '#f6ecd9';
+    if (!o.front) {
+      R(g, '#6b4226', 36, 0, 2, 38);                                  // mastro
+      R(g, '#e0525e', 38, 1, 5, 3); R(g, '#b3303d', 38, 3, 5, 1);     // bandeirinha
+      for (let y = 6; y < 36; y++) { const w = Math.min(33, Math.round((y - 6) * 0.95)); for (let x = 0; x < w; x++) R(g, Math.floor(x / 4) % 2 ? W : B, 35 - x, y, 1, 1); }  // vela grande
+      for (let y = 12; y < 36; y++) { const w = Math.min(17, Math.round((y - 12) * 0.7)); for (let x = 0; x < w; x++) R(g, Math.floor(x / 3) % 2 ? B : W, 39 + x, y, 1, 1); }   // vela menor
+      R(g, '#8a5a35', 2, 36, 54, 2);                                  // convés
+    }
+    // casco
+    for (let y = 0; y < 9; y++) {
+      const ins = y < 2 ? 0 : Math.round((y - 1) * 0.9);
+      const x0 = 2 + ins, x1 = 54 - Math.round(ins * 0.6) + (y < 3 ? 2 : 0);
+      if (o.front && y < 1) continue;
+      R(g, y === 0 ? '#3d62a0' : B, x0, 38 + y - (o.front ? 0 : 0), x1 - x0, 1);
+    }
+    if (o.front) return;
+    R(g, W, 5, 41, 48, 1); R(g, '#c8643c', 8, 43, 42, 1);
+    R(g, '#2c5aa0', 55, 38, 2, 2); R(g, '#3d62a0', 55, 38, 2, 1);      // proa
+    R(g, '#1d3557', 6, 47, 44, 1);
+  });
+
   def('vaso', 14, 16, 1, 0, (g, o) => {
     R(g, '#c8643c', 2, 9, 10, 6); R(g, '#e07a4f', 1, 8, 12, 2); R(g, '#a34e2c', 3, 14, 8, 1); R(g, '#8a3f22', 2, 9, 1, 5);
     R(g, '#5a3a22', 3, 8, 8, 1);

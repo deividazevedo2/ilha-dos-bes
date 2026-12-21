@@ -34,7 +34,8 @@ Depois da carta, o Júnior pode continuar explorando e brincando na ilha. Os tex
 - **Modo foto** (botão 📸 ou menu): foto em moldura polaroid, que pode ser salva ou compartilhada.
 - **Álbum de lembranças** (menu): reabre todas as lembranças já encontradas e a carta.
 - **Pesca e conchas**: 5 pontos com placa pela praia. Boiar de novo nos fervedouros do Jalapão.
-- **Bilhetinhos do Deivid**: 6 garrafas escondidas na areia, com mensagens de carinho (também podem ser pescadas).
+- **Bilhetinhos do Deivid**: 6 garrafas escondidas na areia (também podem ser pescadas) e um 7º bilhete fixo, em cima da canga na Praia de Tabatinga 2.
+- **Passeio de veleiro**: no cais da Praia de Tabatinga 2 (lado leste da ilha), o Júnior toca em **Embarcar** e navega pelo mar com o Deivid, o Niko e o Gato a bordo. A terra bloqueia o barco; para descer, chegue perto da areia e toque em **Desembarcar** (ou escolha "Voltar ao cais" se estiver longe). Antes do final, o barco só aparece como enfeite.
 - **Escritório da casa**: entre na porta da casa dos Bês e veja as duas mesas, a cafeteira e os gatos.
 - **Pôr do sol e noite** (menu "Horário"): o céu muda, aparecem vaga-lumes e a música fica mais lenta.
 
@@ -138,3 +139,13 @@ Toda a arte e todos os personagens são originais, desenhados por código — na
 
 
 > **Itens das missões:** conchas, sombrinha, cenoura, vasos, fervedouros e gatinhos mudam de lugar toda vez que o jogo é aberto. As lembranças (brilhos azuis) e os corações ficam sempre no mesmo lugar. Para repetir um sorteio ao testar, abra com `?seed=123`.
+
+
+## 🏖️ Praia de Tabatinga 2
+A praia preferida do casal tem falésia, pedras e mar calmo, sem barracas nem coqueiros: só as cadeiras listradas azul e branco, o guarda-sol azul e branco e a canga estendida na areia. Dá para **Sentar** ali a qualquer momento. O texto está em `js/content.js`, em `abertura.tabatinga`.
+
+## 💌 Bilhete de abertura
+Na primeira vez que o jogo é aberto, antes da narração, aparece um bilhete "Para o Júnior" com o botão "Abrir o jogo". Para mudar o texto, edite `abertura.bilhete` em `js/content.js`.
+
+## 📸 Onde colocar mais fotos
+Coloque os arquivos em `assets/fotos/`. Cada lembrança aceita várias fotos pelo campo `fotos: [...]` em `js/content.js`. Se criar nomes novos, acrescente-os na lista `PHOTOS` do `sw.js` e aumente o número de `VERSION`, para o modo offline guardar as fotos também.
