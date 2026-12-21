@@ -664,6 +664,7 @@
     chico: { tall: false, skin: '#b87f58', hair: 'gray', beard: false, shirt: '#ffffff', stripes: '#9fc3e6', shorts: '#2c4a7a', hat: '#f6ecd9', hatBand: '#2c4a7a' },
     aurora: { tall: false, skin: '#a9704c', hair: 'long', hairC: '#2b1d1a', dress: true, dressC: '#e8404f', shirt: '#f4d35e', shorts: '#e8404f', blush: true, bandana: '#2f5d46' },
     lala: { tall: false, skin: '#e0b090', hair: 'long', hairC: '#c8703f', dress: true, dressC: '#2f5d46', shirt: '#f6ecd9', shorts: '#2f5d46', blush: true },
+    celiane: { tall: false, skin: '#b98560', hair: 'long', hairC: '#4a2f26', dress: true, dressC: '#7a4a8c', shirt: '#f6e9d9', shorts: '#7a4a8c', blush: true },
     cleide: { tall: false, skin: '#c99872', hair: 'gray', dress: true, dressC: '#8a4a6a', shirt: '#f28fb1', shorts: '#8a4a6a', blush: true },
     ze: { tall: true, skin: '#a9704c', hair: 'short', hairC: '#3a2a22', beard: true, beardC: '#4a3a36', shirt: '#d9a441', shorts: '#6b4a2f', hat: '#d9b66a', hatBand: '#6b4226' },
     albano: { tall: true, skin: '#c99872', hair: 'gray', beard: true, beardC: '#e4e4ea', shirt: '#2c4a7a', stripes: '#f6f2e8', shorts: '#1d3557', hat: '#1d3557', hatBand: '#f4d35e' }

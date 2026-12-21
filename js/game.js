@@ -10,15 +10,16 @@
 
   /* =========================== ESTADO / SALVAMENTO =========================== */
   function defaults() {
-    return { memos: {}, hearts: {}, items: {}, quests: {}, rewards: {}, pots: {}, cats: {}, lighted: false, finished: false, intro: false, uber: 0, started: false, sound: true, x: POI.start[0] * TILE, y: POI.start[1] * TILE, dir: 0 };
+    return { memos: {}, hearts: {}, items: {}, quests: {}, rewards: {}, pots: {}, cats: {}, lighted: false, finished: false, intro: false, uber: 0, visita: 0, started: false, sound: true, x: POI.start[0] * TILE, y: POI.start[1] * TILE, dir: 0 };
   }
   let state = defaults();
   let memStore = null; // se localStorage falhar
   // saves antigos: sem abertura de Uber
   function migrate(saved) {
     if (saved.uber === undefined && saved.intro) state.uber = 2;
+    if (state.visita === 0 && (state.memos.chile || state.memos.vida)) state.visita = 3;
     const nh = Object.keys(state.hearts || {}).length + Object.keys(state.rewards || {}).length;
-    if (state.lighted && (Object.keys(state.memos || {}).length < NMEMO || nh < POI.hearts.length + 5)) { state.lighted = false; state.finished = false; }
+    if (state.lighted && (Object.keys(state.memos || {}).length < NMEMO || nh < POI.hearts.length + 6)) { state.lighted = false; state.finished = false; }
   }
   function load() {
     try {
@@ -31,7 +32,7 @@
     try { localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 1, d: state })); } catch (e) { /* modo privado: segue sem salvar */ }
   }
   const memoCount = () => Object.keys(state.memos).length;
-  const TOTAL_HEARTS = POI.hearts.length + 5;
+  const TOTAL_HEARTS = POI.hearts.length + 6;   // corações do mapa + 5 missões + a visita à casa da mãe
   const heartCount = () => Object.keys(state.hearts).length + Object.keys(state.rewards).length;
 
   /* =========================== CANVAS / CÂMERA =========================== */
@@ -59,6 +60,8 @@
     ['chico', 'chico'], ['aurora', 'aurora'], ['lala', 'lala'], ['cleide', 'cleide'], ['ze', 'ze'], ['albano', 'albano']
   ].map(([id, style]) => ({ id, style, x: POI.npcs[id][0] * TILE, y: POI.npcs[id][1] * TILE, dir: 0 }));
   const gelinho = { id: 'gelinho', x: POI.npcs.gelinho[0] * TILE, y: POI.npcs.gelinho[1] * TILE };
+  const celiane = { id: 'celiane', style: 'celiane', x: 39.9 * TILE, y: 11.9 * TILE, dir: 2 };
+  const celianeOn = () => state.visita === 1;
   const deivid = { id: 'deivid', x: POI.deivid[0] * TILE, y: POI.deivid[1] * TILE, dir: 3 };
   const npcById = {}; npcList.forEach(n => npcById[n.id] = n);
 
@@ -94,6 +97,7 @@
   function solids() {
     const list = npcList.concat([gelinho]);
     if (state.lighted) list.push(deivid);
+    if (celianeOn()) list.push(celiane);
     return list;
   }
   function hitsSolid(x, y) {
@@ -251,9 +255,10 @@
 
   /* =========================== LEMBRANÇAS =========================== */
   let memoOpenAt = 0;
+  let lastMemoId = null;
   function openMemo(idx) {
     const m = C.lembrancas[idx];
-    const first = !state.memos[m.id];
+    const first = !state.memos[m.id]; lastMemoId = m.id;
     state.memos[m.id] = true; save(); buildHud();
     $('memoCount').textContent = 'Lembrança ' + (idx + 1) + ' de ' + NMEMO;
     $('memoTitle').textContent = m.titulo;
@@ -292,6 +297,7 @@
   function closeMemo() {
     if (performance.now() - memoOpenAt < 500) return;
     $('memo').hidden = true; mode = 'play';
+    if (lastMemoId === 'mudanca' && state.visita === 0) setTimeout(startVisita, 1100);
     if (allDone() && !state.lighted) checkLight();
     else if (modalFirst) {
       if (memoCount() < NMEMO) toast('Lembrança guardada! ' + memoCount() + '/' + NMEMO + ' · outra lembrança surgiu pela ilha ✨', 3400);
@@ -359,7 +365,7 @@
   };
   const MEMO_IDS = C.lembrancas.map(l => l.id);
   // ordem da aventura: cada etapa só chega depois da lembrança anterior; se tem missão, só depois de cumpri-la
-  const stageReached = i => i === 0 || !!state.memos[MEMO_IDS[i - 1]];
+  const stageReached = i => (i === 0 || !!state.memos[MEMO_IDS[i - 1]]) && (C.lembrancas[i].requer !== 'visita' || state.visita === 3);
   const questStage = {}; C.lembrancas.forEach((l, i) => { if (l.missao) questStage[l.missao] = i; });
   const memoAvail = s => !!state.memos[s.id] || (stageReached(s.i) && (!C.lembrancas[s.i].missao || state.quests[C.lembrancas[s.i].missao] === 2));
   const memoSpots = MEMO_IDS.map((id, i) => ({ id, i, x: POI.spots[id][0] * TILE, y: POI.spots[id][1] * TILE }));
@@ -372,6 +378,7 @@
   function interactables() {
     if (state.uber === 1) return [];
     const out = [];
+    if (celianeOn()) out.push({ x: celiane.x, y: celiane.y, r: 22, label: 'Falar', use: talkCeliane, prio: 3 });
     for (const n of npcList) out.push({ x: n.x, y: n.y, r: 22, label: 'Falar', use: () => talkNpc(n.id) });
     out.push({ x: gelinho.x, y: gelinho.y, r: 22, label: 'Falar', use: () => talkQuest('gelinho') });
     for (const s of memoSpots) if (memoAvail(s)) out.push({ x: s.x, y: s.y, r: 20, label: 'Lembrança', use: () => openMemo(s.i), prio: 2 });
@@ -526,6 +533,7 @@
     const list = [];
     for (const o of M.objects) if (inView(o.px, o.py, o.w, o.h)) list.push({ y: o.sortY, f: g => g.drawImage(S.get(o.name, o.name === 'portao' ? { open: !gateClosed() } : o.variant), o.px, o.py) });
     for (const n of npcList) list.push({ y: n.y, f: g => drawPerson(g, n.style, n.x, n.y, n.dir, 0) });
+    if (celianeOn()) list.push({ y: celiane.y, f: g => drawPerson(g, 'celiane', celiane.x, celiane.y, celiane.dir, 0) });
     list.push({ y: gelinho.y, f: g => { shadow(g, gelinho.x, gelinho.y, 12); g.drawImage(S.snowman(state.quests.gelinho === 2), Math.round(gelinho.x) - 9, Math.round(gelinho.y) - 25); } });
     // vasos
     for (const p of potSpots) list.push({ y: p.y, f: g => { shadow(g, p.x, p.y, 8); g.drawImage(S.get('vaso', { bloom: !!state.pots[p.id] }), Math.round(p.x) - 7, Math.round(p.y) - 15); } });
@@ -610,6 +618,7 @@
   function guideTarget() {
     if (state.uber === 1) return [npcById.chico.x, npcById.chico.y - 6];
     if (mode !== 'play') return null;
+    if (state.memos.mudanca && state.visita < 3) return state.visita === 1 ? [celiane.x, celiane.y - 8] : null;
     const s = memoSpots.find(m => !state.memos[m.id]);
     if (!s) {
       if (state.lighted) return state.finished ? null : [deivid.x, deivid.y - 8];
@@ -646,12 +655,14 @@
     say('', C.abertura.chegada);
   }
   /* --- celular: chamar o Uber --- */
-  function openPhone() {
-    const T = C.abertura.celular;
-    $('phTitle').textContent = T.titulo; $('phQ').textContent = T.pergunta; $('phDest').textContent = T.destino; $('phDestSub').textContent = T.destinoSub;
-    $('phAsk').textContent = T.pedir; $('phSearch').textContent = T.buscando; $('phFound').textContent = T.achou;
-    $('phName').textContent = T.motorista; $('phCar').textContent = T.carro; $('phTrip').textContent = T.viagem; $('phJoke').textContent = T.piada; $('phGo').textContent = T.entrar;
-    const av = $('phAvatar').getContext('2d'), spr = S.personSprite('junior', 0, 0);
+  let phoneGo = null;
+  function openPhone(T, onGo) {
+    T = T || C.abertura.celular; phoneGo = onGo || introGo;
+    const tt = C.abertura.celular;
+    $('phTitle').textContent = T.titulo || tt.titulo; $('phQ').textContent = T.pergunta || tt.pergunta; $('phDest').textContent = T.destino; $('phDestSub').textContent = T.destinoSub;
+    $('phAsk').textContent = T.pedir || tt.pedir; $('phSearch').textContent = T.buscando || tt.buscando; $('phFound').textContent = T.achou || tt.achou;
+    $('phName').textContent = T.motorista; $('phCar').textContent = T.carro; $('phTrip').textContent = T.viagem || ''; $('phJoke').textContent = T.piada || ''; $('phJoke').hidden = !T.piada; $('phGo').textContent = T.entrar;
+    const av = $('phAvatar').getContext('2d'), spr = S.personSprite(T.avatar || 'junior', 0, 0);
     av.clearRect(0, 0, 48, 48); av.imageSmoothingEnabled = false;
     const sc2 = Math.floor(48 / spr.height * 2) / 2 || 1; av.drawImage(spr, Math.round((48 - spr.width * sc2) / 2), 48 - Math.round(spr.height * sc2) + 4, Math.round(spr.width * sc2), Math.round(spr.height * sc2));
     $('phA').hidden = false; $('phB').hidden = true; $('phC').hidden = true;
@@ -661,10 +672,46 @@
     $('phA').hidden = true; $('phB').hidden = false; A.sfx('blip');
     setTimeout(() => { $('phB').hidden = true; $('phC').hidden = false; A.sfx('item'); }, 1700);
   });
-  $('phGo').addEventListener('click', () => {
-    $('phone').hidden = true; state.uber = 1; P.carFlip = false; save(); mode = 'play'; A.sfx('item');
+  $('phGo').addEventListener('click', () => { $('phone').hidden = true; A.sfx('item'); if (phoneGo) phoneGo(); });
+  function introGo() {
+    state.uber = 1; P.carFlip = false; save(); mode = 'play';
     toast(C.abertura.dirigir, 4500);
-  });
+  }
+
+  /* --- etapa obrigatória: visita à casa da mãe (cena rápida de Uber) --- */
+  function fadeRide(text, moveFn, done) {
+    const f = $('fade'); $('fadeText').textContent = text; f.hidden = false; mode = 'cutscene';
+    requestAnimationFrame(() => requestAnimationFrame(() => f.classList.add('on')));
+    setTimeout(() => {
+      moveFn(); cam.x = P.x; cam.y = P.y;
+      setTimeout(() => { f.classList.remove('on'); setTimeout(() => { f.hidden = true; done(); }, 520); }, 1500);
+    }, 650);
+  }
+  function startVisita() {
+    const V = C.visita;
+    if (state.visita === 0) say('', V.convite, () => openPhone(V.celularIda, goIda));
+    else if (state.visita === 2) say('', V.convite_volta, () => openPhone(V.celularVolta, goVolta));
+  }
+  function goIda() {
+    fadeRide(C.visita.viagemIda, () => { P.x = 38.5 * TILE; P.y = 12.8 * TILE; P.dir = 1; state.visita = 1; save(); },
+      () => { mode = 'play'; say('', C.visita.chegada); });
+  }
+  function talkCeliane() {
+    const V = C.visita, parts = V.cena.slice();
+    const next = () => {
+      const p = parts.shift();
+      if (p) return say(p.nome, p.falas, next);
+      state.rewards.visita = true; state.visita = 2; save(); buildHud(); A.sfx('quest');
+      for (let i = 0; i < 14; i++) spawn('heart', celiane.x - 6, celiane.y - 18, true);
+      toast('+1 coração dourado');
+      say('', V.abraco, () => { checkLight(); startVisita(); });
+    };
+    next();
+  }
+  function goVolta() {
+    fadeRide(C.visita.viagemVolta, () => { P.x = 20.5 * TILE; P.y = 20.8 * TILE; P.dir = 0; state.visita = 3; save(); },
+      () => { mode = 'play'; say('', C.visita.chegadaCasa); });
+  }
 
   function drawSpot(g, s) {
     const found = !!state.memos[s.id];
@@ -805,12 +852,13 @@
     state.started = true; save();
     mode = state.uber === 0 ? 'cutscene' : 'play'; time = 0;
     if (state.uber === 1) toast(C.abertura.dirigir, 4500);
-    else if (state.uber === 0 && state.intro) setTimeout(openPhone, 400);
+    else if (state.uber === 0 && state.intro) setTimeout(() => openPhone(), 400);
+    if (state.uber === 2 && state.memos.mudanca && (state.visita === 0 || state.visita === 2)) setTimeout(startVisita, 700);
     if (!state.intro) {
       state.intro = true; save();
       const lines = C.abertura.narrador.slice();
       lines.splice(2, 0, document.body.classList.contains('mouse') ? 'Use WASD ou as setas para andar e E (ou Enter) para interagir.' : 'Use o joystick para andar e o botão ♥ para interagir.');
-      setTimeout(() => say('', lines, openPhone), 500);
+      setTimeout(() => say('', lines, () => openPhone()), 500);
     }
   }
   $('btnStart').addEventListener('click', start);
@@ -827,7 +875,7 @@
   window.__ilha = {
     get state() { return state; }, get mode() { return mode; }, P, M, C, QUESTS, remaining, memoCount, heartCount, TOTAL_HEARTS,
     tp(tx, ty) { P.x = tx * TILE; P.y = ty * TILE; cam.x = P.x; cam.y = P.y; }, action, start, save, load,
-    get cand() { return cand; }, questOn, memoAvail, stageReached, guideTarget, openPhone, arrive, interactables, boxBlocked, memoSpots, itemSpots, heartSpots, potSpots, catSpots, npcList, gelinho, deivid, say, openMemo, closeMemo, openLetter, TILE,
+    get cand() { return cand; }, questOn, memoAvail, stageReached, guideTarget, openPhone, arrive, celiane, startVisita, interactables, boxBlocked, memoSpots, itemSpots, heartSpots, potSpots, catSpots, npcList, gelinho, deivid, say, openMemo, closeMemo, openLetter, TILE,
     reload() { load(); }, get hug() { return hug; }
   };
 })();

@@ -148,3 +148,9 @@ body.leaving #title { animation: leave .5s forwards; }
 .ph-joke { font-weight: 800; color: var(--terra); font-size: 15px; }
 
 .ph-trip { font-size: 12px; font-weight: 800; color: #555; }
+
+/* ---- transição de viagem ---- */
+#fade { position: fixed; inset: 0; z-index: 40; background: #0a0f1c; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity .5s; pointer-events: all; touch-action: none; }
+#fade[hidden] { display: none; }
+#fade.on { opacity: 1; }
+#fadeText { color: var(--cream); font-weight: 900; font-size: 20px; text-align: center; padding: 0 24px; }

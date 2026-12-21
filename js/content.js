@@ -115,6 +115,7 @@ window.CONTENT = {
     },
     {
       id: "chile",
+      requer: "visita",                     // só libera depois da visita à casa da Celiane
       missao: "gelinho",
       titulo: "A primeira neve",
       // Várias fotos: toque na foto para trocar.
@@ -160,6 +161,43 @@ window.CONTENT = {
       "Te amo, Bê. Hoje, amanhã e sempre."
     ],
     assinatura: "Do seu Bê, Deivid"
+  },
+
+  /* ---------- Etapa obrigatória: visita à casa da mãe (depois da lembrança do novo apê) ---------- */
+  visita: {
+    convite: [
+      "Mudança feita! Mas ainda tem uma coisa importante pra fazer.",
+      "A Celiane, sua mãe, precisa ouvir isso de você. Peça um Uber e vá até a casa dela."
+    ],
+    celularIda: {
+      destino: "Casa da Celiane", destinoSub: "Casa da mãe, lá no nordeste da ilha",
+      motorista: "Marcos", carro: "Carro prata · chegando em 2 min", viagem: "", piada: "", avatar: "ze", entrar: "Entrar no carro"
+    },
+    viagemIda: "🚗 A caminho da casa da Celiane…",
+    chegada: [
+      "A casa da sua mãe. Quantas vezes você saiu daqui de coração apertado…",
+      "Hoje é diferente. Vá falar com a Celiane."
+    ],
+    // ✏️ EDITE AQUI: a conversa com a Celiane. Cada bloco é uma fala; nome = quem fala.
+    cena: [
+      { nome: "Celiane", falas: ["Júnior! Meu filho! Entra, entra!", "Já comeu? Fiz um bolo, um cuscuz e embrulhei uma marmita pra você levar. Tá magrinho!"] },
+      { nome: "Júnior", falas: ["Mãe, eu já almocei… mas o bolo eu aceito. 😄"] },
+      { nome: "Celiane", falas: ["Filho… posso te perguntar uma coisa?", "Não é cedo demais pra você morar com o Deivid? Vocês se conheceram faz tão pouco tempo…"] },
+      { nome: "Júnior", falas: ["Não, mãe. A gente já sabe o que quer.", "Eu sei o que eu sinto, e ele também. É ele."] },
+      { nome: "Celiane", falas: ["Eu só quero te ver feliz, meu filho.", "Então vai. Casa nova, vida nova. E a minha porta vai estar sempre aberta pra vocês dois. 💜"] }
+    ],
+    abraco: ["Você abraça a Celiane bem apertado. Dessa vez, a despedida não aperta o coração."],
+    convite_volta: ["Hora de voltar pra casa. Peça um Uber de volta pro nosso apê."],
+    celularVolta: {
+      destino: "Nosso apê", destinoSub: "A nossa casa, Casa dos Bês",
+      motorista: "Marcos", carro: "O mesmo motorista simpático", viagem: "", piada: "", avatar: "ze", entrar: "Entrar no carro"
+    },
+    viagemVolta: "🚗 A caminho de casa…",
+    chegadaCasa: [
+      "Chegou em casa. 🏠",
+      "Antes, cada volta era de coração apertado. Agora a volta é pra cá: pra casa onde a gente mora junto.",
+      "Agora sim, dá pra seguir a viagem."
+    ]
   },
 
   /* ---------- Moradores e missões ---------- */

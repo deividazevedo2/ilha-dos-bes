@@ -1,6 +1,6 @@
 # 🏝️ Rumo ao Farol, Bê
 
-> **Ordem da aventura:** Júnior começa na casa da mãe (Celiane), chama um Uber e dirige até a Chiquinho Sorvetes. Cada missão só libera depois da lembrança anterior, e a lembrança azul só aparece depois de cumprir a missão: sorvete (conchas do Seu Chiquinho) → primeiro beijo → Carnaval (sombrinha da Dona Aurora) → anel → novo apê (vasos da Lalá) → Chile (nariz do Gelinho) → nossa vida (gatinhos da Cleide) → farol (acende só com as 7 lembranças **e** todos os corações).
+> **Ordem da aventura:** Júnior começa na casa da mãe (Celiane), chama um Uber e dirige até a Chiquinho Sorvetes. Cada missão só libera depois da lembrança anterior, e a lembrança azul só aparece depois de cumprir a missão: sorvete (conchas do Seu Chiquinho) → primeiro beijo → Carnaval (sombrinha da Dona Aurora) → anel → novo apê (vasos da Lalá) → visita obrigatória à casa da Celiane (Uber de ida e volta, +1 coração dourado) → Chile (nariz do Gelinho) → **visita obrigatória à casa da Celiane (Uber de ida e volta)** → Chile (nariz do Gelinho) → nossa vida (gatinhos da Cleide) → farol (acende só com as 7 lembranças **e** todos os corações).
 
 Um jogo de exploração em pixel art, feito com amor para o Júnior.
 HTML + CSS + JavaScript puro, **sem build**, instalável como aplicativo (PWA) e com suporte offline.
