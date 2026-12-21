@@ -17,7 +17,8 @@
   // saves antigos: sem abertura de Uber
   function migrate(saved) {
     if (saved.uber === undefined && saved.intro) state.uber = 2;
-    if (state.lighted && Object.keys(state.memos || {}).length < NMEMO) { state.lighted = false; state.finished = false; }
+    const nh = Object.keys(state.hearts || {}).length + Object.keys(state.rewards || {}).length;
+    if (state.lighted && (Object.keys(state.memos || {}).length < NMEMO || nh < POI.hearts.length + 5)) { state.lighted = false; state.finished = false; }
   }
   function load() {
     try {
@@ -77,7 +78,7 @@
   const questOn = q => (state.quests[q] || 0) >= 1;
 
   /* =========================== SOLIDEZ / MOVIMENTO =========================== */
-  const gateClosed = () => memoCount() < NMEMO;
+  const gateClosed = () => !state.lighted;
   function tileBlocked(tx, ty) {
     if (tx < 0 || ty < 0 || tx >= M.W || ty >= M.H) return true;
     if (M.blocked[ty][tx]) return true;
@@ -92,7 +93,7 @@
   }
   function solids() {
     const list = npcList.concat([gelinho]);
-    if (state.lighted || memoCount() >= NMEMO) list.push(deivid);
+    if (state.lighted) list.push(deivid);
     return list;
   }
   function hitsSolid(x, y) {
@@ -242,6 +243,7 @@
     say(N.nome, N.fim, () => {
       state.quests[id] = 2; state.rewards[id] = true; save(); buildHud(); A.sfx('quest');
       toast('Missão cumprida! +1 coração dourado');
+      checkLight();
       for (let i = 0; i < 10; i++) spawn('heart', npcPos(id)[0], npcPos(id)[1] - 16, true);
     });
   }
@@ -290,10 +292,19 @@
   function closeMemo() {
     if (performance.now() - memoOpenAt < 500) return;
     $('memo').hidden = true; mode = 'play';
-    if (memoCount() >= NMEMO && !state.lighted) {
-      state.lighted = true; save(); A.sfx('light'); M.farol.variant = { lit: true };
-      setTimeout(() => say('', C.farol_acendeu), 350);
-    } else if (modalFirst) toast('Lembrança guardada! ' + memoCount() + '/' + NMEMO + (memoCount() < NMEMO ? ' · outra lembrança surgiu pela ilha ✨' : ''), 3400);
+    if (allDone() && !state.lighted) checkLight();
+    else if (modalFirst) {
+      if (memoCount() < NMEMO) toast('Lembrança guardada! ' + memoCount() + '/' + NMEMO + ' · outra lembrança surgiu pela ilha ✨', 3400);
+      else toast('Todas as lembranças! Faltam ' + heartsLeft() + ' corações pra acender o farol 💛', 4200);
+    }
+  }
+  // o farol acende quando TODAS as lembranças e TODOS os corações foram encontrados
+  const allDone = () => memoCount() >= NMEMO && heartCount() >= TOTAL_HEARTS;
+  const heartsLeft = () => TOTAL_HEARTS - heartCount();
+  function checkLight() {
+    if (state.lighted || !allDone()) return;
+    state.lighted = true; save(); A.sfx('light'); M.farol.variant = { lit: true };
+    setTimeout(() => say('', C.farol_acendeu), 350);
   }
   $('memoClose').addEventListener('click', () => closeMemo());
 
@@ -372,14 +383,14 @@
     if (placaRua) out.push({ x: (placaRua.tx + 0.5) * TILE, y: (placaRua.ty + 1.6) * TILE, r: 18, label: 'Ler', use: SIGN.placaRua });
     if (placaV) out.push({ x: (placaV.tx + 1) * TILE, y: (placaV.ty + 1.6) * TILE, r: 20, label: 'Ler', use: SIGN.placaViagens });
     if (gateClosed()) out.push({ x: POI.farolFront[0] * TILE, y: POI.farolFront[1] * TILE, r: 20, label: 'Portão', use: () => say('', C.portao_fechado) });
-    if (state.lighted || memoCount() >= NMEMO) out.push({ x: deivid.x, y: deivid.y, r: 24, label: state.finished ? 'Conversar' : 'Abraçar', use: () => talkDeivid(), prio: 3 });
+    if (state.lighted) out.push({ x: deivid.x, y: deivid.y, r: 24, label: state.finished ? 'Conversar' : 'Abraçar', use: () => talkDeivid(), prio: 3 });
     return out;
   }
   function talkNpc(id) {
     if (QUESTS[id]) return talkQuest(id);
     const N = C.npcs[id];
     if (id === 'ze') return say(N.nome, N.falas);
-    if (id === 'albano') return say(N.nome, memoCount() >= NMEMO ? N.depois : N.antes);
+    if (id === 'albano') return say(N.nome, state.lighted ? N.depois : N.antes);
   }
   function talkDeivid() {
     if (!state.finished) startEnding();
@@ -412,6 +423,8 @@
   function collectHeart(h) {
     state.hearts[h.id] = true; save(); buildHud(); A.sfx('heart');
     for (let i = 0; i < 5; i++) spawn('spark', h.x, h.y - 6, true);
+    if (allDone()) checkLight();
+    else if (memoCount() >= NMEMO && heartsLeft() <= 3) toast(heartsLeft() === 1 ? 'Falta só 1 coração pro farol acender!' : 'Faltam ' + heartsLeft() + ' corações pro farol acender!');
   }
   function action() {
     A.resume();
@@ -529,7 +542,7 @@
     // lembranças (brilhos)
     for (const s of memoSpots) if (memoAvail(s)) list.push({ y: s.y - 4, f: g => drawSpot(g, s) });
     // Deivid
-    const showD = state.lighted || memoCount() >= NMEMO;
+    const showD = state.lighted;
     if (showD && !hug) list.push({ y: deivid.y, f: g => drawPerson(g, 'deivid', deivid.x, deivid.y, 2, Math.floor(time * 1.5) % 2 ? 0 : 2) });
     // jogador
     if (!hug && state.uber === 1) list.push({ y: P.y, f: g => drawCar(g) });
@@ -558,7 +571,7 @@
     drawGuide();
 
     // luz do farol (entardecer + feixes)
-    if (memoCount() >= NMEMO) {
+    if (state.lighted) {
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.fillStyle = 'rgba(25, 30, 90, 0.17)'; ctx.fillRect(0, 0, cv.width, cv.height);
       ctx.setTransform(sc, 0, 0, sc, -camX * sc, -camY * sc);
@@ -598,7 +611,12 @@
     if (state.uber === 1) return [npcById.chico.x, npcById.chico.y - 6];
     if (mode !== 'play') return null;
     const s = memoSpots.find(m => !state.memos[m.id]);
-    if (!s) return state.lighted && !state.finished ? [deivid.x, deivid.y - 8] : null;
+    if (!s) {
+      if (state.lighted) return state.finished ? null : [deivid.x, deivid.y - 8];
+      let best = null, bd = 1e9;   // faltam só corações: aponta o mais próximo
+      for (const h of heartSpots) if (!state.hearts[h.id]) { const d = Math.hypot(h.x - P.x, h.y - P.y); if (d < bd) { bd = d; best = h; } }
+      return best ? [best.x, best.y - 10] : null;
+    }
     if (memoAvail(s)) return [s.x, s.y - 8];
     const q = C.lembrancas[s.i].missao; if (!q) return null;
     if ((state.quests[q] || 0) >= 1 && remaining(q) > 0) {
@@ -772,7 +790,7 @@
     A.setEnabled(false); // só liga após o toque em Começar
     P.x = state.x; P.y = state.y; P.dir = state.dir;
     if (boxBlocked(P.x, P.y)) { P.x = POI.start[0] * TILE; P.y = POI.start[1] * TILE; }
-    if (memoCount() >= NMEMO) M.farol.variant = { lit: true };
+    if (state.lighted) M.farol.variant = { lit: true };
     buildHud();
     $('btnStart').textContent = state.started ? 'Continuar' : 'Começar';
     try { drawTitleArt(); } catch (e) { console.warn(e); }

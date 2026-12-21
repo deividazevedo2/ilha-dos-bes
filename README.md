@@ -1,6 +1,6 @@
 # 🏝️ Rumo ao Farol, Bê
 
-> **Ordem da aventura:** Júnior começa na casa da mãe (Celiane), chama um Uber e dirige até a Chiquinho Sorvetes. Cada missão só libera depois da lembrança anterior, e a lembrança azul só aparece depois de cumprir a missão: sorvete (conchas do Seu Chiquinho) → primeiro beijo → Carnaval (sombrinha da Dona Aurora) → anel → novo apê (vasos da Lalá) → Chile (nariz do Gelinho) → nossa vida (gatinhos da Cleide) → farol.
+> **Ordem da aventura:** Júnior começa na casa da mãe (Celiane), chama um Uber e dirige até a Chiquinho Sorvetes. Cada missão só libera depois da lembrança anterior, e a lembrança azul só aparece depois de cumprir a missão: sorvete (conchas do Seu Chiquinho) → primeiro beijo → Carnaval (sombrinha da Dona Aurora) → anel → novo apê (vasos da Lalá) → Chile (nariz do Gelinho) → nossa vida (gatinhos da Cleide) → farol (acende só com as 7 lembranças **e** todos os corações).
 
 Um jogo de exploração em pixel art, feito com amor para o Júnior.
 HTML + CSS + JavaScript puro, **sem build**, instalável como aplicativo (PWA) e com suporte offline.
@@ -36,7 +36,7 @@ Coloque as imagens na pasta **`assets/fotos/`** com exatamente estes nomes:
 | 2. O primeiro beijo e o primeiro "amei" (2 fotos) | `lembranca2b.jpg` e `lembranca2a.jpg` |
 | 3. Rua da Aurora (Carnaval em Recife) | `assets/fotos/lembranca3.jpg` |
 | 4. O anel na areia | `assets/fotos/lembranca4.jpg` |
-| 5. O nosso novo apê (mudança) | `assets/fotos/lembranca5.jpg` ← **falta enviar** |
+| 5. O nosso novo apê (3 fotos) | `lembranca5.jpg`, `lembranca5b.jpg`, `lembranca5c.jpg` |
 | 6. A primeira neve, Chile (3 fotos) | `lembranca6.jpg`, `lembranca6b.jpg`, `lembranca6c.jpg` |
 | 7. Nossa vida: casa, gatos e estrada | `assets/fotos/lembranca7.jpg` |
 

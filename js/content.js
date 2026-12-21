@@ -10,7 +10,7 @@ window.CONTENT = {
   /* ---------- Tela inicial ---------- */
   titulo: "Rumo ao Farol, Bê",                       // ✏️ EDITE AQUI: nome do jogo
   subtitulo: "Uma aventura para o Júnior",      // ✏️ EDITE AQUI
-  dica_inicio: "Explore a ilha, ajude os moradores e encontre as 7 lembranças da nossa história, na ordem em que aconteceram.",
+  dica_inicio: "Explore a ilha, ajude os moradores e encontre as 7 lembranças da nossa história, na ordem em que aconteceram, e junte todos os corações.",
 
   /* ---------- Abertura: casa da mãe, Uber e a viagem até a Chiquinho ---------- */
   abertura: {
@@ -103,9 +103,12 @@ window.CONTENT = {
       id: "mudanca",
       missao: "lala",
       titulo: "O nosso novo apê",
-      foto: "assets/fotos/lembranca5.jpg",       // ✏️ EDITE AQUI: foto da mudança pro novo apartamento
-      fotoPos: "50% 40%",
-      legenda: "A mudança: começando a nossa casa",
+      // Várias fotos: toque na foto para trocar.
+      fotos: [
+        { src: "assets/fotos/lembranca5.jpg", pos: "50% 42%", legenda: "Nós dois no nosso primeiro apê" },
+        { src: "assets/fotos/lembranca5b.jpg", pos: "50% 60%", legenda: "O apê em obra: tudo por fazer" },
+        { src: "assets/fotos/lembranca5c.jpg", pos: "50% 57%", legenda: "A chave do nosso começo" }
+      ],
       texto:
         "Depois do pedido, chegou a hora de morar juntos. Entre caixas, plantas e vasos espalhados por todo canto, a gente se mudou pro nosso novo apê. " +
         "Você, com o seu olho de designer, transformou cada cantinho, e foi assim que um apartamento virou o nosso lar."
@@ -246,7 +249,7 @@ window.CONTENT = {
       nome: "Seu Albano",
       antes: [
         "Sou o faroleiro. O farol está apagado e o portão, trancado.",
-        "Ele só acende quando as 7 lembranças forem encontradas. Procure os brilhos azuis pela ilha: eles aparecem um de cada vez, na ordem em que tudo aconteceu!"
+        "Ele só acende quando você achar as 7 lembranças e juntar todos os corações da ilha. Procure os brilhos azuis (eles aparecem um de cada vez, na ordem em que tudo aconteceu) e não deixe nenhum coração pra trás!"
       ],
       depois: ["O farol acendeu! Vá logo: tem alguém esperando por você lá em cima."]
     }
@@ -260,10 +263,10 @@ window.CONTENT = {
   casa_gatos: [
     "Niko e Gato estão dormindo na varanda. 🐱🐱"
   ],
-  portao_fechado: ["O portão do farol está trancado. Ele só abre quando as 7 lembranças forem encontradas."],
+  portao_fechado: ["O portão do farol está trancado. Ele só abre quando as 7 lembranças e todos os corações forem encontrados."],
   falta_memoria: "Ainda faltam {n} lembranças.",
   farol_acendeu: [
-    "As 7 lembranças foram encontradas!",
+    "Todas as lembranças e todos os corações foram encontrados!",
     "Lá no norte, o farol acendeu. Siga o caminho até o portão!"
   ],
   deivid: {
