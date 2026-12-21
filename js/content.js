@@ -17,14 +17,14 @@ window.CONTENT = {
   galerias: {
     rio: {
       rotulo: "Viagens", titulo: "Rio de Janeiro",
-      texto: "Bike na Lagoa, o Cristo, o aquário, o labirinto de espelhos e uma noite de estádio. Cada passeio ganhou uma foto e muita risada.",
+      texto: "Bike na Lagoa, o Cristo, o aquário, o labirinto de espelhos e o show do RBD. Cada passeio virou uma foto e muitas lembranças pra recordar.",
       fotos: [
         { src: "assets/fotos/rio1.jpg", pos: "50% 55%", legenda: "Na areia branca" },
         { src: "assets/fotos/rio2.jpg", pos: "50% 45%", legenda: "De bike, de frente pra Lagoa" },
         { src: "assets/fotos/rio3.jpg", pos: "50% 35%", legenda: "Aos pés do Cristo" },
         { src: "assets/fotos/rio4.jpg", pos: "50% 40%", legenda: "No aquário" },
         { src: "assets/fotos/rio5.jpg", pos: "50% 55%", legenda: "No labirinto de espelhos" },
-        { src: "assets/fotos/rio6.jpg", pos: "50% 55%", legenda: "Noite de estádio" }
+        { src: "assets/fotos/rio6.jpg", pos: "50% 55%", legenda: "No show do RBD" }
       ]
     },
     tabatinga: {
@@ -145,7 +145,7 @@ window.CONTENT = {
       titulo: "Jalapão: a nossa primeira viagem",
       // Várias fotos: toque na foto para trocar.
       fotos: [
-        { src: "assets/fotos/jalapao2.jpg", pos: "50% 35%", legenda: "Começando a viagem" },
+        { src: "assets/fotos/jalapao2.jpg", pos: "50% 35%", legenda: "Começando a viagem, com destino ao Jalapão" },
         { src: "assets/fotos/jalapao.jpg", pos: "50% 55%", legenda: "Em cima do carro, de frente pra serra" },
         { src: "assets/fotos/jalapao3.jpg", pos: "50% 40%", legenda: "Cachoeira de água cor de chá" },
         { src: "assets/fotos/jalapao4.jpg", pos: "50% 45%", legenda: "Água transparente" },
@@ -203,7 +203,7 @@ window.CONTENT = {
       titulo: "Nossa vida: casa, gatos e estrada",
       fotos: [
         { src: "assets/fotos/lembranca7.jpg", pos: "50% 20%", legenda: "Nosso lar, Niko e Gato" },
-        { src: "assets/fotos/vida2.jpg", pos: "50% 28%", legenda: "Nossa família, com bolinho e velinha" }
+        { src: "assets/fotos/vida2.jpg", pos: "50% 28%", legenda: "O aniversário do Niko 🎂" }
       ],
       texto:
         "No nosso lar, o Niko e o Gato viraram nossos filhos, e a casa ficou completa. " +
