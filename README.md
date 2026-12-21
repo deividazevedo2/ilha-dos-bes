@@ -1,4 +1,4 @@
-# 🏝️ Ilha dos Bês
+# 🏝️ Rumo ao Farol, Bê
 
 Um jogo de exploração em pixel art, feito com amor para o Júnior.
 HTML + CSS + JavaScript puro, **sem build**, instalável como aplicativo (PWA) e com suporte offline.
