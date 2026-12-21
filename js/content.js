@@ -23,6 +23,7 @@ window.CONTENT = {
       id: "sorvete",
       titulo: "A casquinha e o nariz sujo",
       foto: "assets/fotos/lembranca1.jpg",
+      fotoPos: "50% 38%",
       legenda: "Chiquinho Sorvetes, João Pessoa",
       texto:
         "A gente se conheceu pelo Tinder e marcou de tomar um sorvete na Chiquinho Sorvetes. " +
