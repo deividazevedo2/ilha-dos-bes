@@ -40,6 +40,7 @@
       const s = prepare(i);
       const l = C.lembrancas[i];
       if (i === 0) { I.state.x = I.M.POI.start[0] * I.TILE; I.state.y = I.M.POI.start[1] * I.TILE; }
+      else if (l.missao === 'cleide') place(20.5, 21.6);
       else if (l.missao) nearNpc(l.missao);
       else { const sp = I.memoSpots[i]; place(sp.x / I.TILE, sp.y / I.TILE + 1.4); }
       void s; finish();

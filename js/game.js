@@ -60,7 +60,7 @@
   /* =========================== ENTIDADES =========================== */
   const P = { x: state.x, y: state.y, dir: 0, anim: 0, moving: false };
   const npcList = [
-    ['chico', 'chico'], ['aurora', 'aurora'], ['lala', 'lala'], ['cleide', 'cleide'], ['ze', 'ze'], ['albano', 'albano']
+    ['chico', 'chico'], ['aurora', 'aurora'], ['lala', 'lala'], ['ze', 'ze'], ['albano', 'albano']
   ].map(([id, style]) => ({ id, style, x: POI.npcs[id][0] * TILE, y: POI.npcs[id][1] * TILE, dir: 0 }));
   const gelinho = { id: 'gelinho', x: POI.npcs.gelinho[0] * TILE, y: POI.npcs.gelinho[1] * TILE };
   const celiane = { id: 'celiane', style: 'celiane', x: 10.9 * TILE, y: 11.9 * TILE, dir: 2 };
@@ -264,7 +264,8 @@
       for (let i = 0; i < 10; i++) spawn('heart', npcPos(id)[0], npcPos(id)[1] - 16, true);
     });
   }
-  function npcPos(id) { const n = id === 'gelinho' ? gelinho : npcById[id]; return [n.x, n.y]; }
+  // a missão dos gatos não tem morador: quem "fala" é a nossa casa
+  function npcPos(id) { if (id === 'cleide') return [POI.npcs.cleide[0] * TILE, POI.npcs.cleide[1] * TILE]; const n = id === 'gelinho' ? gelinho : npcById[id]; return [n.x, n.y]; }
 
   /* =========================== LEMBRANÇAS =========================== */
   let memoOpenAt = 0;
@@ -312,6 +313,7 @@
     $('memo').hidden = true; mode = 'play';
     if (window.EXTRAS) EXTRAS.afterMemo();
     if (lastMemoId === 'mudanca' && state.visita === 0) setTimeout(startVisita, 1100);
+    if (lastMemoId === 'chile' && modalFirst) setTimeout(() => toast(C.npcs.cleide.urgente, 5200), 3600);
     if (allDone() && !state.lighted) checkLight();
     else if (modalFirst) {
       if (memoCount() < NMEMO) toast('Lembrança guardada! ' + memoCount() + '/' + NMEMO + ' · outra lembrança surgiu pela ilha ✨', 3400);
@@ -443,6 +445,7 @@
   }
   function doorHome() {
     if (state.finished && window.EXTRAS) return EXTRAS.enterOffice();
+    if (stageReached(questStage.cleide) && (state.quests.cleide || 0) < 2) return talkQuest('cleide');
     const lines = C.casa.slice(); if (state.cats.niko && state.cats.gato) lines.push(...C.casa_gatos);
     say('Casa dos Bês', lines);
   }
@@ -460,14 +463,14 @@
     state.pots[id] = true; save(); A.sfx('item');
     for (let i = 0; i < 6; i++) spawn('spark', potSpots.find(p => p.id === id).x, potSpots.find(p => p.id === id).y - 8, true);
     const rem = remaining('lala');
-    toast(rem ? 'O vaso floresceu! Faltam ' + rem : 'Todos os vasos floresceram! Fale com a Lalá');
+    toast(rem ? 'O vaso floresceu! Faltam ' + rem : 'Todos os vasos floresceram! Fale com a Dona Berê');
   }
   function findCat(k) {
     state.cats[k] = true; save(); A.sfx('meow');
     const nome = k === 'niko' ? 'Niko' : 'Gato';
     say(nome, ['Miau! 🐱', nome + ' saiu correndo de volta para casa.'], () => {
       const rem = remaining('cleide');
-      toast(rem ? 'Falta ' + rem + ' gatinho' : 'Os dois voltaram! Fale com a Dona Berê');
+      if (rem) toast('Falta ' + rem + ' gatinho'); else finishQuest('cleide');
     });
   }
   function collect(it) {

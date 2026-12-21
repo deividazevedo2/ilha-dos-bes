@@ -259,9 +259,9 @@ window.CONTENT = {
       depois: ["A neve é bonita, mas o melhor da viagem é quem vai com a gente."]
     },
     lala: {
-      nome: "Lalá",
+      nome: "Dona Berê",
       inicio: [
-        "Oi! Eu sou a Lalá, decoradora.",
+        "Oi! Eu sou a Dona Berê, arquiteta.",
         "Esses 3 vasos de design aqui por perto estão sem vida, e eu sozinha não dou conta. Você tem olho de designer, né? Pode dar um jeito neles?"
       ],
       andamento: ["Ainda faltam {faltam} vasos para você enfeitar. Você tem olho de designer, confio!"],
@@ -270,23 +270,24 @@ window.CONTENT = {
         "Todo canto bonito começa com um olhar cuidadoso.",
         "Olha só: algo brilhou aqui pertinho. Parece uma lembrança sua! ✨"
       ],
-      bloqueado: ["Oi! Eu sou a Lalá, decoradora.", "No momento estou só escolhendo cores de tinta. Volte mais tarde, tá?"],
+      bloqueado: ["Oi! Eu sou a Dona Berê, arquiteta.", "No momento estou só estudando uma planta nova. Volte mais tarde, tá?"],
       depois: ["Quando precisar de inspiração, é só voltar aqui."]
     },
+    /* Missão dos gatos: quem "fala" é a nossa casa (sem morador). Não há personagem aqui. */
     cleide: {
-      nome: "Dona Berê",
+      nome: "",
       inicio: [
-        "Júnior! Dois gatinhos fugiram e eu não consigo achar!",
-        "Um é rajadinho, de olhos amarelos. O outro é tricolor: branco, marrom e preto. Se encontrar, mande eles pra casa!"
+        "URGENTE! Alguém deixou a porta da nossa casa aberta e Niko e Gato fugiram!",
+        "Procure por eles pela ilha e traga-os de volta pra casa! Um é rajadinho, de olhos amarelos. O outro é tricolor: branco, marrom e preto."
       ],
-      andamento: ["Os gatinhos ainda estão por aí. Faltam {faltam}. Procure nos cantinhos da ilha!"],
+      andamento: ["Niko e Gato ainda estão soltos pela ilha. Faltam {faltam}. Procure nos cantinhos mais escondidos!"],
       fim: [
-        "Eles voltaram pra casa! Que alívio. Nossa, que lindos!",
-        "Acho que eles já sabem onde fica o melhor lar da ilha. 🐱",
-        "Ah, e tem um brilho azul ali na rua. Parece uma lembrança sua! ✨"
+        "Os dois voltaram! Niko e Gato já estão de volta na varanda, dormindo como se nada tivesse acontecido. 🐱🐱",
+        "Mas… algo brilhou aqui na frente da nossa casa. Parece uma lembrança! ✨"
       ],
-      bloqueado: ["Olá, Júnior! Cuidado com o sol forte, hein?", "Por aqui está tudo tranquilo. Passe mais tarde pra conversar."],
-      depois: ["Os dois estão na varanda da casa de vocês, dormindo igual anjinhos."]
+      bloqueado: ["Nossa casa. Dois cantinhos de trabalho lado a lado e os melhores colegas do mundo.", "(Aqui sempre cheira a café e tem pelo de gato no sofá.)"],
+      depois: ["Niko e Gato estão dormindo na varanda, igual anjinhos. 🐱🐱"],
+      urgente: "URGENTE! Algo aconteceu lá na nossa casa. Corra pra lá! 🏠"
     },
     ze: {
       nome: "Seu Zé",

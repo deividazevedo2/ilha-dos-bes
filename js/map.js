@@ -158,11 +158,11 @@
   const POI = {
     start: [9.5, 11.8],
     spots: {
-      sorvete: [15.0, 33.6], beijo: [27.2, 34.8], namoro: [9.5, 22.0], casamento: [41.0, 27.5], mudanca: [27.4, 24.6], chile: [14.6, 7.4], vida: [29.4, 14.7], jalapao: [37.0, 17.5]
+      sorvete: [15.0, 33.6], beijo: [27.2, 34.8], namoro: [9.5, 22.0], casamento: [41.0, 27.5], mudanca: [27.4, 24.6], chile: [14.6, 7.4], vida: [20.5, 22.6], jalapao: [37.0, 17.5]
     },
     npcs: {
       chico: [17.6, 30.7], aurora: [11.6, 19.8], gelinho: [16.5, 9.8], lala: [25.4, 20.6],
-      cleide: [32.4, 27.6], ze: [36.4, 12.6], albano: [21.8, 11.8]
+      cleide: [20.5, 21.0], ze: [36.4, 12.6], albano: [21.8, 11.8]
     },
     deivid: [25.4, 9.7],
     pots: [[25.5, 23.6], [30.8, 23.6], [30.6, 18.6]],
@@ -213,11 +213,50 @@
   fixed.forEach(p => reserved.push([p[0], p[1]]));
   // ajustar itens/pots/gatos/corações
   function snapList(list) { return list.map(p => { const q = nearestFree(p[0], p[1], 1.2); reserved.push([q[0], q[1]]); return q; }); }
-  POI.pots = snapList(POI.pots);
-  POI.pools = snapList(POI.pools);
-  Object.keys(POI.cats).forEach(k => { POI.cats[k] = snapList([POI.cats[k]])[0]; });
-  Object.keys(POI.items).forEach(k => { POI.items[k] = snapList([POI.items[k]])[0]; });
   POI.hearts = snapList(POI.hearts);
+  /* Itens das missões (conchas, sombrinha, cenoura, vasos, fervedouros, gatinhos) mudam de lugar a cada vez
+     que o jogo é aberto. Só as lembranças (brilhos azuis) e os corações ficam fixos.
+     Para repetir um sorteio ao testar, abra com ?seed=123 no endereço. */
+  const seedM = /[?&]seed=(\d+)/.exec(location.search);
+  const rnd = seedM ? (function (a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; })(Number(seedM[1])) : Math.random;
+  const startReach = reach(POI.start);
+  const okTile = (x, y, types, r) => {
+    for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { const gx = x + dx, gy = y + dy; if (!walkable(gx, gy) || G[gy][gx] === T.BRIDGE) return false; }
+    return startReach[y][x] && types.includes(G[y][x]);
+  };
+  function randomSpots(n, types, o) {
+    o = o || {};
+    // escada de exigências: se não houver lugar, vai relaxando distância e folga, nunca ignora o alcance
+    const ladder = [[o.avoid || 3, o.sep || 6, o.clear || 0], [(o.avoid || 3) * .8, (o.sep || 6) * .75, o.clear || 0], [(o.avoid || 3) * .65, (o.sep || 6) * .6, 0], [1.8, 3, 0], [1.4, 2.2, 0]];
+    const out = [];
+    for (let k = 0; k < n; k++) {
+      let pick = null;
+      for (const [av, sp, cl] of ladder) {
+        const pool = [];
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+          if (!okTile(x, y, types, cl)) continue;
+          const c = [x + .5, y + .5];
+          if (reserved.some(q => Math.hypot(q[0] - c[0], q[1] - c[1]) < av)) continue;
+          if (out.some(q => Math.hypot(q[0] - c[0], q[1] - c[1]) < sp)) continue;
+          if (o.far && Math.hypot(c[0] - o.far[0], c[1] - o.far[1]) < o.farD) continue;
+          pool.push(c);
+        }
+        if (pool.length) { pick = pool[Math.floor(rnd() * pool.length)]; break; }
+      }
+      if (!pick) pick = [POI.start[0], POI.start[1]];
+      out.push(pick); reserved.push([pick[0], pick[1]]);
+    }
+    return out;
+  }
+  const gTipos = [T.GRASS, T.SAND];
+  const conchas = randomSpots(3, [T.SAND], { sep: 9, avoid: 3 });
+  conchas.forEach((p, i) => { POI.items['concha' + (i + 1)] = p; });
+  POI.items.sombrinha = randomSpots(1, gTipos, { avoid: 4 })[0];
+  POI.items.cenoura = randomSpots(1, [T.SNOW], { avoid: 3 })[0];
+  POI.pots = randomSpots(3, [T.GRASS], { sep: 7, avoid: 4 });
+  POI.pools = randomSpots(3, [T.ORANGE], { sep: 5, avoid: 3, clear: 1 });
+  const gatos = randomSpots(2, gTipos.concat([T.PATH]), { sep: 14, avoid: 4, far: [20.5, 21], farD: 10 });
+  POI.cats.niko = gatos[0]; POI.cats.gato = gatos[1];
   // as posições fixas podem cair em tiles bloqueados — validar
   function fixPoint(p, minD) {
     const tx = Math.floor(p[0]), ty = Math.floor(p[1]);

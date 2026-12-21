@@ -1,6 +1,6 @@
 # 🏝️ Rumo ao Farol, Bê
 
-> **Ordem da aventura:** Júnior começa na casa da mãe (Celiane), chama um Uber e dirige até a Chiquinho Sorvetes. Cada missão só libera depois da lembrança anterior, e a lembrança azul só aparece depois de cumprir a missão: sorvete (conchas do Seu Chiquinho) → primeiro beijo → Carnaval (sombrinha da Dona Aurora) → Jalapão (3 fervedouros do Seu Zé) → anel → novo apê (vasos da Lalá) → visita obrigatória à casa da Celiane (Uber de ida e volta, +1 coração dourado) → Chile (nariz do Gelinho) → nossa vida (gatinhos da Dona Berê) → Seu Albano entrega a chave (só com as 8 lembranças **e** todos os corações) → portão → farol.
+> **Ordem da aventura:** Júnior começa na casa da mãe (Celiane), chama um Uber e dirige até a Chiquinho Sorvetes. Cada missão só libera depois da lembrança anterior, e a lembrança azul só aparece depois de cumprir a missão: sorvete (conchas do Seu Chiquinho) → primeiro beijo → Carnaval (sombrinha da Dona Aurora) → Jalapão (3 fervedouros do Seu Zé) → anel → novo apê (vasos da Dona Berê) → visita obrigatória à casa da Celiane (Uber de ida e volta, +1 coração dourado) → Chile (nariz do Gelinho) → nossa vida (gatinhos que fugiram da nossa casa) → Seu Albano entrega a chave (só com as 8 lembranças **e** todos os corações) → portão → farol.
 
 Um jogo de exploração em pixel art, feito com amor para o Júnior.
 HTML + CSS + JavaScript puro, **sem build**, instalável como aplicativo (PWA) e com suporte offline.
@@ -135,3 +135,6 @@ Toda a arte e todos os personagens são originais, desenhados por código — na
 - **Reiniciar:** menu `⋯` → *Reiniciar jogo*. Ou limpe os dados do site.
 - **Modo teste:** adicione `?dev` ao endereço para ver nomes de arquivos nas molduras de foto.
 - **Mudar a aparência dos personagens:** objeto `STYLES` em `js/sprites.js` (`junior` e `deivid`).
+
+
+> **Itens das missões:** conchas, sombrinha, cenoura, vasos, fervedouros e gatinhos mudam de lugar toda vez que o jogo é aberto. As lembranças (brilhos azuis) e os corações ficam sempre no mesmo lugar. Para repetir um sorteio ao testar, abra com `?seed=123`.
