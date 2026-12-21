@@ -11,7 +11,7 @@
 
   /* =========================== ESTADO / SALVAMENTO =========================== */
   function defaults() {
-    return { memos: {}, hearts: {}, items: {}, quests: {}, rewards: {}, pots: {}, pools: {}, cats: {}, lighted: false, finished: false, intro: false, uber: 0, visita: 0, started: false, sound: true, x: POI.start[0] * TILE, y: POI.start[1] * TILE, dir: 0 };
+    return { memos: {}, hearts: {}, items: {}, quests: {}, rewards: {}, pots: {}, pools: {}, cats: {}, lighted: false, chave: 0, avisou: false, finished: false, intro: false, uber: 0, visita: 0, started: false, sound: true, x: POI.start[0] * TILE, y: POI.start[1] * TILE, dir: 0 };
   }
   let state = defaults();
   let memStore = null; // se localStorage falhar
@@ -21,6 +21,8 @@
     if (state.visita === 0 && (state.memos.chile || state.memos.vida)) state.visita = 3;
     const nh = Object.keys(state.hearts || {}).length + Object.keys(state.rewards || {}).length;
     if (state.lighted && (Object.keys(state.memos || {}).length < NMEMO || nh < POI.hearts.length + NQUESTS + 1)) { state.lighted = false; state.finished = false; }
+    if (state.lighted) state.chave = 2;                       // saves antigos: farol já aceso
+    else if (state.chave === 2) state.chave = 0;
   }
   function load() {
     try {
@@ -317,10 +319,24 @@
   // o farol acende quando TODAS as lembranças e TODOS os corações foram encontrados
   const allDone = () => memoCount() >= NMEMO && heartCount() >= TOTAL_HEARTS;
   const heartsLeft = () => TOTAL_HEARTS - heartCount();
+  // tudo encontrado: avisa para falar com o faroleiro (que entrega a chave do portão)
   function checkLight() {
-    if (state.lighted || !allDone()) return;
-    state.lighted = true; save(); A.sfx('light'); M.farol.variant = { lit: true };
-    setTimeout(() => say('', C.farol_acendeu), 350);
+    if (state.lighted || state.chave > 0 || state.avisou || !allDone()) return;
+    state.avisou = true; save(); A.sfx('light');
+    setTimeout(() => say('', C.farol_pronto), 350);
+  }
+  function giveKey() {
+    const N = C.npcs.albano;
+    say(N.nome, N.chave, () => {
+      state.chave = 1; save(); A.sfx('quest');
+      toast('Você ganhou a chave do farol! 🗝️ Vá até o portão.', 4200);
+      for (let i = 0; i < 10; i++) spawn('heart', npcById.albano.x, npcById.albano.y - 16, true);
+    });
+  }
+  function openGate() {
+    state.lighted = true; state.chave = 2; save(); A.sfx('light'); M.farol.variant = { lit: true };
+    for (let i = 0; i < 12; i++) spawn('spark', POI.farolFront[0] * TILE + Math.random() * 20 - 10, POI.farolFront[1] * TILE - 8, true);
+    say('', C.portao_abriu, () => setTimeout(() => say('', C.farol_acendeu), 250));
   }
   $('memoClose').addEventListener('click', () => closeMemo());
 
@@ -401,14 +417,22 @@
     const placaRua = M.allObjects.find(o => o.id === 'placaRua'), placaV = M.allObjects.find(o => o.id === 'placaViagens');
     if (placaRua) out.push({ x: (placaRua.tx + 0.5) * TILE, y: (placaRua.ty + 1.6) * TILE, r: 18, label: 'Ler', use: SIGN.placaRua });
     if (placaV) out.push({ x: (placaV.tx + 1) * TILE, y: (placaV.ty + 1.6) * TILE, r: 20, label: 'Ler', use: SIGN.placaViagens });
-    if (gateClosed()) out.push({ x: POI.farolFront[0] * TILE, y: POI.farolFront[1] * TILE, r: 20, label: 'Portão', use: () => say('', C.portao_fechado) });
+    if (gateClosed()) out.push({ x: POI.farolFront[0] * TILE, y: POI.farolFront[1] * TILE, r: 20, label: state.chave === 1 ? 'Usar chave' : 'Portão', use: () => state.chave === 1 ? openGate() : say('', allDone() ? C.portao_fechado_pronto : C.portao_fechado) });
     if (state.lighted) out.push({ x: deivid.x, y: deivid.y, r: 24, label: state.finished ? 'Conversar' : 'Abraçar', use: () => talkDeivid(), prio: 3 });
     return out;
   }
   function talkNpc(id) {
     if (QUESTS[id]) return talkQuest(id);
     const N = C.npcs[id];
-    if (id === 'albano') return say(N.nome, state.lighted ? N.depois : N.antes);
+    if (id === 'albano') {
+      if (state.lighted) return say(N.nome, N.depois);
+      if (state.chave === 1) return say(N.nome, N.lembrete);
+      if (allDone()) return giveKey();
+      const falta = [];
+      if (memoCount() < NMEMO) falta.push((NMEMO - memoCount()) + ' lembrança(s)');
+      if (heartsLeft() > 0) falta.push(heartsLeft() + ' coração(ões)');
+      return say(N.nome, N.antes.concat(['Ainda faltam ' + falta.join(' e ') + '.']));
+    }
   }
   function talkDeivid() {
     if (!state.finished) startEnding();
@@ -639,6 +663,7 @@
     const s = memoSpots.find(m => !state.memos[m.id]);
     if (!s) {
       if (state.lighted) return state.finished ? null : [deivid.x, deivid.y - 8];
+      if (allDone()) return state.chave === 1 ? [POI.farolFront[0] * TILE, POI.farolFront[1] * TILE - 8] : [npcById.albano.x, npcById.albano.y - 8];
       let best = null, bd = 1e9;   // faltam só corações: aponta o mais próximo
       for (const h of heartSpots) if (!state.hearts[h.id]) { const d = Math.hypot(h.x - P.x, h.y - P.y); if (d < bd) { bd = d; best = h; } }
       return best ? [best.x, best.y - 10] : null;
@@ -888,7 +913,7 @@
   window.__ilha = {
     get state() { return state; }, get mode() { return mode; }, P, M, C, QUESTS, remaining, memoCount, heartCount, TOTAL_HEARTS,
     tp(tx, ty) { P.x = tx * TILE; P.y = ty * TILE; cam.x = P.x; cam.y = P.y; }, action, start, save, load,
-    get cand() { return cand; }, questOn, memoAvail, stageReached, guideTarget, poolSpots, boiar, openPhone, arrive, unstick, celiane, startVisita, interactables, boxBlocked, memoSpots, itemSpots, heartSpots, potSpots, catSpots, npcList, gelinho, deivid, say, openMemo, closeMemo, openLetter, TILE,
+    get cand() { return cand; }, questOn, memoAvail, stageReached, guideTarget, poolSpots, boiar, openPhone, arrive, unstick, giveKey, openGate, checkLight, celiane, startVisita, interactables, boxBlocked, memoSpots, itemSpots, heartSpots, potSpots, catSpots, npcList, gelinho, deivid, say, openMemo, closeMemo, openLetter, TILE,
     reload() { load(); }, get hug() { return hug; }
   };
 })();

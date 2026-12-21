@@ -310,8 +310,14 @@ window.CONTENT = {
       nome: "Seu Albano",
       antes: [
         "Sou o faroleiro. O farol está apagado e o portão, trancado.",
-        "Ele só acende quando você achar as 8 lembranças e juntar todos os corações da ilha. Procure os brilhos azuis (eles aparecem um de cada vez, na ordem em que tudo aconteceu) e não deixe nenhum coração pra trás!"
+        "O portão só abre quando você achar as 8 lembranças e juntar todos os corações da ilha. Volte aqui e eu te entrego a chave. Procure os brilhos azuis (eles aparecem um de cada vez, na ordem em que tudo aconteceu) e não deixe nenhum coração pra trás!"
       ],
+      chave: [
+        "Júnior! Você achou todas as lembranças e todos os corações da ilha. Eu sabia que você ia conseguir!",
+        "Tem alguém esperando por você lá no alto do farol. Toma aqui a chave do portão. 🗝️",
+        "Ela guarda a nossa história inteira. Vai lá, o portão fica aqui do lado."
+      ],
+      lembrete: ["O portão fica logo ali, é só usar a chave. Tem alguém te esperando lá em cima!"],
       depois: ["O farol acendeu! Vá logo: tem alguém esperando por você lá em cima."]
     }
   },
@@ -331,11 +337,17 @@ window.CONTENT = {
   casa_gatos: [
     "Niko e Gato estão dormindo na varanda. 🐱🐱"
   ],
-  portao_fechado: ["O portão do farol está trancado. Ele só abre quando as 8 lembranças e todos os corações forem encontrados."],
+  portao_fechado: ["O portão do farol está trancado. Ele só abre quando as 8 lembranças e todos os corações forem encontrados, e com a chave do Seu Albano."],
+  portao_fechado_pronto: ["O portão está trancado. Você já achou tudo! Fale com o Seu Albano, o faroleiro, que ele tem a chave."],
+  portao_abriu: ["Você gira a chave na fechadura. Clique! O portão se abre devagar… 🗝️"],
+  farol_pronto: [
+    "Todas as lembranças e todos os corações foram encontrados!",
+    "Agora fale com o Seu Albano, o faroleiro, na frente do farol. Ele guarda a chave do portão."
+  ],
   falta_memoria: "Ainda faltam {n} lembranças.",
   farol_acendeu: [
-    "Todas as lembranças e todos os corações foram encontrados!",
-    "Lá no norte, o farol acendeu. Siga o caminho até o portão!"
+    "O farol acendeu! Sua luz atravessa a ilha inteira. 💛",
+    "Alguém está te esperando lá no alto. Siga o caminho!"
   ],
   deivid: {
     nome: "Deivid",
