@@ -147,5 +147,8 @@ A praia preferida do casal tem falésia, pedras e mar calmo, sem barracas nem co
 ## 💌 Bilhete de abertura
 Na primeira vez que o jogo é aberto, antes da narração, aparece um bilhete "Para o Júnior" com o botão "Abrir o jogo". Para mudar o texto, edite `abertura.bilhete` em `js/content.js`.
 
+## 📸 Galerias de fotos
+A placa de viagens abre a galeria do **Rio de Janeiro** e, ao **Sentar** na Praia de Tabatinga 2, abre a galeria da **Tabatinga 2**. As legendas ficam em `galerias` no `js/content.js`. Elas não contam como lembranças.
+
 ## 📸 Onde colocar mais fotos
 Coloque os arquivos em `assets/fotos/`. Cada lembrança aceita várias fotos pelo campo `fotos: [...]` em `js/content.js`. Se criar nomes novos, acrescente-os na lista `PHOTOS` do `sw.js` e aumente o número de `VERSION`, para o modo offline guardar as fotos também.

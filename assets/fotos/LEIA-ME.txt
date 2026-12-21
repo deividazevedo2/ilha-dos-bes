@@ -16,6 +16,14 @@ Fotos com EXATAMENTE estes nomes (a numeração dos arquivos não segue a ordem 
   lembranca6c.jpg   7. A primeira neve (Chile): nós dois de corpo inteiro
   lembranca7.jpg    8. Nossa vida: casa, gatos e estrada (com Niko e Gato)
 
+  carnaval2.jpg     3. Carnaval em Recife (Mario e Luigi), 2ª foto
+  jalapao2..5.jpg   4. Jalapão: aeroporto, cachoeira, água transparente, boiando
+  vida2.jpg         8. Nossa vida: com Niko, Gato e a velinha
+  rio1..6.jpg       Galeria "Rio de Janeiro" (abre pela placa de viagens)
+  tabatinga1..5.jpg Galeria "Praia de Tabatinga 2" (abre ao Sentar na praia)
+
+Legendas e enquadramento: js/content.js (fotos: [...] e galerias).
+
 Dicas: ~900 px de largura, até ~300 KB cada.
 Enquanto o arquivo não existir, o jogo mostra a moldura "Aqui vai uma foto nossa".
 Depois de trocar as fotos, aumente VERSION em sw.js para o celular baixar as novas.

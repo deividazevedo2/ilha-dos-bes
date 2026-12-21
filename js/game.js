@@ -271,14 +271,7 @@
   /* =========================== LEMBRANÇAS =========================== */
   let memoOpenAt = 0;
   let lastMemoId = null;
-  function openMemo(idx) {
-    const m = C.lembrancas[idx];
-    const first = !state.memos[m.id]; lastMemoId = m.id;
-    state.memos[m.id] = true; save(); buildHud();
-    $('memoCount').textContent = 'Lembrança ' + (idx + 1) + ' de ' + NMEMO;
-    $('memoTitle').textContent = m.titulo;
-    $('memoText').textContent = m.texto;
-    $('memoFig').style.transform = 'rotate(' + (idx % 2 ? 1.6 : -1.6) + 'deg)';
+  function fillPhotos(m) {
     const box = $('memoPhoto'); box.innerHTML = '';
     const fotos = m.fotos || [{ src: m.foto, pos: m.fotoPos, legenda: m.legenda }];
     box.style.aspectRatio = m.ratio || '';
@@ -302,6 +295,26 @@
     box.onclick = fotos.length > 1 ? () => { A.sfx('memo'); show((cur + 1) % fotos.length); } : null;
     box.classList.toggle('multi', fotos.length > 1);
     show(0);
+  }
+  /* galerias de fotos (Rio de Janeiro, Tabatinga 2): usam a mesma janela das lembranças, mas não contam como lembrança */
+  function openGaleria(key) {
+    const g = C.galerias[key]; if (!g) return;
+    lastMemoId = null; modalFirst = false;
+    $('memoCount').textContent = g.rotulo; $('memoTitle').textContent = g.titulo; $('memoText').textContent = g.texto;
+    $('memoFig').style.transform = 'rotate(-1.2deg)';
+    fillPhotos(g);
+    $('memo').hidden = false; $('memo').querySelector('.card').scrollTop = 0;
+    mode = 'modal'; memoOpenAt = performance.now(); A.sfx('memo');
+  }
+  function openMemo(idx) {
+    const m = C.lembrancas[idx];
+    const first = !state.memos[m.id]; lastMemoId = m.id;
+    state.memos[m.id] = true; save(); buildHud();
+    $('memoCount').textContent = 'Lembrança ' + (idx + 1) + ' de ' + NMEMO;
+    $('memoTitle').textContent = m.titulo;
+    $('memoText').textContent = m.texto;
+    $('memoFig').style.transform = 'rotate(' + (idx % 2 ? 1.6 : -1.6) + 'deg)';
+    fillPhotos(m);
     $('memo').hidden = false; $('memo').querySelector('.card').scrollTop = 0;
     mode = 'modal'; memoOpenAt = performance.now();
     A.sfx('memo');
@@ -408,7 +421,7 @@
   /* =========================== INTERAÇÕES =========================== */
   const SIGN = {
     placaRua: () => say('Placa', ['Rua da Aurora, Recife.', 'Dizem que aqui os corações disparam mais rápido. ♥']),
-    placaViagens: () => say('Placa', ['Chile ❄️  ·  Jalapão 🌾  ·  Natal  ·  Recife  ·  Rio de Janeiro  ·  Praia de Tabatinga 2', 'E o próximo destino ainda está por vir…'])
+    placaViagens: () => say('Placa', ['Chile ❄️  ·  Jalapão 🌾  ·  Natal  ·  Recife  ·  Rio de Janeiro  ·  Praia de Tabatinga 2', 'E o próximo destino ainda está por vir…'], () => openGaleria('rio'))
   };
   const MEMO_IDS = C.lembrancas.map(l => l.id);
   // ordem da aventura: cada etapa só chega depois da lembrança anterior; se tem missão, só depois de cumpri-la
@@ -438,7 +451,7 @@
     out.push({ x: 20.5 * TILE, y: 20.6 * TILE, r: 16, label: 'Abrir', use: () => doorHome() });
     out.push({ x: 9.5 * TILE, y: 11.6 * TILE, r: 16, label: 'Abrir', use: () => say('Casa da Celiane', C.abertura.casaMae) });
     const TB = POI.tabatinga;
-    out.push({ x: TB.sentar[0] * TILE, y: TB.sentar[1] * TILE, r: 22, label: 'Sentar', use: () => say('', C.abertura.tabatinga.sentar, () => { for (let k = 0; k < 6; k++) spawn('heart', P.x + Math.random() * 16 - 8, P.y - 14, true); }), prio: 1 });
+    out.push({ x: TB.sentar[0] * TILE, y: TB.sentar[1] * TILE, r: 22, label: 'Sentar', use: () => say('', C.abertura.tabatinga.sentar, () => { for (let k = 0; k < 6; k++) spawn('heart', P.x + Math.random() * 16 - 8, P.y - 14, true); openGaleria('tabatinga'); }), prio: 1 });
     out.push({ x: TB.cais[0] * TILE, y: TB.cais[1] * TILE, r: 20, label: (state.finished && window.EXTRAS) ? C.pos.barco.acao : 'Ver o barco', use: () => (state.finished && window.EXTRAS) ? EXTRAS.embark() : say('', C.abertura.tabatinga.barco_antes), prio: 1 });
     const placaRua = M.allObjects.find(o => o.id === 'placaRua'), placaV = M.allObjects.find(o => o.id === 'placaViagens');
     if (placaRua) out.push({ x: (placaRua.tx + 0.5) * TILE, y: (placaRua.ty + 1.6) * TILE, r: 18, label: 'Ler', use: SIGN.placaRua });
@@ -960,7 +973,7 @@
   window.__ilha = {
     get state() { return state; }, get mode() { return mode; }, P, M, C, QUESTS, remaining, memoCount, heartCount, TOTAL_HEARTS,
     tp(tx, ty) { P.x = tx * TILE; P.y = ty * TILE; cam.x = P.x; cam.y = P.y; }, action, start, save, load,
-    get cand() { return cand; }, questOn, memoAvail, stageReached, guideTarget, poolSpots, boiar, openPhone, arrive, unstick, giveKey, openGate, checkLight, celiane, startVisita, interactables, boxBlocked, memoSpots, itemSpots, heartSpots, potSpots, catSpots, npcList, gelinho, deivid, say, openMemo, closeMemo, openLetter, TILE,
+    get cand() { return cand; }, questOn, memoAvail, stageReached, guideTarget, poolSpots, boiar, openPhone, arrive, unstick, giveKey, openGate, checkLight, celiane, startVisita, interactables, boxBlocked, memoSpots, itemSpots, heartSpots, potSpots, catSpots, npcList, gelinho, deivid, say, openMemo, openGaleria, closeMemo, openLetter, TILE,
     reload() { load(); }, get hug() { return hug; }, get X() { return window.EXTRAS; }
   };
 })();

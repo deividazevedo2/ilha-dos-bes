@@ -13,6 +13,33 @@ window.CONTENT = {
   dica_inicio: "Explore a ilha, ajude os moradores e encontre as 8 lembranças da nossa história, na ordem em que aconteceram, e junte todos os corações.",
 
   /* ---------- Abertura: casa da mãe, Uber e a viagem até a Chiquinho ---------- */
+  /* Galerias de fotos que não são lembranças (abrem pela placa de viagens e pela Praia de Tabatinga 2). */
+  galerias: {
+    rio: {
+      rotulo: "Viagens", titulo: "Rio de Janeiro",
+      texto: "Bike na Lagoa, o Cristo, o aquário, o labirinto de espelhos e uma noite de estádio. Cada passeio ganhou uma foto e muita risada.",
+      fotos: [
+        { src: "assets/fotos/rio1.jpg", pos: "50% 55%", legenda: "Na areia branca" },
+        { src: "assets/fotos/rio2.jpg", pos: "50% 45%", legenda: "De bike, de frente pra Lagoa" },
+        { src: "assets/fotos/rio3.jpg", pos: "50% 35%", legenda: "Aos pés do Cristo" },
+        { src: "assets/fotos/rio4.jpg", pos: "50% 40%", legenda: "No aquário" },
+        { src: "assets/fotos/rio5.jpg", pos: "50% 55%", legenda: "No labirinto de espelhos" },
+        { src: "assets/fotos/rio6.jpg", pos: "50% 55%", legenda: "Noite de estádio" }
+      ]
+    },
+    tabatinga: {
+      rotulo: "Nossa praia", titulo: "Praia de Tabatinga 2",
+      texto: "Falésia, areia clara e mar calmo. A gente sempre com cara de quem está exatamente onde queria estar.",
+      fotos: [
+        { src: "assets/fotos/tabatinga1.jpg", pos: "50% 40%", legenda: "A falésia ao entardecer" },
+        { src: "assets/fotos/tabatinga2.jpg", pos: "50% 55%", legenda: "De mãos dadas pela areia" },
+        { src: "assets/fotos/tabatinga3.jpg", pos: "50% 45%", legenda: "Debaixo da falésia" },
+        { src: "assets/fotos/tabatinga4.jpg", pos: "50% 35%", legenda: "Na areia" },
+        { src: "assets/fotos/tabatinga5.jpg", pos: "50% 55%", legenda: "Nós dois por aqui" }
+      ]
+    }
+  },
+
   abertura: {
     bilhete: {
       titulo: "Para o Júnior 💌",
@@ -104,9 +131,10 @@ window.CONTENT = {
       id: "namoro",
       missao: "aurora",                     // a lembrança só aparece depois de cumprir esta missão
       titulo: "Rua da Aurora",
-      foto: "assets/fotos/lembranca3.jpg",
-      fotoPos: "50% 50%",
-      legenda: "Carnaval em Recife",
+      fotos: [
+        { src: "assets/fotos/lembranca3.jpg", pos: "50% 50%", legenda: "Carnaval em Recife" },
+        { src: "assets/fotos/carnaval2.jpg", pos: "50% 38%", legenda: "No Carnaval, de Mario e Luigi" }
+      ],
       texto:
         "Viajamos pra Recife pro Carnaval e, na Rua da Aurora, você se ajoelhou e me pediu em namoro. " +
         "Eu aceitei na hora, com o coração disparado, no meio da folia e das sombrinhas coloridas de frevo."
@@ -115,9 +143,14 @@ window.CONTENT = {
       id: "jalapao",
       missao: "ze",
       titulo: "Jalapão: a nossa primeira viagem",
-      foto: "assets/fotos/jalapao.jpg",      // ✏️ EDITE AQUI: foto do Jalapão
-      fotoPos: "50% 55%",
-      legenda: "Jalapão, em cima do carro, de frente pra serra",
+      // Várias fotos: toque na foto para trocar.
+      fotos: [
+        { src: "assets/fotos/jalapao2.jpg", pos: "50% 35%", legenda: "Começando a viagem" },
+        { src: "assets/fotos/jalapao.jpg", pos: "50% 55%", legenda: "Em cima do carro, de frente pra serra" },
+        { src: "assets/fotos/jalapao3.jpg", pos: "50% 40%", legenda: "Cachoeira de água cor de chá" },
+        { src: "assets/fotos/jalapao4.jpg", pos: "50% 45%", legenda: "Água transparente" },
+        { src: "assets/fotos/jalapao5.jpg", pos: "50% 40%", legenda: "Boiando juntos" }
+      ],
       texto:
         "Depois do namoro, a nossa primeira viagem juntos foi pro Jalapão. A gente ainda nem morava junto. " +
         "Boiamos nos fervedouros, vimos as dunas e a natureza mais linda que a gente já tinha visto, e ainda teve beijo em cima do carro, de frente pra serra. " +
@@ -168,9 +201,10 @@ window.CONTENT = {
       id: "vida",
       missao: "cleide",
       titulo: "Nossa vida: casa, gatos e estrada",
-      foto: "assets/fotos/lembranca7.jpg",
-      fotoPos: "50% 20%",        // enquadramento da foto na moldura (x% y%); ajuste se cortar algo importante
-      legenda: "Nosso lar, Niko e Gato",
+      fotos: [
+        { src: "assets/fotos/lembranca7.jpg", pos: "50% 20%", legenda: "Nosso lar, Niko e Gato" },
+        { src: "assets/fotos/vida2.jpg", pos: "50% 28%", legenda: "Nossa família, com bolinho e velinha" }
+      ],
       texto:
         "No nosso lar, o Niko e o Gato viraram nossos filhos, e a casa ficou completa. " +
         "A gente ama viajar: Jalapão, Recife, Natal, a nossa Praia de Tabatinga 2… e compramos o nosso primeiro carro. " +

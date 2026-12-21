@@ -1,7 +1,7 @@
 /* Service worker: guarda o jogo no aparelho para abrir offline.
    Todos os caminhos são relativos, então funciona em usuario.github.io/nome-do-repo/.
    Ao mudar qualquer arquivo do jogo, aumente o número de VERSION para forçar a atualização. */
-const VERSION = 'v24';
+const VERSION = 'v25';
 const CACHE = 'ilha-dos-bes-' + VERSION;
 
 const CORE = [
@@ -11,6 +11,8 @@ const CORE = [
 ];
 // Fotos opcionais: se o arquivo não existir, é ignorado sem quebrar a instalação.
 const PHOTOS = ['1', '2a', '2b', '3', '4', '5', '5b', '5c', '6', '6b', '6c', '7'].flatMap(n => ['jpg', 'jpeg', 'png', 'webp'].map(e => `./assets/fotos/lembranca${n}.${e}`)).concat(['jpg', 'jpeg', 'png', 'webp'].map(e => `./assets/fotos/jalapao.${e}`));
+const EXTRA_PHOTOS = ['tabatinga1','tabatinga2','tabatinga3','tabatinga4','tabatinga5','rio1','rio2','rio3','rio4','rio5','rio6','jalapao2','jalapao3','jalapao4','jalapao5','vida2','carnaval2'].map(n => `./assets/fotos/${n}.jpg`);
+PHOTOS.push(...EXTRA_PHOTOS);
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
