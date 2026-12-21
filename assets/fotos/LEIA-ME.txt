@@ -1,19 +1,20 @@
 ESPAÇO DAS FOTOS DAS LEMBRANÇAS
 ================================
-Fotos com EXATAMENTE estes nomes (toque na foto no jogo para trocar quando há mais de uma):
+Fotos com EXATAMENTE estes nomes (a numeração dos arquivos não segue a ordem do jogo; a ordem é a da lista à esquerda do número) (toque na foto no jogo para trocar quando há mais de uma):
 
   lembranca1.jpg    1. A casquinha e o nariz sujo   (Chiquinho Sorvetes)
   lembranca2b.jpg   2. Primeiro beijo: print das mensagens
   lembranca2a.jpg   2. Primeiro beijo: abraço de despedida
   lembranca3.jpg    3. Rua da Aurora / Carnaval em Recife
-  lembranca4.jpg    4. O anel na areia
-  lembranca5.jpg    5. O nosso novo apê: nós dois
-  lembranca5b.jpg   5. O nosso novo apê: em obra
-  lembranca5c.jpg   5. O nosso novo apê: a chave
-  lembranca6.jpg    6. A primeira neve (Chile): selfie
-  lembranca6b.jpg   6. A primeira neve (Chile): beijo
-  lembranca6c.jpg   6. A primeira neve (Chile): nós dois de corpo inteiro
-  lembranca7.jpg    7. Nossa vida: casa, gatos e estrada (com Niko e Gato)
+  jalapao.jpg       4. Jalapão, nossa primeira viagem
+  lembranca4.jpg    5. O anel na areia
+  lembranca5.jpg    6. O nosso novo apê: nós dois
+  lembranca5b.jpg   6. O nosso novo apê: em obra
+  lembranca5c.jpg   6. O nosso novo apê: a chave
+  lembranca6.jpg    7. A primeira neve (Chile): selfie
+  lembranca6b.jpg   7. A primeira neve (Chile): beijo
+  lembranca6c.jpg   7. A primeira neve (Chile): nós dois de corpo inteiro
+  lembranca7.jpg    8. Nossa vida: casa, gatos e estrada (com Niko e Gato)
 
 Dicas: ~900 px de largura, até ~300 KB cada.
 Enquanto o arquivo não existir, o jogo mostra a moldura "Aqui vai uma foto nossa".

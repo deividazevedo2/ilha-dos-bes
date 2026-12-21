@@ -148,7 +148,8 @@
   const portao = place('portao', 23, 10, { open: false }, { id: 'portao', force: true });
   portao.col = null; // o bloqueio do portão é dinâmico (ver game.js)
   // Jalapão & Tabatinga
-  place('duna', 34, 13); place('duna', 38, 10); place('duna', 36, 17);
+  place('duna', 34, 13); place('duna', 38, 10); place('duna', 40, 16);
+  place('jipe', 36, 16, {}, { id: 'jipe' });
   place('falesia', 41, 24);
   // pedras
   [[10, 36], [37, 29], [6, 26], [29, 9], [40, 33]].forEach(([x, y]) => place('pedra', x, y));
@@ -157,7 +158,7 @@
   const POI = {
     start: [9.5, 11.8],
     spots: {
-      sorvete: [15.0, 33.6], beijo: [27.2, 34.8], namoro: [9.5, 22.0], casamento: [41.0, 27.5], mudanca: [27.4, 24.6], chile: [14.6, 7.4], vida: [29.4, 14.7]
+      sorvete: [15.0, 33.6], beijo: [27.2, 34.8], namoro: [9.5, 22.0], casamento: [41.0, 27.5], mudanca: [27.4, 24.6], chile: [14.6, 7.4], vida: [29.4, 14.7], jalapao: [37.0, 17.5]
     },
     npcs: {
       chico: [17.6, 30.7], aurora: [11.6, 19.8], gelinho: [16.5, 9.8], lala: [25.4, 20.6],
@@ -165,6 +166,7 @@
     },
     deivid: [25.4, 9.7],
     pots: [[25.5, 23.6], [30.8, 23.6], [30.6, 18.6]],
+    pools: [[33.6, 9.4], [40.0, 14.2], [34.6, 15.4]],
     cats: { niko: [5.6, 13.6], gato: [37.6, 15.4] },
     porchCats: { niko: [18.3, 20.9], gato: [22.2, 20.9] },
     items: {
@@ -212,6 +214,7 @@
   // ajustar itens/pots/gatos/corações
   function snapList(list) { return list.map(p => { const q = nearestFree(p[0], p[1], 1.2); reserved.push([q[0], q[1]]); return q; }); }
   POI.pots = snapList(POI.pots);
+  POI.pools = snapList(POI.pools);
   Object.keys(POI.cats).forEach(k => { POI.cats[k] = snapList([POI.cats[k]])[0]; });
   Object.keys(POI.items).forEach(k => { POI.items[k] = snapList([POI.items[k]])[0]; });
   POI.hearts = snapList(POI.hearts);

@@ -10,7 +10,7 @@ window.CONTENT = {
   /* ---------- Tela inicial ---------- */
   titulo: "Rumo ao Farol, Bê",                       // ✏️ EDITE AQUI: nome do jogo
   subtitulo: "Uma aventura para o Júnior",      // ✏️ EDITE AQUI
-  dica_inicio: "Explore a ilha, ajude os moradores e encontre as 7 lembranças da nossa história, na ordem em que aconteceram, e junte todos os corações.",
+  dica_inicio: "Explore a ilha, ajude os moradores e encontre as 8 lembranças da nossa história, na ordem em que aconteceram, e junte todos os corações.",
 
   /* ---------- Abertura: casa da mãe, Uber e a viagem até a Chiquinho ---------- */
   abertura: {
@@ -41,7 +41,7 @@ window.CONTENT = {
     casaMae: ["A casa da Celiane, sua mãe. Sempre que você ia embora daqui, o coração apertava um pouquinho. 💜"]
   },
 
-  /* ---------- As 7 lembranças ----------
+  /* ---------- As 8 lembranças ----------
      foto: caminho da imagem dentro do repositório.
      ✏️ EDITE AQUI: coloque suas fotos em  assets/fotos/  com EXATAMENTE
      estes nomes (jpg) — ou mude o caminho abaixo. Tamanho ideal: ~900px de
@@ -87,6 +87,18 @@ window.CONTENT = {
       texto:
         "Viajamos pra Recife pro Carnaval e, na Rua da Aurora, você se ajoelhou e me pediu em namoro. " +
         "Eu aceitei na hora, com o coração disparado, no meio da folia e das sombrinhas coloridas de frevo."
+    },
+    {
+      id: "jalapao",
+      missao: "ze",
+      titulo: "Jalapão: a nossa primeira viagem",
+      foto: "assets/fotos/jalapao.jpg",      // ✏️ EDITE AQUI: foto do Jalapão
+      fotoPos: "50% 55%",
+      legenda: "Jalapão, em cima do carro, de frente pra serra",
+      texto:
+        "Depois do namoro, a nossa primeira viagem juntos foi pro Jalapão. A gente ainda nem morava junto. " +
+        "Boiamos nos fervedouros, vimos as dunas e a natureza mais linda que a gente já tinha visto, e ainda teve beijo em cima do carro, de frente pra serra. " +
+        "Foi ali que eu descobri como é bom viajar com você."
     },
     {
       id: "casamento",
@@ -277,21 +289,39 @@ window.CONTENT = {
       depois: ["Os dois estão na varanda da casa de vocês, dormindo igual anjinhos."]
     },
     ze: {
-      nome: "Seu Zé do Jalapão",
-      falas: [
+      nome: "Seu Zé",
+      inicio: [
+        "Bem-vindo ao Jalapão, Júnior! Aqui eu sou guia há muitos anos.",
+        "Essa região tem 3 fervedouros escondidos: piscinas naturais onde a água borbulha de baixo pra cima e ninguém afunda.",
+        "Que tal conhecer os três? É só chegar e boiar. Mas eles estão bem escondidos: explore o Jalapão!"
+      ],
+      andamento: ["Ainda faltam {faltam} fervedouros. Explore a região do Jalapão, eles estão por aí!"],
+      fim: [
+        "Gostou, hein? Boiar sem afundar é uma sensação que a gente nunca esquece.",
+        "Olha ali, perto do jipe: algo brilhou. Parece uma lembrança sua! ✨"
+      ],
+      bloqueado: [
         "Aqui no Jalapão o capim dourado brilha no fim da tarde.",
         "Quem vem pra cá volta com a alma mais leve. E de preferência acompanhado!"
-      ]
+      ],
+      depois: ["O Jalapão não se esquece. Volte sempre!"]
     },
     albano: {
       nome: "Seu Albano",
       antes: [
         "Sou o faroleiro. O farol está apagado e o portão, trancado.",
-        "Ele só acende quando você achar as 7 lembranças e juntar todos os corações da ilha. Procure os brilhos azuis (eles aparecem um de cada vez, na ordem em que tudo aconteceu) e não deixe nenhum coração pra trás!"
+        "Ele só acende quando você achar as 8 lembranças e juntar todos os corações da ilha. Procure os brilhos azuis (eles aparecem um de cada vez, na ordem em que tudo aconteceu) e não deixe nenhum coração pra trás!"
       ],
       depois: ["O farol acendeu! Vá logo: tem alguém esperando por você lá em cima."]
     }
   },
+
+  /* ---------- Fervedouros do Jalapão (um texto por fervedouro) ---------- */
+  fervedouros: [
+    ["Você entra devagar e a água borbulha por baixo. Dá pra boiar sem afundar! 💧"],
+    ["É estranho e lindo ao mesmo tempo: a areia dança embaixo de você e a água é transparente."],
+    ["Boiando de olhos fechados, você pensa: que sorte a nossa, viajar juntos pela primeira vez."]
+  ],
 
   /* ---------- Textos pequenos ---------- */
   casa: [
@@ -301,7 +331,7 @@ window.CONTENT = {
   casa_gatos: [
     "Niko e Gato estão dormindo na varanda. 🐱🐱"
   ],
-  portao_fechado: ["O portão do farol está trancado. Ele só abre quando as 7 lembranças e todos os corações forem encontrados."],
+  portao_fechado: ["O portão do farol está trancado. Ele só abre quando as 8 lembranças e todos os corações forem encontrados."],
   falta_memoria: "Ainda faltam {n} lembranças.",
   farol_acendeu: [
     "Todas as lembranças e todos os corações foram encontrados!",

@@ -420,6 +420,27 @@
     for (const wx of [9, 26]) { disc(g, '#1b1b22', wx, 18, 4); disc(g, '#8a8a96', wx, 18, 2); }
   });
 
+  def('jipe', 36, 26, 2, 1, (g) => {
+    const body = '#3b404b', top = '#555b68';
+    R(g, '#00000030', 2, 23, 32, 3);
+    R(g, body, 2, 13, 32, 9); R(g, top, 2, 13, 32, 2);
+    R(g, body, 8, 7, 20, 7); R(g, top, 8, 7, 20, 1);
+    R(g, '#9fd3ee', 10, 8, 7, 5); R(g, '#9fd3ee', 18, 8, 8, 5); R(g, body, 17, 8, 1, 5);
+    R(g, '#2a2c33', 8, 5, 20, 2);                                   // bagageiro
+    R(g, '#1b1b22', 11, 2, 7, 4); R(g, '#1b1b22', 19, 3, 6, 3);     // malas no teto
+    R(g, '#f4d35e', 31, 15, 3, 3); R(g, '#e8564e', 2, 15, 2, 3);
+    R(g, '#c8643c', 2, 20, 32, 2);                                  // poeira vermelha do Jalapão
+    for (const wx of [9, 26]) { disc(g, '#1b1b22', wx, 22, 4); disc(g, '#8a8a96', wx, 22, 2); }
+  });
+
+  def('fervedouro', 28, 18, 2, 0, (g, o) => {
+    const ell = (col, cx, cy, rx, ry) => { for (let y = -ry; y <= ry; y++) for (let x = -rx; x <= rx; x++) if ((x * x) / (rx * rx) + (y * y) / (ry * ry) <= 1) R(g, col, cx + x, cy + y, 1, 1); };
+    ell('#e8d3a0', 14, 9, 13, 8); ell('#cdb27a', 14, 10, 12, 7);
+    ell(o.done ? '#7fd6e0' : '#3fb6c9', 14, 9, 10, 6);
+    ell(o.done ? '#b7efe9' : '#8fe0e0', 14, 9, 6, 3);
+    R(g, '#ffffff', 10, 8, 1, 1); R(g, '#ffffff', 17, 10, 1, 1); R(g, '#ffffff', 13, 7, 1, 1);
+  });
+
   def('banco', 26, 14, 2, 0, (g) => {
     R(g, '#8a5a34', 1, 3, 24, 3); R(g, '#a77248', 1, 3, 24, 1);
     R(g, '#8a5a34', 1, 7, 24, 3); R(g, '#6b4226', 2, 10, 2, 3); R(g, '#6b4226', 22, 10, 2, 3);

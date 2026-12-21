@@ -2,6 +2,7 @@
 (function () {
   'use strict';
   const NMEMO = window.CONTENT.lembrancas.length;
+  const NQUESTS = window.CONTENT.lembrancas.filter(l => l.missao).length;
   const C = window.CONTENT, M = window.MAP, S = window.SPR, A = window.AUDIO;
   const TILE = 16, POI = M.POI;
   const SAVE_KEY = 'ilha-dos-bes-v1';
@@ -10,7 +11,7 @@
 
   /* =========================== ESTADO / SALVAMENTO =========================== */
   function defaults() {
-    return { memos: {}, hearts: {}, items: {}, quests: {}, rewards: {}, pots: {}, cats: {}, lighted: false, finished: false, intro: false, uber: 0, visita: 0, started: false, sound: true, x: POI.start[0] * TILE, y: POI.start[1] * TILE, dir: 0 };
+    return { memos: {}, hearts: {}, items: {}, quests: {}, rewards: {}, pots: {}, pools: {}, cats: {}, lighted: false, finished: false, intro: false, uber: 0, visita: 0, started: false, sound: true, x: POI.start[0] * TILE, y: POI.start[1] * TILE, dir: 0 };
   }
   let state = defaults();
   let memStore = null; // se localStorage falhar
@@ -19,7 +20,7 @@
     if (saved.uber === undefined && saved.intro) state.uber = 2;
     if (state.visita === 0 && (state.memos.chile || state.memos.vida)) state.visita = 3;
     const nh = Object.keys(state.hearts || {}).length + Object.keys(state.rewards || {}).length;
-    if (state.lighted && (Object.keys(state.memos || {}).length < NMEMO || nh < POI.hearts.length + 6)) { state.lighted = false; state.finished = false; }
+    if (state.lighted && (Object.keys(state.memos || {}).length < NMEMO || nh < POI.hearts.length + NQUESTS + 1)) { state.lighted = false; state.finished = false; }
   }
   function load() {
     try {
@@ -32,7 +33,7 @@
     try { localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 1, d: state })); } catch (e) { /* modo privado: segue sem salvar */ }
   }
   const memoCount = () => Object.keys(state.memos).length;
-  const TOTAL_HEARTS = POI.hearts.length + 6;   // corações do mapa + 5 missões + a visita à casa da mãe
+  const TOTAL_HEARTS = POI.hearts.length + NQUESTS + 1;   // corações do mapa + 1 por missão + a visita à casa da mãe
   const heartCount = () => Object.keys(state.hearts).length + Object.keys(state.rewards).length;
 
   /* =========================== CANVAS / CÂMERA =========================== */
@@ -74,7 +75,8 @@
     aurora: { ids: ['sombrinha'], store: 'items' },
     gelinho: { ids: ['cenoura'], store: 'items' },
     lala: { ids: ['pot0', 'pot1', 'pot2'], store: 'pots' },
-    cleide: { ids: ['niko', 'gato'], store: 'cats' }
+    cleide: { ids: ['niko', 'gato'], store: 'cats' },
+    ze: { ids: ['pool0', 'pool1', 'pool2'], store: 'pools' }
   };
   const remaining = q => QUESTS[q].ids.filter(id => !state[QUESTS[q].store][id]).length;
   // itens, vasos e gatinhos de uma missão só aparecem depois de aceitá-la com o morador
@@ -367,6 +369,7 @@
   const questStage = {}; C.lembrancas.forEach((l, i) => { if (l.missao) questStage[l.missao] = i; });
   const memoAvail = s => !!state.memos[s.id] || (stageReached(s.i) && (!C.lembrancas[s.i].missao || state.quests[C.lembrancas[s.i].missao] === 2));
   const memoSpots = MEMO_IDS.map((id, i) => ({ id, i, x: POI.spots[id][0] * TILE, y: POI.spots[id][1] * TILE }));
+  const poolSpots = POI.pools.map((p, i) => ({ id: 'pool' + i, x: p[0] * TILE, y: p[1] * TILE }));
   const potSpots = POI.pots.map((p, i) => ({ id: 'pot' + i, x: p[0] * TILE, y: p[1] * TILE }));
   const catSpots = { niko: { x: POI.cats.niko[0] * TILE, y: POI.cats.niko[1] * TILE }, gato: { x: POI.cats.gato[0] * TILE, y: POI.cats.gato[1] * TILE } };
   const porch = { niko: { x: POI.porchCats.niko[0] * TILE, y: POI.porchCats.niko[1] * TILE }, gato: { x: POI.porchCats.gato[0] * TILE, y: POI.porchCats.gato[1] * TILE } };
@@ -380,6 +383,7 @@
     for (const n of npcList) out.push({ x: n.x, y: n.y, r: 22, label: 'Falar', use: () => talkNpc(n.id) });
     out.push({ x: gelinho.x, y: gelinho.y, r: 22, label: 'Falar', use: () => talkQuest('gelinho') });
     for (const s of memoSpots) if (memoAvail(s)) out.push({ x: s.x, y: s.y, r: 20, label: 'Lembrança', use: () => openMemo(s.i), prio: 2 });
+    for (const p of poolSpots) if (!state.pools[p.id] && questOn('ze')) out.push({ x: p.x, y: p.y, r: 20, label: 'Boiar', use: () => boiar(p.id) });
     for (const p of potSpots) if (!state.pots[p.id] && questOn('lala')) out.push({ x: p.x, y: p.y, r: 18, label: 'Cuidar', use: () => carePot(p.id) });
     for (const k of ['niko', 'gato']) if (!state.cats[k] && questOn('cleide')) out.push({ x: catSpots[k].x, y: catSpots[k].y, r: 20, label: 'Pegar', use: () => findCat(k) });
     out.push({ x: 20.5 * TILE, y: 20.6 * TILE, r: 16, label: 'Abrir', use: () => doorHome() });
@@ -394,7 +398,6 @@
   function talkNpc(id) {
     if (QUESTS[id]) return talkQuest(id);
     const N = C.npcs[id];
-    if (id === 'ze') return say(N.nome, N.falas);
     if (id === 'albano') return say(N.nome, state.lighted ? N.depois : N.antes);
   }
   function talkDeivid() {
@@ -404,6 +407,16 @@
   function doorHome() {
     const lines = C.casa.slice(); if (state.cats.niko && state.cats.gato) lines.push(...C.casa_gatos);
     say('Casa dos Bês', lines);
+  }
+  function boiar(id) {
+    state.pools[id] = true; save(); A.sfx('item');
+    const p = poolSpots.find(q => q.id === id);
+    for (let i = 0; i < 10; i++) spawn('spark', p.x + (Math.random() * 14 - 7), p.y - 4, true);
+    const n = Number(id.slice(4));
+    say('', C.fervedouros[n] || C.fervedouros[0], () => {
+      const rem = remaining('ze');
+      toast(rem ? 'Fervedouro visitado! Faltam ' + rem : 'Os três fervedouros! Fale com o Seu Zé');
+    });
   }
   function carePot(id) {
     state.pots[id] = true; save(); A.sfx('item');
@@ -533,6 +546,8 @@
     for (const n of npcList) list.push({ y: n.y, f: g => drawPerson(g, n.style, n.x, n.y, n.dir, 0) });
     if (celianeOn()) list.push({ y: celiane.y, f: g => drawPerson(g, 'celiane', celiane.x, celiane.y, celiane.dir, 0) });
     list.push({ y: gelinho.y, f: g => { shadow(g, gelinho.x, gelinho.y, 12); g.drawImage(S.snowman(state.quests.gelinho === 2), Math.round(gelinho.x) - 9, Math.round(gelinho.y) - 25); } });
+    // fervedouros (Jalapão)
+    if (questOn('ze')) for (const p of poolSpots) list.push({ y: p.y - 6, f: g => { g.drawImage(S.get('fervedouro', { done: !!state.pools[p.id] }), Math.round(p.x) - 14, Math.round(p.y) - 14); g.fillStyle = '#fff'; for (let k = 0; k < 3; k++) { const ph = (time * 1.6 + k * .37 + p.x) % 1; g.globalAlpha = 1 - ph; g.fillRect(Math.round(p.x) - 5 + k * 5, Math.round(p.y) - 10 - Math.round(ph * 7), 1, 1); } g.globalAlpha = 1; } });
     // vasos
     for (const p of potSpots) list.push({ y: p.y, f: g => { shadow(g, p.x, p.y, 8); g.drawImage(S.get('vaso', { bloom: !!state.pots[p.id] }), Math.round(p.x) - 7, Math.round(p.y) - 15); } });
     // gatos
@@ -607,12 +622,6 @@
     g.restore();
   }
   // seta na borda da tela apontando para o destino (Chiquinho ao dirigir; próxima lembrança depois)
-  function questTargets(q) {
-    const Q = QUESTS[q];
-    if (Q.store === 'items') return itemSpots.filter(i => Q.ids.includes(i.id) && !state.items[i.id]);
-    if (Q.store === 'pots') return potSpots.filter(p => !state.pots[p.id]);
-    return ['niko', 'gato'].filter(k => !state.cats[k]).map(k => catSpots[k]);
-  }
   function guideTarget() {
     if (state.uber === 1) return [npcById.chico.x, npcById.chico.y - 6];
     if (mode !== 'play') return null;
@@ -869,7 +878,7 @@
   window.__ilha = {
     get state() { return state; }, get mode() { return mode; }, P, M, C, QUESTS, remaining, memoCount, heartCount, TOTAL_HEARTS,
     tp(tx, ty) { P.x = tx * TILE; P.y = ty * TILE; cam.x = P.x; cam.y = P.y; }, action, start, save, load,
-    get cand() { return cand; }, questOn, memoAvail, stageReached, guideTarget, openPhone, arrive, celiane, startVisita, interactables, boxBlocked, memoSpots, itemSpots, heartSpots, potSpots, catSpots, npcList, gelinho, deivid, say, openMemo, closeMemo, openLetter, TILE,
+    get cand() { return cand; }, questOn, memoAvail, stageReached, guideTarget, poolSpots, boiar, openPhone, arrive, celiane, startVisita, interactables, boxBlocked, memoSpots, itemSpots, heartSpots, potSpots, catSpots, npcList, gelinho, deivid, say, openMemo, closeMemo, openLetter, TILE,
     reload() { load(); }, get hug() { return hug; }
   };
 })();
