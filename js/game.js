@@ -110,7 +110,8 @@
   }
   function solids() {
     const list = npcList.concat([gelinho]);
-    if (state.lighted && !(window.EXTRAS && EXTRAS.deividDrawn())) list.push(deivid);
+    if (state.lighted && !(window.EXTRAS && state.finished)) list.push(deivid);
+    else if (window.EXTRAS && state.finished) { const d = EXTRAS.deividSolid(); if (d) list.push(d); }
     if (celianeOn()) list.push(celiane);
     return list;
   }

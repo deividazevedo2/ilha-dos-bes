@@ -9,7 +9,7 @@ window.EXTRAS = (function () {
   const T16 = 16;
 
   const HORAS = ['dia', 'tarde', 'noite'];
-  const DEF = () => ({ seg: { deivid: false, niko: false, gato: false }, pescas: 0, peixes: 0, conchas: 0, bilhetes: {}, piquenique: 0, hora: 'dia', fotos: 0 });
+  const DEF = () => ({ seg: { deivid: false, niko: false, gato: false }, pescas: 0, peixes: 0, conchas: 0, bilhetes: {}, piquenique: 0, hora: 'dia', fotos: 0, stay: {} });
   function ex() {
     const st = G.state;
     if (!st.extra) st.extra = DEF();
@@ -60,21 +60,31 @@ window.EXTRAS = (function () {
   /* ---------- seguidores ---------- */
   const trail = [];
   const F = {
-    deivid: { x: 0, y: 0, dir: 0, anim: 0, mv: false, delay: 7 },
+    deivid: { x: 0, y: 0, dir: 2, anim: 0, mv: false, delay: 7 },
     niko: { x: 0, y: 0, dir: 0, anim: 0, mv: false, delay: 13 },
     gato: { x: 0, y: 0, dir: 0, anim: 0, mv: false, delay: 19 }
   };
   const follows = k => !!(G && fin() && ex().seg[k]);
   function homePos(k) {
+    const st = ex().stay[k]; if (st) return st;                     // ficou onde o Júnior mandou
     if (k === 'deivid') return { x: G.deivid.x, y: G.deivid.y };
     return G.porch[k];
   }
+  const posing = () => !!G && ['photo', 'photoRes'].includes(G.getMode());
+  // posição do grupo na foto: gato | Júnior e Deivid no meio | gato, todos de frente
+  function slot(k) {
+    const P = G.P;
+    return k === 'niko' ? { x: P.x - 22, y: P.y + 2 } : k === 'gato' ? { x: P.x + 37, y: P.y + 2 } : { x: P.x + 15, y: P.y };
+  }
+  function dismiss(k, toHome) { const e = ex(); e.seg[k] = false; if (toHome) delete e.stay[k]; else e.stay[k] = { x: F[k].x, y: F[k].y }; }
+  function call(k) { const e = ex(); e.seg[k] = true; delete e.stay[k]; }
   let ball = null, fishing = null, picnic = null, inited = false;
   function initPositions() {
     for (const k of Object.keys(F)) { const h = homePos(k); F[k].x = h.x; F[k].y = h.y; }
     inited = true;
   }
   function targetFor(k) {
+    if (posing()) { const s = slot(k); return { x: s.x, y: s.y, run: true }; }
     if (ball && k !== 'deivid') return { x: ball.x + (k === 'gato' ? 5 : -5), y: ball.y + 1, run: true };
     if (follows(k)) { const i = Math.max(0, trail.length - 1 - F[k].delay); return trail.length ? { x: trail[i].x, y: trail[i].y } : { x: G.P.x, y: G.P.y }; }
     return homePos(k);
@@ -90,6 +100,7 @@ window.EXTRAS = (function () {
     const last = trail[trail.length - 1];
     if (!last || Math.hypot(P.x - last.x, P.y - last.y) > 40) { trail.length = 0; trail.push({ x: P.x, y: P.y }); for (const k of Object.keys(F)) if (follows(k)) { F[k].x = P.x - 6; F[k].y = P.y; } }
     else if (Math.hypot(P.x - last.x, P.y - last.y) >= 3) { trail.push({ x: P.x, y: P.y }); if (trail.length > 300) trail.shift(); }
+    if (G.getMode() === 'photo' && !P.moving) P.dir = 0;
     // posições
     for (const k of Object.keys(F)) {
       const f = F[k];
@@ -101,7 +112,7 @@ window.EXTRAS = (function () {
       if (f.mv) {
         const st = Math.min(d, sp); f.x += dx / d * st; f.y += dy / d * st; f.anim += dt;
         f.dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 2 : 3) : (dy < 0 ? 1 : 0);
-      } else f.anim = 0;
+      } else { f.anim = 0; if (posing()) f.dir = 0; }
       if (k !== 'deivid' || follows('deivid')) { if (Math.hypot(P.x - f.x, P.y - f.y) > 220 && follows(k)) { f.x = P.x - 8; f.y = P.y; } }
     }
     // bolinha
@@ -131,7 +142,7 @@ window.EXTRAS = (function () {
     // piquenique: toalha
     if (picnic) list.push({ y: picnic.y - 12, f: g => drawBlanket(g) });
     // Deivid seguidor
-    if (follows('deivid') && !G.hugging()) list.push({ y: F.deivid.y, f: g => G.drawPerson(g, 'deivid', F.deivid.x, F.deivid.y, F.deivid.dir, frameOf(F.deivid)) });
+    if (!G.hugging()) list.push({ y: F.deivid.y, f: g => G.drawPerson(g, 'deivid', F.deivid.x, F.deivid.y, F.deivid.dir, frameOf(F.deivid)) });
     // gatos (sempre depois do final)
     for (const k of ['niko', 'gato']) {
       const f = F[k], fr = f.mv ? Math.floor(time * 6) % 2 : Math.floor(time * 2 + (k === 'gato' ? 1 : 0)) % 2;
@@ -247,8 +258,7 @@ window.EXTRAS = (function () {
     if (!G || !fin()) return out;
     const e = ex(), L = P2();
     // Deivid
-    if (follows('deivid')) out.push({ x: F.deivid.x, y: F.deivid.y, r: 26, label: 'Deivid', use: deividMenu, prio: -3 });
-    else out.push({ x: G.deivid.x, y: G.deivid.y, r: 26, label: 'Deivid', use: deividMenu, prio: 3 });
+    out.push({ x: F.deivid.x, y: F.deivid.y, r: 26, label: 'Deivid', use: deividMenu, prio: follows('deivid') ? -3 : 3 });
     // gatos
     for (const k of ['niko', 'gato']) out.push({ x: F[k].x, y: F[k].y, r: follows(k) ? 24 : 20, label: k === 'niko' ? 'Niko' : 'Gato', use: () => catMenu(k), prio: follows(k) ? -3 : 1 });
     // pesca
@@ -265,9 +275,9 @@ window.EXTRAS = (function () {
     choose(L.deivid_titulo, [
       { label: O.conversar, fn: () => G.say('Deivid', rnd(L.deivid_conversa)) },
       { label: O.piquenique, fn: startPicnic },
-      { label: O.foto, fn: () => { e.seg.deivid = true; G.save(); snapDeivid(); openPhoto(); } },
-      e.seg.deivid ? { label: O.ficar, fn: () => { e.seg.deivid = false; G.save(); const h = homePos('deivid'); G.say('Deivid', L.deivid_ficar, () => { void h; }); }, alt: true }
-                   : { label: O.seguir, fn: () => { e.seg.deivid = true; G.save(); snapDeivid(); G.say('Deivid', L.deivid_seguir); }, alt: true }
+      { label: O.foto, fn: () => { call('deivid'); G.save(); snapDeivid(); openPhoto(); } },
+      e.seg.deivid ? { label: O.ficar, fn: () => { dismiss('deivid'); G.save(); G.say('Deivid', L.deivid_ficar); }, alt: true }
+                   : { label: O.seguir, fn: () => { call('deivid'); G.save(); snapDeivid(); G.say('Deivid', L.deivid_seguir); }, alt: true }
     ]);
   }
   function snapDeivid() { F.deivid.x = G.P.x - 10; F.deivid.y = G.P.y; trail.length = 0; trail.push({ x: G.P.x, y: G.P.y }); }
@@ -277,8 +287,8 @@ window.EXTRAS = (function () {
     choose(nome, [
       { label: O.carinho, fn: () => { A.sfx('meow'); for (let i = 0; i < 6; i++) G.spawn('heart', F[k].x + (Math.random() * 12 - 6), F[k].y - 10, true); G.say(nome, rnd(L.gatos_carinho)); } },
       { label: O.bolinha, fn: () => throwBall() },
-      e.seg.niko && e.seg.gato ? { label: O.ficar, fn: () => { e.seg.niko = false; e.seg.gato = false; G.save(); G.toast(L.gatos_ficar); }, alt: true }
-                               : { label: O.seguir, fn: () => { e.seg.niko = true; e.seg.gato = true; G.save(); trail.length = 0; A.sfx('meow'); G.toast(L.gatos_seguir); }, alt: true }
+      e.seg.niko && e.seg.gato ? { label: O.ficar, fn: () => { dismiss('niko'); dismiss('gato'); G.save(); G.toast(L.gatos_ficar); }, alt: true }
+                               : { label: O.seguir, fn: () => { call('niko'); call('gato'); G.save(); trail.length = 0; A.sfx('meow'); G.toast(L.gatos_seguir); }, alt: true }
     ]);
   }
   function throwBall() {
@@ -330,7 +340,7 @@ window.EXTRAS = (function () {
   function startPicnic() {
     const L = P2(), e = ex(), P = G.P;
     if (e.piquenique > 0) { G.say('Deivid', L.piquenique_repetido, () => { e.piquenique++; G.save(); for (let i = 0; i < 8; i++) G.spawn('heart', P.x + 8, P.y - 20, true); }); return; }
-    e.seg.deivid = true; G.save();
+    call('deivid'); G.save();
     picnic = { x: P.x, y: P.y, dx: P.x + 16, dy: P.y };
     snapDeivid(); F.deivid.x = picnic.dx; F.deivid.y = picnic.dy;
     const seq = L.piquenique.slice();
@@ -354,6 +364,11 @@ window.EXTRAS = (function () {
     if (G.getMode() === 'photo' || G.getMode() === 'photoRes') G.setMode('play');
   }
   function shoot() {
+    for (const k of Object.keys(F)) { const s = slot(k); F[k].x = s.x; F[k].y = s.y; F[k].mv = false; F[k].dir = 0; F[k].anim = 0; }
+    G.P.dir = 0; G.P.moving = false;
+    setTimeout(doShoot, 160);
+  }
+  function doShoot() {
     const cv = G.cv, F2 = P2().foto, e = ex();
     $('flash').classList.add('on'); setTimeout(() => $('flash').classList.remove('on'), 60);
     A.sfx('item');
@@ -491,8 +506,8 @@ window.EXTRAS = (function () {
     $('mAlbum').addEventListener('click', () => { G.closeMenu(); openAlbum(); });
     $('mPhoto').addEventListener('click', () => { G.closeMenu(); openPhoto(); });
     $('btnCam').addEventListener('click', () => { if (G.getMode() === 'play') openPhoto(); });
-    $('mDeivid').addEventListener('click', () => { const e = ex(); e.seg.deivid = !e.seg.deivid; G.save(); if (e.seg.deivid) { snapDeivid(); G.toast(P2().deivid_chamado, 2200); } refreshMenu(); });
-    $('mGatos').addEventListener('click', () => { const e = ex(), on = !(e.seg.niko && e.seg.gato); e.seg.niko = on; e.seg.gato = on; G.save(); if (on) { trail.length = 0; G.toast(P2().gatos_seguir, 2200); } else G.toast(P2().gatos_ficar, 2200); refreshMenu(); });
+    $('mDeivid').addEventListener('click', () => { const e = ex(); if (e.seg.deivid) dismiss('deivid'); else { call('deivid'); snapDeivid(); G.toast(P2().deivid_chamado, 2200); } G.save(); refreshMenu(); });
+    $('mGatos').addEventListener('click', () => { const e = ex(), on = !(e.seg.niko && e.seg.gato); if (on) { call('niko'); call('gato'); trail.length = 0; G.toast(P2().gatos_seguir, 2200); } else { dismiss('niko', true); dismiss('gato', true); G.toast(P2().gatos_ficar, 2200); } G.save(); refreshMenu(); });
     $('mHorario').addEventListener('click', () => { const e = ex(); setHora(HORAS[(HORAS.indexOf(e.hora) + 1) % HORAS.length]); });
     $('photoShot').addEventListener('click', shoot);
     $('photoClose').addEventListener('click', closePhoto);
@@ -512,7 +527,7 @@ window.EXTRAS = (function () {
 
   return {
     init, update, collect, interactables, follows, drawTint, drawFireflies, refreshMenu, afterMemo, enterOffice,
-    catsDrawn: () => fin(), deividDrawn: () => follows('deivid'),
+    catsDrawn: () => fin(), deividDrawn: () => fin(), deividSolid: () => (fin() && !follows('deivid')) ? F.deivid : null,
     get spots() { return { fish: fishSpots, bottles: bottleSpots }; }, get followers() { return F; },
     api: { setHora, openAlbum, closeAlbum, openPhoto, closePhoto, shoot, startFish, finishFish, readNote, startPicnic, catMenu, deividMenu, throwBall, enterOffice, closeOffice, ex, trail, get ball() { return ball; }, get picnic() { return picnic; }, get fishing() { return fishing; } }
   };
