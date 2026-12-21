@@ -60,7 +60,7 @@
   G[10][23] = T.PATH; G[10][24] = T.PATH;
 
   // rio
-  paint(T.RIVER, 8, 12, 10, 33, { force: true });
+  paint(T.RIVER, 8, 16, 10, 33, { force: true });   // o rio nasce mais ao sul, longe da casa da Celiane
   paint(T.BRIDGE, 8, 21, 10, 22, { force: true });
 
   // calçadão e caminhos

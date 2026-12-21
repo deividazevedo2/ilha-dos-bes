@@ -102,14 +102,14 @@ window.CONTENT = {
     },
     {
       id: "casamento",
-      titulo: "O anel na areia",
+      titulo: "A aliança na areia",
       foto: "assets/fotos/lembranca4.jpg",
       fotoPos: "50% 75%",
-      legenda: "Praia: o dia do pedido",
+      legenda: "Praia: o dia da nossa aliança",
       texto:
-        "Num outro dia, ainda antes de morarmos juntos, eu levei um anel até a areia da praia e pedi você em casamento. " +
+        "Num outro dia, ainda antes de morarmos juntos, eu levei uma aliança até a areia da praia porque quis selar o nosso compromisso. " +
         "Você aceitou. " +
-        "Foi o meu \"sim\" mais bonito: a gente na beira do mar, e a vida inteira pela frente."
+        "Foi o nosso \"sim\" mais bonito: a gente na beira do mar, e a vida inteira pela frente."
     },
     {
       id: "mudanca",
@@ -122,7 +122,7 @@ window.CONTENT = {
         { src: "assets/fotos/lembranca5c.jpg", pos: "50% 57%", legenda: "A chave do nosso começo" }
       ],
       texto:
-        "Depois do pedido, chegou a hora de morar juntos. Entre caixas, plantas e vasos espalhados por todo canto, a gente se mudou pro nosso novo apê. " +
+        "Depois da aliança, chegou a hora de morar juntos. Entre caixas, plantas e vasos espalhados por todo canto, a gente se mudou pro nosso novo apê. " +
         "Você, com o seu olho de designer, transformou cada cantinho, e foi assim que um apartamento virou o nosso lar."
     },
     {

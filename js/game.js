@@ -90,6 +90,16 @@
     if (gateClosed() && ty === 10 && (tx === 23 || tx === 24)) return true;
     return false;
   }
+  /* Se o boneco estiver preso (save antigo, teleporte), leva ao ponto livre mais próximo. */
+  function unstick() {
+    if (!boxBlocked(P.x, P.y)) return false;
+    const cx = P.x, cy = P.y;
+    for (let r = 4; r <= 400; r += 4) for (let a = 0; a < 24; a++) {
+      const x = cx + Math.cos(a / 24 * Math.PI * 2) * r, y = cy + Math.sin(a / 24 * Math.PI * 2) * r;
+      if (!boxBlocked(x, y) && !hitsSolid(x, y)) { P.x = x; P.y = y; return true; }
+    }
+    P.x = POI.start[0] * TILE; P.y = POI.start[1] * TILE; return true;
+  }
   function boxBlocked(x, y) {
     const x0 = Math.floor((x - 4) / TILE), x1 = Math.floor((x + 3.99) / TILE);
     const y0 = Math.floor((y - 5) / TILE), y1 = Math.floor((y - 0.01) / TILE);
@@ -696,8 +706,8 @@
     else if (state.visita === 2) say('', V.convite_volta, () => openPhone(V.celularVolta, goVolta));
   }
   function goIda() {
-    fadeRide(C.visita.viagemIda, () => { P.x = 9.5 * TILE; P.y = 12.8 * TILE; P.dir = 1; state.visita = 1; save(); },
-      () => { mode = 'play'; say('', C.visita.chegada); });
+    fadeRide(C.visita.viagemIda, () => { P.x = 9.5 * TILE; P.y = 12.6 * TILE; P.dir = 1; state.visita = 1; save(); },
+      () => { unstick(); mode = 'play'; say('', C.visita.chegada); });
   }
   function talkCeliane() {
     const V = C.visita, parts = V.cena.slice();
@@ -839,7 +849,7 @@
     load();
     A.setEnabled(false); // só liga após o toque em Começar
     P.x = state.x; P.y = state.y; P.dir = state.dir;
-    if (boxBlocked(P.x, P.y)) { P.x = POI.start[0] * TILE; P.y = POI.start[1] * TILE; }
+    unstick();
     if (state.lighted) M.farol.variant = { lit: true };
     buildHud();
     $('btnStart').textContent = state.started ? 'Continuar' : 'Começar';
@@ -878,7 +888,7 @@
   window.__ilha = {
     get state() { return state; }, get mode() { return mode; }, P, M, C, QUESTS, remaining, memoCount, heartCount, TOTAL_HEARTS,
     tp(tx, ty) { P.x = tx * TILE; P.y = ty * TILE; cam.x = P.x; cam.y = P.y; }, action, start, save, load,
-    get cand() { return cand; }, questOn, memoAvail, stageReached, guideTarget, poolSpots, boiar, openPhone, arrive, celiane, startVisita, interactables, boxBlocked, memoSpots, itemSpots, heartSpots, potSpots, catSpots, npcList, gelinho, deivid, say, openMemo, closeMemo, openLetter, TILE,
+    get cand() { return cand; }, questOn, memoAvail, stageReached, guideTarget, poolSpots, boiar, openPhone, arrive, unstick, celiane, startVisita, interactables, boxBlocked, memoSpots, itemSpots, heartSpots, potSpots, catSpots, npcList, gelinho, deivid, say, openMemo, closeMemo, openLetter, TILE,
     reload() { load(); }, get hug() { return hug; }
   };
 })();
