@@ -187,3 +187,10 @@ body.leaving #title { animation: leave .5s forwards; }
 .photo-card { width: min(92vw, 420px); }
 #photoImg { width: 100%; border-radius: 6px; display: block; border: 3px solid var(--navy); image-rendering: auto; }
 body.photo-mode #hud, body.photo-mode #btnMenu, body.photo-mode #btnCam, body.photo-mode #btnA { visibility: hidden; }
+
+/* ---------- modo teste (?teste) ---------- */
+#painelTeste { z-index: 95; }
+#btnTeste { position: fixed; left: calc(env(safe-area-inset-left, 0px) + 10px); top: calc(env(safe-area-inset-top, 0px) + 84px); z-index: 90; padding: 6px 10px; font: 800 12px/1 system-ui, sans-serif; color: #fff; background: #b3261e; border: 2px solid #14213d; border-radius: 10px; opacity: .9; }
+#painelTeste .card { width: min(94vw, 460px); max-height: 92%; }
+#painelTeste .btn { margin-top: 6px; padding: 10px 12px; font-size: 14px; }
+#painelTeste .teste-h { margin: 12px 0 2px !important; font-size: 13px !important; font-weight: 900 !important; color: var(--terra); text-align: left; text-transform: uppercase; }

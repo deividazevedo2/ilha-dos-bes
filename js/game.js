@@ -5,7 +5,7 @@
   const NQUESTS = window.CONTENT.lembrancas.filter(l => l.missao).length;
   const C = window.CONTENT, M = window.MAP, S = window.SPR, A = window.AUDIO;
   const TILE = 16, POI = M.POI;
-  const SAVE_KEY = 'ilha-dos-bes-v1';
+  const SAVE_KEY = /[?&]teste\b/.test(location.search) ? 'ilha-dos-bes-teste' : 'ilha-dos-bes-v1';   // ?teste usa um save separado
   const DEV = /[?&]dev\b/.test(location.search);
   const $ = id => document.getElementById(id);
 

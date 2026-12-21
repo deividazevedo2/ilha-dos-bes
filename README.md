@@ -15,6 +15,16 @@ HTML + CSS + JavaScript puro, **sem build**, instalável como aplicativo (PWA) e
 
 ---
 
+## 🛠 Modo teste (só para você, Deivid)
+
+Para validar qualquer parte sem refazer o jogo inteiro, abra o jogo com `?teste` no final do endereço:
+
+`https://SEU-USUARIO.github.io/NOME-DO-REPOSITORIO/?teste`
+
+- Aparece um botão vermelho **🛠 TESTE** no canto da tela. Ele abre um painel com atalhos: ir direto para qualquer uma das 8 etapas, a visita à casa da Celiane, "tudo pronto → Seu Albano", "com a chave → portão", "farol aceso → abraço e carta" e "final concluído → modo livre".
+- O modo teste usa um **save separado**. O progresso de verdade do Júnior não é tocado.
+- **Não envie esse link ao Júnior.** Sem o `?teste` o painel não existe.
+
 ## 🎁 Depois do final (modo livre)
 
 Depois da carta, o Júnior pode continuar explorando e brincando na ilha. Os textos estão em `js/content.js`, no bloco `pos`.
