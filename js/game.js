@@ -1,0 +1,703 @@
+/* Motor do jogo: movimento, colisão, interação, missões, lembranças, final. */
+(function () {
+  'use strict';
+  const C = window.CONTENT, M = window.MAP, S = window.SPR, A = window.AUDIO;
+  const TILE = 16, POI = M.POI;
+  const SAVE_KEY = 'ilha-dos-bes-v1';
+  const DEV = /[?&]dev\b/.test(location.search);
+  const $ = id => document.getElementById(id);
+
+  /* =========================== ESTADO / SALVAMENTO =========================== */
+  function defaults() {
+    return { memos: {}, hearts: {}, items: {}, quests: {}, rewards: {}, pots: {}, cats: {}, lighted: false, finished: false, intro: false, started: false, sound: true, x: POI.start[0] * TILE, y: POI.start[1] * TILE, dir: 0 };
+  }
+  let state = defaults();
+  let memStore = null; // se localStorage falhar
+  function load() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw) { const o = JSON.parse(raw); if (o && o.v === 1) state = Object.assign(defaults(), o.d); }
+    } catch (e) { if (memStore) state = Object.assign(defaults(), memStore); }
+  }
+  function save() {
+    memStore = state;
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 1, d: state })); } catch (e) { /* modo privado: segue sem salvar */ }
+  }
+  const memoCount = () => Object.keys(state.memos).length;
+  const TOTAL_HEARTS = POI.hearts.length + 5;
+  const heartCount = () => Object.keys(state.hearts).length + Object.keys(state.rewards).length;
+
+  /* =========================== CANVAS / CÂMERA =========================== */
+  const cv = $('game'), ctx = cv.getContext('2d');
+  let sc = 3, vw = 0, vh = 0; // escala (px de dispositivo por px lógico), viewport lógico
+  const cam = { x: 0, y: 0 };
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    const w = window.innerWidth, h = window.innerHeight;
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    // zoom pela menor dimensão: ~10 tiles na lateral curta em celulares, mais em telas grandes
+    const short = Math.min(w, h);
+    const tilesShort = short < 520 ? 10 : short < 800 ? 11.5 : 13;
+    sc = Math.max(2, Math.round((short * dpr) / (TILE * tilesShort)));
+    vw = Math.ceil(cv.width / sc); vh = Math.ceil(cv.height / sc);
+    ctx.imageSmoothingEnabled = false;
+  }
+  window.addEventListener('resize', resize);
+  window.addEventListener('orientationchange', () => setTimeout(resize, 150));
+  resize();
+
+  /* =========================== ENTIDADES =========================== */
+  const P = { x: state.x, y: state.y, dir: 0, anim: 0, moving: false };
+  const npcList = [
+    ['chico', 'chico'], ['aurora', 'aurora'], ['lala', 'lala'], ['cleide', 'cleide'], ['ze', 'ze'], ['albano', 'albano']
+  ].map(([id, style]) => ({ id, style, x: POI.npcs[id][0] * TILE, y: POI.npcs[id][1] * TILE, dir: 0 }));
+  const gelinho = { id: 'gelinho', x: POI.npcs.gelinho[0] * TILE, y: POI.npcs.gelinho[1] * TILE };
+  const deivid = { id: 'deivid', x: POI.deivid[0] * TILE, y: POI.deivid[1] * TILE, dir: 3 };
+  const npcById = {}; npcList.forEach(n => npcById[n.id] = n);
+
+  const ITEM_INFO = {
+    concha1: { quest: 'chico', nome: 'uma concha' }, concha2: { quest: 'chico', nome: 'uma concha' }, concha3: { quest: 'chico', nome: 'uma concha' },
+    sombrinha: { quest: 'aurora', nome: 'a sombrinha de frevo' }, cenoura: { quest: 'gelinho', nome: 'uma cenoura' }
+  };
+  const QUESTS = {
+    chico: { ids: ['concha1', 'concha2', 'concha3'], store: 'items' },
+    aurora: { ids: ['sombrinha'], store: 'items' },
+    gelinho: { ids: ['cenoura'], store: 'items' },
+    lala: { ids: ['pot0', 'pot1', 'pot2'], store: 'pots' },
+    cleide: { ids: ['niko', 'gato'], store: 'cats' }
+  };
+  const remaining = q => QUESTS[q].ids.filter(id => !state[QUESTS[q].store][id]).length;
+
+  /* =========================== SOLIDEZ / MOVIMENTO =========================== */
+  const gateClosed = () => memoCount() < 5;
+  function tileBlocked(tx, ty) {
+    if (tx < 0 || ty < 0 || tx >= M.W || ty >= M.H) return true;
+    if (M.blocked[ty][tx]) return true;
+    if (gateClosed() && ty === 10 && (tx === 23 || tx === 24)) return true;
+    return false;
+  }
+  function boxBlocked(x, y) {
+    const x0 = Math.floor((x - 4) / TILE), x1 = Math.floor((x + 3.99) / TILE);
+    const y0 = Math.floor((y - 5) / TILE), y1 = Math.floor((y - 0.01) / TILE);
+    for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) if (tileBlocked(tx, ty)) return true;
+    return false;
+  }
+  function solids() {
+    const list = npcList.concat([gelinho]);
+    if (state.lighted || memoCount() >= 5) list.push(deivid);
+    return list;
+  }
+  function hitsSolid(x, y) {
+    for (const s of solids()) { if (Math.hypot(x - s.x, (y - 3) - (s.y - 3)) < 8) return s; }
+    return null;
+  }
+  function tryMove(dx, dy) {
+    if (dx) {
+      const nx = P.x + dx;
+      if (!boxBlocked(nx, P.y)) { const h = hitsSolid(nx, P.y); if (!h || Math.abs(nx - h.x) > Math.abs(P.x - h.x)) P.x = nx; }
+    }
+    if (dy) {
+      const ny = P.y + dy;
+      if (!boxBlocked(P.x, ny)) { const h = hitsSolid(P.x, ny); if (!h || Math.abs(ny - h.y) > Math.abs(P.y - h.y)) P.y = ny; }
+    }
+  }
+
+  /* =========================== ENTRADA =========================== */
+  let mode = 'title'; // title | play | dialog | modal | letter | cutscene | menu
+  const keys = new Set();
+  let joy = { x: 0, y: 0, id: null };
+  function inputVec() {
+    let x = 0, y = 0;
+    if (keys.has('ArrowLeft') || keys.has('a') || keys.has('A')) x -= 1;
+    if (keys.has('ArrowRight') || keys.has('d') || keys.has('D')) x += 1;
+    if (keys.has('ArrowUp') || keys.has('w') || keys.has('W')) y -= 1;
+    if (keys.has('ArrowDown') || keys.has('s') || keys.has('S')) y += 1;
+    if (!x && !y) { x = joy.x; y = joy.y; }
+    const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; }
+    return [x, y];
+  }
+  window.addEventListener('keydown', e => {
+    if (e.key === 'Tab') return;
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) e.preventDefault();
+    document.body.classList.add('mouse');
+    if (e.key === 'Escape') { if (mode === 'play') openMenu(); else if (mode === 'menu') closeMenu(); return; }
+    if (e.key === 'e' || e.key === 'E' || e.key === 'Enter' || e.key === ' ') { if (!e.repeat) action(); return; }
+    keys.add(e.key);
+  });
+  window.addEventListener('keyup', e => { keys.delete(e.key); });
+  window.addEventListener('blur', () => { keys.clear(); joy = { x: 0, y: 0, id: null }; resetKnob(); });
+
+  // joystick virtual
+  const joyEl = $('joy'), knob = $('knob');
+  function resetKnob() { knob.style.transform = 'translate(0,0)'; }
+  function joyMove(e) {
+    const r = joyEl.getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2, R = r.width / 2 - 8;
+    let dx = e.clientX - cx, dy = e.clientY - cy; const l = Math.hypot(dx, dy);
+    if (l > R) { dx = dx / l * R; dy = dy / l * R; }
+    knob.style.transform = `translate(${dx}px,${dy}px)`;
+    const mx = dx / R, my = dy / R, m = Math.hypot(mx, my);
+    joy.x = m < 0.2 ? 0 : mx; joy.y = m < 0.2 ? 0 : my;
+  }
+  joyEl.addEventListener('pointerdown', e => { e.preventDefault(); joy.id = e.pointerId; try { joyEl.setPointerCapture(e.pointerId); } catch (_) {} joyMove(e); A.resume(); });
+  joyEl.addEventListener('pointermove', e => { if (e.pointerId === joy.id) { e.preventDefault(); joyMove(e); } });
+  const joyEnd = e => { if (e.pointerId === joy.id) { joy = { x: 0, y: 0, id: null }; resetKnob(); } };
+  joyEl.addEventListener('pointerup', joyEnd); joyEl.addEventListener('pointercancel', joyEnd);
+  $('btnA').addEventListener('pointerdown', e => { e.preventDefault(); action(); });
+
+  // sem zoom acidental
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault()));
+  document.addEventListener('touchmove', e => { if (!e.target.closest('.card, #letterBody')) e.preventDefault(); }, { passive: false });
+  document.addEventListener('dblclick', e => e.preventDefault());
+  document.addEventListener('contextmenu', e => e.preventDefault());
+  let lastTouchEnd = 0;
+  document.addEventListener('touchend', e => { const n = Date.now(); if (n - lastTouchEnd < 350 && !e.target.closest('button')) e.preventDefault(); lastTouchEnd = n; }, { passive: false });
+  if (window.matchMedia && !window.matchMedia('(pointer: coarse)').matches) document.body.classList.add('mouse');
+  window.addEventListener('touchstart', () => document.body.classList.remove('mouse'), { once: true, passive: true });
+
+  /* =========================== UI: toast, HUD =========================== */
+  let toastT = null;
+  function toast(msg, ms) {
+    const t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms || 2300);
+  }
+  const heartURL = S.iconHeart(false), starURL = S.iconStar();
+  $('heartIcon').src = heartURL;
+  function buildHud() {
+    const m = $('hudMemos'); m.innerHTML = '';
+    for (let i = 0; i < 5; i++) { const im = document.createElement('img'); im.className = 'star' + (i < memoCount() ? ' on' : ''); im.src = starURL; im.alt = ''; m.appendChild(im); }
+    const sp = document.createElement('span'); sp.textContent = memoCount() + '/5'; m.appendChild(sp);
+    $('heartCount').textContent = heartCount() + '/' + TOTAL_HEARTS;
+  }
+
+  /* =========================== DIÁLOGO =========================== */
+  let dlg = null;
+  function say(name, lines, onEnd) {
+    lines = [].concat(lines);
+    dlg = { name, lines, i: 0, pos: 0, onEnd, acc: 0 };
+    prevMode = mode === 'dialog' ? prevMode : mode;
+    mode = 'dialog';
+    $('dlgName').textContent = name; $('dlgName').hidden = !name;
+    $('dialog').hidden = false; $('dlgText').textContent = ''; $('dlgArrow').style.visibility = 'hidden';
+    A.sfx('blip');
+  }
+  let prevMode = 'play';
+  function advanceDialog() {
+    if (!dlg) return;
+    const full = dlg.lines[dlg.i];
+    if (dlg.pos < full.length) { dlg.pos = full.length; renderDlg(); return; }
+    dlg.i++;
+    if (dlg.i >= dlg.lines.length) {
+      const cb = dlg.onEnd; dlg = null; $('dialog').hidden = true; mode = 'play';
+      if (cb) cb();
+      return;
+    }
+    dlg.pos = 0; dlg.acc = 0; renderDlg(); A.sfx('blip');
+  }
+  function renderDlg() {
+    if (!dlg) return;
+    const full = dlg.lines[dlg.i];
+    $('dlgText').textContent = full.slice(0, Math.floor(dlg.pos));
+    $('dlgArrow').style.visibility = dlg.pos >= full.length ? 'visible' : 'hidden';
+  }
+  function updateDlg(dt) {
+    if (!dlg) return;
+    const full = dlg.lines[dlg.i];
+    if (dlg.pos < full.length) {
+      const before = Math.floor(dlg.pos);
+      dlg.pos = Math.min(full.length, dlg.pos + dt * 55);
+      if (Math.floor(dlg.pos) !== before && Math.floor(dlg.pos) % 3 === 0) A.sfx('talk');
+      renderDlg();
+    }
+  }
+
+  /* =========================== MISSÕES =========================== */
+  function talkQuest(id) {
+    const N = C.npcs[id], q = QUESTS[id], st = state.quests[id] || 0;
+    const rep = s => s.replace('{faltam}', remaining(id));
+    if (st === 0) {
+      say(N.nome, N.inicio, () => { state.quests[id] = 1; save(); if (remaining(id) === 0) finishQuest(id); });
+    } else if (st === 1) {
+      if (remaining(id) === 0) finishQuest(id);
+      else say(N.nome, N.andamento.map(rep));
+    } else say(N.nome, N.depois);
+  }
+  function finishQuest(id) {
+    const N = C.npcs[id];
+    say(N.nome, N.fim, () => {
+      state.quests[id] = 2; state.rewards[id] = true; save(); buildHud(); A.sfx('quest');
+      toast('Missão cumprida! +1 coração dourado');
+      for (let i = 0; i < 10; i++) spawn('heart', npcPos(id)[0], npcPos(id)[1] - 16, true);
+    });
+  }
+  function npcPos(id) { const n = id === 'gelinho' ? gelinho : npcById[id]; return [n.x, n.y]; }
+
+  /* =========================== LEMBRANÇAS =========================== */
+  let memoOpenAt = 0;
+  function openMemo(idx) {
+    const m = C.lembrancas[idx];
+    const first = !state.memos[m.id];
+    state.memos[m.id] = true; save(); buildHud();
+    $('memoCount').textContent = 'Lembrança ' + (idx + 1) + ' de 5';
+    $('memoTitle').textContent = m.titulo;
+    $('memoCaption').textContent = m.legenda || '';
+    $('memoText').textContent = m.texto;
+    $('memoFig').style.transform = 'rotate(' + (idx % 2 ? 1.6 : -1.6) + 'deg)';
+    const box = $('memoPhoto'); box.innerHTML = '';
+    const ph = () => {
+      box.innerHTML = '<div class="ph"><b>♥</b>Aqui vai uma foto nossa' + (DEV ? '<code>' + m.foto + '</code>' : '') + '</div>';
+    };
+    if (m.foto) {
+      const img = new Image(); img.alt = m.titulo; img.draggable = false;
+      img.onload = () => { box.innerHTML = ''; box.appendChild(img); };
+      img.onerror = ph; img.src = m.foto;
+      ph();
+    } else ph();
+    $('memo').hidden = false; $('memo').querySelector('.card').scrollTop = 0;
+    mode = 'modal'; memoOpenAt = performance.now();
+    A.sfx('memo');
+    if (first) for (let i = 0; i < 14; i++) spawn('heart', P.x, P.y - 10, true);
+    modalFirst = first;
+  }
+  let modalFirst = false;
+  function closeMemo() {
+    if (performance.now() - memoOpenAt < 500) return;
+    $('memo').hidden = true; mode = 'play';
+    if (memoCount() >= 5 && !state.lighted) {
+      state.lighted = true; save(); A.sfx('light'); M.farol.variant = { lit: true };
+      setTimeout(() => say('', C.farol_acendeu), 350);
+    } else if (modalFirst) toast('Lembrança guardada! ' + memoCount() + '/5');
+  }
+  $('memoClose').addEventListener('click', () => closeMemo());
+
+  /* =========================== FINAL =========================== */
+  let hug = null;
+  function startEnding() {
+    mode = 'cutscene';
+    say(C.deivid.nome, C.deivid.chegada, () => {
+      mode = 'cutscene';
+      hug = { t: 0 }; A.sfx('hug');
+      const hx = deivid.x - 5, hy = deivid.y;
+      for (let i = 0; i < 36; i++) setTimeout(() => spawn('heart', hx + (Math.random() * 36 - 18), hy - 26, true), i * 110);
+      setTimeout(() => say(C.deivid.nome, C.deivid.depois_abraco, () => { hug = null; openLetter(); }), 4200);
+    });
+  }
+  function openLetter() {
+    mode = 'letter';
+    const env = $('envelope'); env.classList.remove('open'); env.hidden = false;
+    $('paper').hidden = true; $('letter').hidden = false;
+    letterOpened = false;
+  }
+  let letterOpened = false;
+  function openEnvelope() {
+    if (letterOpened) return; letterOpened = true;
+    $('envelope').classList.add('open'); A.sfx('open');
+    setTimeout(() => {
+      $('envelope').hidden = true;
+      const L = C.carta, body = $('letterBody'); body.innerHTML = '';
+      const add = (cls, txt, i) => { const p = document.createElement('p'); if (cls) p.className = cls; p.textContent = txt; p.classList.add('fade-in'); p.style.animationDelay = (i * 0.5) + 's'; body.appendChild(p); };
+      let i = 0; add('sal', L.saudacao, i++); L.paragrafos.forEach(t => add('', t, i++)); add('sig', L.assinatura, i++);
+      body.scrollTop = 0;
+      $('paper').hidden = false;
+    }, 700);
+  }
+  $('envelope').addEventListener('click', openEnvelope);
+  $('envelope').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openEnvelope(); } });
+  $('letterClose').addEventListener('click', () => {
+    $('letter').hidden = true;
+    if (!state.finished) {
+      state.finished = true; save();
+      $('endTitle').textContent = C.fim.titulo; $('endText').textContent = C.fim.texto;
+      $('endcard').hidden = false; mode = 'modal-end';
+    } else mode = 'play';
+  });
+  $('endExplore').addEventListener('click', () => { $('endcard').hidden = true; mode = 'play'; });
+  $('endReread').addEventListener('click', () => { $('endcard').hidden = true; openLetter(); });
+
+  /* =========================== INTERAÇÕES =========================== */
+  const SIGN = {
+    placaRua: () => say('Placa', ['Rua da Aurora, Recife.', 'Dizem que aqui os corações disparam mais rápido. ♥']),
+    placaViagens: () => say('Placa', ['Chile ❄️  ·  Jalapão 🌾  ·  Natal  ·  Recife  ·  Rio de Janeiro  ·  Tabatinga', 'E o próximo destino ainda está por vir…'])
+  };
+  const MEMO_IDS = C.lembrancas.map(l => l.id);
+  const memoSpots = MEMO_IDS.map((id, i) => ({ id, i, x: POI.spots[id][0] * TILE, y: POI.spots[id][1] * TILE }));
+  const potSpots = POI.pots.map((p, i) => ({ id: 'pot' + i, x: p[0] * TILE, y: p[1] * TILE }));
+  const catSpots = { niko: { x: POI.cats.niko[0] * TILE, y: POI.cats.niko[1] * TILE }, gato: { x: POI.cats.gato[0] * TILE, y: POI.cats.gato[1] * TILE } };
+  const porch = { niko: { x: POI.porchCats.niko[0] * TILE, y: POI.porchCats.niko[1] * TILE }, gato: { x: POI.porchCats.gato[0] * TILE, y: POI.porchCats.gato[1] * TILE } };
+  const heartSpots = POI.hearts.map((p, i) => ({ id: i, x: p[0] * TILE, y: p[1] * TILE }));
+  const itemSpots = Object.keys(POI.items).map(id => ({ id, x: POI.items[id][0] * TILE, y: POI.items[id][1] * TILE }));
+
+  function interactables() {
+    const out = [];
+    for (const n of npcList) out.push({ x: n.x, y: n.y, r: 22, label: 'Falar', use: () => talkNpc(n.id) });
+    out.push({ x: gelinho.x, y: gelinho.y, r: 22, label: 'Falar', use: () => talkQuest('gelinho') });
+    for (const s of memoSpots) out.push({ x: s.x, y: s.y, r: 20, label: 'Lembrança', use: () => openMemo(s.i), prio: 2 });
+    for (const p of potSpots) if (!state.pots[p.id]) out.push({ x: p.x, y: p.y, r: 18, label: 'Cuidar', use: () => carePot(p.id) });
+    for (const k of ['niko', 'gato']) if (!state.cats[k]) out.push({ x: catSpots[k].x, y: catSpots[k].y, r: 20, label: 'Pegar', use: () => findCat(k) });
+    out.push({ x: 20.5 * TILE, y: 20.6 * TILE, r: 16, label: 'Abrir', use: () => doorHome() });
+    const placaRua = M.allObjects.find(o => o.id === 'placaRua'), placaV = M.allObjects.find(o => o.id === 'placaViagens');
+    if (placaRua) out.push({ x: (placaRua.tx + 0.5) * TILE, y: (placaRua.ty + 1.6) * TILE, r: 18, label: 'Ler', use: SIGN.placaRua });
+    if (placaV) out.push({ x: (placaV.tx + 1) * TILE, y: (placaV.ty + 1.6) * TILE, r: 20, label: 'Ler', use: SIGN.placaViagens });
+    if (gateClosed()) out.push({ x: POI.farolFront[0] * TILE, y: POI.farolFront[1] * TILE, r: 20, label: 'Portão', use: () => say('', C.portao_fechado) });
+    if (state.lighted || memoCount() >= 5) out.push({ x: deivid.x, y: deivid.y, r: 24, label: state.finished ? 'Conversar' : 'Abraçar', use: () => talkDeivid(), prio: 3 });
+    return out;
+  }
+  function talkNpc(id) {
+    if (QUESTS[id]) return talkQuest(id);
+    const N = C.npcs[id];
+    if (id === 'ze') return say(N.nome, N.falas);
+    if (id === 'albano') return say(N.nome, memoCount() >= 5 ? N.depois : N.antes);
+  }
+  function talkDeivid() {
+    if (!state.finished) startEnding();
+    else say(C.deivid.nome, C.deivid.repetir, () => openLetter());
+  }
+  function doorHome() {
+    const lines = C.casa.slice(); if (state.cats.niko && state.cats.gato) lines.push(...C.casa_gatos);
+    say('Casa dos Bês', lines);
+  }
+  function carePot(id) {
+    state.pots[id] = true; save(); A.sfx('item');
+    for (let i = 0; i < 6; i++) spawn('spark', potSpots.find(p => p.id === id).x, potSpots.find(p => p.id === id).y - 8, true);
+    const rem = remaining('lala');
+    toast(rem ? 'O vaso floresceu! Faltam ' + rem : 'Todos os vasos floresceram! Fale com a Lalá');
+  }
+  function findCat(k) {
+    state.cats[k] = true; save(); A.sfx('meow');
+    const nome = k === 'niko' ? 'Niko' : 'Gato';
+    say(nome, ['Miau! 🐱', nome + ' saiu correndo de volta para casa.'], () => {
+      const rem = remaining('cleide');
+      toast(rem ? 'Falta ' + rem + ' gatinho' : 'Os dois voltaram! Fale com a Cleide');
+    });
+  }
+  function collect(it) {
+    state.items[it.id] = true; save(); A.sfx('item');
+    const info = ITEM_INFO[it.id], rem = remaining(info.quest);
+    for (let i = 0; i < 6; i++) spawn('spark', it.x, it.y - 6, true);
+    toast('Você achou ' + info.nome + '!' + (QUESTS[info.quest].ids.length > 1 ? (rem ? ' Faltam ' + rem : ' Era a última!') : ''));
+  }
+  function collectHeart(h) {
+    state.hearts[h.id] = true; save(); buildHud(); A.sfx('heart');
+    for (let i = 0; i < 5; i++) spawn('spark', h.x, h.y - 6, true);
+  }
+  function action() {
+    A.resume();
+    if (mode === 'title') return;
+    if (mode === 'dialog') return advanceDialog();
+    if (mode === 'modal') return closeMemo();
+    if (mode === 'play' && cand) cand.use();
+  }
+
+  /* =========================== PARTÍCULAS =========================== */
+  const parts = [];
+  function spawn(type, x, y, burst) {
+    if (type === 'heart') parts.push({ type, x, y, vx: (Math.random() - .5) * 24, vy: -18 - Math.random() * 22, life: 0, max: 1.6 + Math.random() * 1.2, s: Math.random() < .3 ? 1 : 0 });
+    else parts.push({ type, x, y, vx: (Math.random() - .5) * 50, vy: -20 - Math.random() * 30, life: 0, max: .5 + Math.random() * .4, c: ['#fff3a8', '#ffffff', '#9fd3ee'][Math.random() * 3 | 0] });
+  }
+
+  /* =========================== ATUALIZAÇÃO =========================== */
+  let time = 0, saveT = 0, cand = null;
+  function update(dt) {
+    time += dt;
+    updateDlg(dt);
+    for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.life += dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.type === 'spark') p.vy += 60 * dt; if (p.life > p.max) parts.splice(i, 1); }
+    if (hug) hug.t += dt;
+
+    P.moving = false;
+    if (mode === 'play') {
+      const [ix, iy] = inputVec();
+      if (ix || iy) {
+        const sp = 58 * dt;
+        tryMove(ix * sp, 0); tryMove(0, iy * sp);
+        P.moving = true;
+        P.dir = Math.abs(ix) > Math.abs(iy) ? (ix < 0 ? 2 : 3) : (iy < 0 ? 1 : 0);
+        P.anim += dt;
+      } else P.anim = 0;
+      // coleta automática
+      for (const h of heartSpots) if (!state.hearts[h.id] && Math.hypot(P.x - h.x, (P.y - 6) - h.y) < 11) collectHeart(h);
+      for (const it of itemSpots) if (!state.items[it.id] && Math.hypot(P.x - it.x, (P.y - 6) - it.y) < 11) collect(it);
+      // candidato
+      let best = null, bd = 1e9;
+      for (const c of interactables()) {
+        const d = Math.hypot(P.x - c.x, (P.y - 2) - (c.y - 2));
+        if (d <= c.r && d - (c.prio || 0) * 3 < bd) { bd = d - (c.prio || 0) * 3; best = c; }
+      }
+      cand = best;
+    } else cand = null;
+    const btn = $('btnA');
+    btn.classList.toggle('ready', !!cand);
+    if (mode === 'play') $('btnALabel').textContent = cand ? cand.label : 'Interagir';
+
+    // NPCs olham para o jogador
+    for (const n of npcList.concat([deivid])) {
+      if (n === deivid) continue;
+      const dx = P.x - n.x, dy = P.y - n.y;
+      if (Math.hypot(dx, dy) < 42) n.dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 2 : 3) : (dy < 0 ? 1 : 0);
+    }
+    // câmera
+    const tx = P.x - vw / 2, ty = P.y - 10 - vh / 2;
+    const mw = M.W * TILE, mh = M.H * TILE;
+    const cx = mw <= vw ? (mw - vw) / 2 : Math.max(0, Math.min(mw - vw, tx));
+    const cy = mh <= vh ? (mh - vh) / 2 : Math.max(0, Math.min(mh - vh, ty));
+    if (time < 0.05 || dist2(cam.x, cam.y, cx, cy) > 120 * 120) { cam.x = cx; cam.y = cy; }
+    else { const k = 1 - Math.pow(0.0008, dt); cam.x += (cx - cam.x) * k; cam.y += (cy - cam.y) * k; }
+
+    saveT += dt;
+    if (saveT > 2 && mode === 'play') { saveT = 0; state.x = P.x; state.y = P.y; state.dir = P.dir; save(); }
+  }
+  const dist2 = (a, b, c, d) => (a - c) * (a - c) + (b - d) * (b - d);
+
+  /* =========================== DESENHO =========================== */
+  const heartSpr = S.get('coracao', { gold: false }), heartGold = S.get('coracao', { gold: true });
+  const starC = (() => { const [c, g] = S.mk(12, 12); const img = new Image(); img.src = starURL; img.onload = () => g.drawImage(img, 0, 0); return c; })();
+
+  function shadow(g, x, y, w) { g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(Math.round(x - w / 2), Math.round(y - 2), w, 3); }
+  function drawPerson(g, name, x, y, dir, frame) { shadow(g, x, y, 10); g.drawImage(S.personSprite(name, dir, frame), Math.round(x) - 8, Math.round(y) - 24); }
+
+  function render() {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = '#2f78b5'; ctx.fillRect(0, 0, cv.width, cv.height);
+    const camX = Math.round(cam.x), camY = Math.round(cam.y);
+    ctx.setTransform(sc, 0, 0, sc, -camX * sc, -camY * sc);
+    ctx.imageSmoothingEnabled = false;
+    // chão
+    const gf = M.ground[Math.floor(time / 0.6) % 2];
+    const sx = Math.max(0, camX), sy = Math.max(0, camY);
+    const ex = Math.min(M.W * TILE, camX + vw + 1), ey = Math.min(M.H * TILE, camY + vh + 1);
+    if (ex > sx && ey > sy) ctx.drawImage(gf, sx, sy, ex - sx, ey - sy, sx, sy, ex - sx, ey - sy);
+
+    const inView = (x, y, w, h) => x + w > camX - 8 && x < camX + vw + 8 && y + h > camY - 8 && y < camY + vh + 8;
+    // decoração (flores etc.)
+    for (const d of M.decor) {
+      if (!inView(d.x, d.y, 12, 12)) continue;
+      const bloomShift = d.name === 'flor' ? Math.round(Math.sin(time * 2 + d.x) * 0.4) : 0;
+      ctx.drawImage(S.get(d.name, d.variant), d.x, d.y + bloomShift);
+    }
+
+    // lista ordenada
+    const list = [];
+    for (const o of M.objects) if (inView(o.px, o.py, o.w, o.h)) list.push({ y: o.sortY, f: g => g.drawImage(S.get(o.name, o.name === 'portao' ? { open: !gateClosed() } : o.variant), o.px, o.py) });
+    for (const n of npcList) list.push({ y: n.y, f: g => drawPerson(g, n.style, n.x, n.y, n.dir, 0) });
+    list.push({ y: gelinho.y, f: g => { shadow(g, gelinho.x, gelinho.y, 12); g.drawImage(S.snowman(state.quests.gelinho === 2), Math.round(gelinho.x) - 9, Math.round(gelinho.y) - 25); } });
+    // vasos
+    for (const p of potSpots) list.push({ y: p.y, f: g => { shadow(g, p.x, p.y, 8); g.drawImage(S.get('vaso', { bloom: !!state.pots[p.id] }), Math.round(p.x) - 7, Math.round(p.y) - 15); } });
+    // gatos
+    for (const k of ['niko', 'gato']) {
+      const found = state.cats[k]; const pos = found ? porch[k] : catSpots[k];
+      list.push({ y: pos.y, f: g => { shadow(g, pos.x, pos.y, 9); g.drawImage(S.catSprite(k, Math.floor(time * 2 + (k === 'gato' ? 1 : 0)) % 2), Math.round(pos.x) - 7, Math.round(pos.y) - 13); } });
+    }
+    // itens
+    for (const it of itemSpots) if (!state.items[it.id]) list.push({ y: it.y - 6, f: g => { const s = S.get(it.id.startsWith('concha') ? 'concha' : it.id); const bob = Math.round(Math.sin(time * 3 + it.x) * 1.2); shadow(g, it.x, it.y, 8); g.drawImage(s, Math.round(it.x - s.width / 2), Math.round(it.y - s.height + bob - 2)); } });
+    // corações
+    for (const h of heartSpots) if (!state.hearts[h.id]) list.push({ y: h.y - 6, f: g => { const bob = Math.round(Math.sin(time * 3 + h.x) * 1.5); shadow(g, h.x, h.y, 7); g.drawImage(heartSpr, Math.round(h.x - 6), Math.round(h.y - 14 + bob)); } });
+    // lembranças (brilhos)
+    for (const s of memoSpots) list.push({ y: s.y - 4, f: g => drawSpot(g, s) });
+    // Deivid
+    const showD = state.lighted || memoCount() >= 5;
+    if (showD && !hug) list.push({ y: deivid.y, f: g => drawPerson(g, 'deivid', deivid.x, deivid.y, 2, Math.floor(time * 1.5) % 2 ? 0 : 2) });
+    // jogador
+    if (!hug) list.push({ y: P.y, f: g => { const fr = P.moving ? [1, 0, 3, 2][Math.floor(P.anim / 0.11) % 4] : 0; drawPerson(g, 'junior', P.x, P.y, P.dir, fr); } });
+    else list.push({ y: deivid.y, f: g => drawHug(g) });
+    list.sort((a, b) => a.y - b.y);
+    for (const e of list) e.f(ctx);
+
+    // indicador de interação
+    if (cand && mode === 'play') {
+      const bx = Math.round(cand.x), by = Math.round(cand.y - 34 + Math.sin(time * 6) * 1.5);
+      ctx.fillStyle = '#14213d'; ctx.fillRect(bx - 6, by - 2, 12, 11);
+      ctx.fillStyle = '#f6ecd9'; ctx.fillRect(bx - 5, by - 1, 10, 9);
+      ctx.fillStyle = '#14213d'; ctx.fillRect(bx - 1, by + 9, 3, 2);
+      ctx.drawImage(heartSpr, bx - 6, by - 1, 12, 11);
+    }
+    // partículas
+    for (const p of parts) {
+      const a = 1 - p.life / p.max;
+      ctx.globalAlpha = Math.max(0, Math.min(1, a * 1.5));
+      if (p.type === 'heart') ctx.drawImage(p.s ? heartGold : heartSpr, Math.round(p.x - 6), Math.round(p.y - 6));
+      else { ctx.fillStyle = p.c; ctx.fillRect(Math.round(p.x), Math.round(p.y), 2, 2); }
+    }
+    ctx.globalAlpha = 1;
+
+    // luz do farol (entardecer + feixes)
+    if (memoCount() >= 5) {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.fillStyle = 'rgba(25, 30, 90, 0.17)'; ctx.fillRect(0, 0, cv.width, cv.height);
+      ctx.setTransform(sc, 0, 0, sc, -camX * sc, -camY * sc);
+      const lx = M.farol.px + 16, ly = M.farol.py + 14;
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      const ang = time * 0.9;
+      for (let k = 0; k < 2; k++) {
+        const a = ang + k * Math.PI;
+        const grad = ctx.createLinearGradient(lx, ly, lx + Math.cos(a) * 110, ly + Math.sin(a) * 110);
+        grad.addColorStop(0, 'rgba(255,240,170,0.32)'); grad.addColorStop(1, 'rgba(255,240,170,0)');
+        ctx.fillStyle = grad; ctx.beginPath(); ctx.moveTo(lx, ly);
+        ctx.lineTo(lx + Math.cos(a - 0.16) * 110, ly + Math.sin(a - 0.16) * 110);
+        ctx.lineTo(lx + Math.cos(a + 0.16) * 110, ly + Math.sin(a + 0.16) * 110); ctx.fill();
+      }
+      const gl = ctx.createRadialGradient(lx, ly, 2, lx, ly, 26); gl.addColorStop(0, 'rgba(255,240,170,.6)'); gl.addColorStop(1, 'rgba(255,240,170,0)');
+      ctx.fillStyle = gl; ctx.fillRect(lx - 26, ly - 26, 52, 52);
+      ctx.restore();
+    }
+  }
+
+  function drawSpot(g, s) {
+    const found = !!state.memos[s.id];
+    const t = time * 2 + s.i;
+    const bob = Math.sin(t) * 2;
+    const rr = 7 + ((time * 8 + s.i * 3) % 8);
+    g.save();
+    g.globalAlpha = found ? 0.35 : 0.5;
+    g.strokeStyle = found ? '#f4d35e' : '#8fd0ff'; g.lineWidth = 1;
+    g.beginPath(); g.ellipse(s.x, s.y - 2, rr, rr * 0.45, 0, 0, Math.PI * 2); g.stroke();
+    g.globalAlpha = 1;
+    shadow(g, s.x, s.y, 10);
+    if (found) g.globalAlpha = 0.75;
+    g.drawImage(starC, Math.round(s.x - 6), Math.round(s.y - 20 + bob));
+    g.globalAlpha = 1;
+    if (!found) { const k = Math.floor(time * 6 + s.i) % 4; g.fillStyle = '#fff'; g.fillRect(Math.round(s.x) + [-9, 8, -6, 7][k], Math.round(s.y) - [20, 14, 8, 24][k], 1, 1); g.fillRect(Math.round(s.x) + [8, -8, 6, -7][k], Math.round(s.y) - [22, 10, 20, 12][k], 1, 1); }
+    g.restore();
+  }
+
+  function drawHug(g) {
+    const x = Math.round(deivid.x - 5), y = Math.round(deivid.y);
+    const hop = Math.abs(Math.sin(hug.t * 3.2)) * 2.2;
+    const jx = x - 5, dx = x + 5;
+    shadow(g, x, y, 22);
+    g.drawImage(S.personSprite('junior', 3, 0), jx - 8, Math.round(y - 24 - hop));
+    g.drawImage(S.personSprite('deivid', 2, 0), dx - 8, Math.round(y - 24 - hop + 0));
+    // braços se abraçando
+    const ay = Math.round(y - 14 - hop);
+    g.fillStyle = '#f6f2e8'; g.fillRect(x - 6, ay, 12, 2);
+    g.fillStyle = '#efe4cc'; g.fillRect(x - 4, ay + 2, 11, 2);
+    g.fillStyle = S.STYLES.junior.skin; g.fillRect(x + 5, ay, 2, 2);
+    g.fillStyle = S.STYLES.deivid.skin; g.fillRect(x - 6, ay + 2, 2, 2);
+  }
+
+  /* =========================== LOOP =========================== */
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now;
+    update(dt); render();
+    requestAnimationFrame(frame);
+  }
+
+  /* =========================== MENU / REINICIAR =========================== */
+  function openMenu() { if (mode !== 'play') return; mode = 'menu'; $('mLetter').hidden = !state.finished; $('mSound').textContent = 'Som: ' + (A.isEnabled() ? 'ligado' : 'desligado'); $('menu').hidden = false; }
+  function closeMenu() { $('menu').hidden = true; mode = 'play'; }
+  $('btnMenu').addEventListener('click', openMenu);
+  $('mClose').addEventListener('click', closeMenu);
+  $('mSound').addEventListener('click', () => { A.setEnabled(!A.isEnabled()); state.sound = A.isEnabled(); save(); $('mSound').textContent = 'Som: ' + (A.isEnabled() ? 'ligado' : 'desligado'); });
+  $('mLetter').addEventListener('click', () => { $('menu').hidden = true; mode = 'play'; openLetter(); });
+  $('mReset').addEventListener('click', () => { $('confirm').hidden = false; });
+  $('cNo').addEventListener('click', () => { $('confirm').hidden = true; });
+  $('cYes').addEventListener('click', () => {
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ok */ }
+    memStore = null; state = defaults(); location.reload();
+  });
+
+  /* =========================== INSTALAÇÃO (PWA) =========================== */
+  let deferred = null;
+  const isStandalone = () => (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+  const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  function refreshInstallUI() {
+    const can = !!deferred && !isStandalone();
+    const ios = isIOS() && !isStandalone();
+    $('btnInstall').hidden = !can; $('mInstall').hidden = !can;
+    $('btnIos').hidden = !ios; $('mIos').hidden = !ios;
+  }
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; refreshInstallUI(); });
+  window.addEventListener('appinstalled', () => { deferred = null; refreshInstallUI(); toast('Jogo instalado! Procure o ícone na tela inicial.'); });
+  async function doInstall() {
+    if (!deferred) return; deferred.prompt();
+    try { await deferred.userChoice; } catch (e) { /* ok */ }
+    deferred = null; refreshInstallUI();
+  }
+  $('btnInstall').addEventListener('click', doInstall); $('mInstall').addEventListener('click', doInstall);
+  const showIos = () => { $('iosModal').hidden = false; };
+  $('btnIos').addEventListener('click', showIos); $('mIos').addEventListener('click', () => { $('menu').hidden = true; mode = 'play'; showIos(); });
+  $('iosClose').addEventListener('click', () => { $('iosModal').hidden = true; });
+  refreshInstallUI();
+
+  /* =========================== TELA INICIAL =========================== */
+  function drawTitleArt() {
+    const c = $('titleArt'), g = c.getContext('2d');
+    const px = window.innerWidth < 520 ? 3 : 4;                     // tamanho do "pixel" na tela
+    const W = Math.ceil(window.innerWidth / px), H = Math.ceil(window.innerHeight / px);
+    c.width = W; c.height = H; g.imageSmoothingEnabled = false;
+    const hz = Math.round(H * 0.56);                                 // linha do horizonte
+    const sky = ['#0f1b36', '#14264a', '#1d3557', '#2b4a78', '#41689a'];
+    sky.forEach((col, i) => { g.fillStyle = col; g.fillRect(0, Math.floor(i * hz / 5), W, Math.ceil(hz / 5) + 1); });
+    const rnd = S.rng(7);
+    for (let i = 0; i < W * H / 260; i++) { g.fillStyle = rnd() < .25 ? '#fff3a8' : '#ffffff'; g.globalAlpha = .4 + rnd() * .6; g.fillRect((rnd() * W) | 0, (rnd() * hz * 0.8) | 0, 1, 1); }
+    g.globalAlpha = 1;
+    // lua
+    const mx = Math.round(W * 0.8), my = Math.round(hz * 0.22);
+    g.fillStyle = '#f6ecd9'; g.beginPath(); g.arc(mx, my, 7, 0, 7); g.fill(); g.fillStyle = '#14264a'; g.beginPath(); g.arc(mx + 3, my - 2, 6, 0, 7); g.fill();
+    // mar
+    g.fillStyle = '#2b5f93'; g.fillRect(0, hz, W, H - hz);
+    g.fillStyle = '#3c78b0'; for (let y = hz + 3; y < H; y += 5) for (let x = (y * 3) % 9; x < W; x += 11) g.fillRect(x, y, 4, 1);
+    // ilha
+    const cx = Math.round(W / 2), base = hz + 6;
+    const iw = Math.min(W - 8, 150);
+    g.fillStyle = '#e0cb94'; g.fillRect(cx - iw / 2, base, iw, 6);
+    g.fillStyle = '#6fb855'; g.fillRect(cx - iw / 2 + 8, base - 6, iw - 16, 7);
+    g.drawImage(S.get('palma'), cx - iw / 2 + 2, base - 32); g.drawImage(S.get('palma'), cx + iw / 2 - 26, base - 32);
+    g.drawImage(S.get('arvore'), cx + iw / 2 - 44, base - 26);
+    // farol aceso, com brilho
+    const f = S.get('farol', { lit: true }), fx = cx - 16, fy = base - 6 - 76;
+    g.save(); g.globalCompositeOperation = 'lighter';
+    const gr = g.createRadialGradient(cx, fy + 14, 2, cx, fy + 14, 52); gr.addColorStop(0, 'rgba(255,240,170,.55)'); gr.addColorStop(1, 'rgba(255,240,170,0)');
+    g.fillStyle = gr; g.fillRect(cx - 60, fy - 40, 120, 120); g.restore();
+    g.drawImage(f, fx, fy);
+    // os dois, lado a lado em frente ao farol, com um coração dourado entre eles
+    g.drawImage(S.personSprite('junior', 3, 0), cx - 21, base - 6 - 20);
+    g.drawImage(S.personSprite('deivid', 2, 0), cx + 5, base - 6 - 20);
+    g.drawImage(heartGold, cx - 6, base - 6 - 38);
+  }
+  window.addEventListener('resize', () => { if (!$('title').hidden) { try { drawTitleArt(); } catch (e) { /* ok */ } } });
+
+  /* =========================== INÍCIO =========================== */
+  function setup() {
+    document.title = C.titulo;
+    $('titleKicker').textContent = C.subtitulo; $('titleName').textContent = C.titulo; $('titleHint').textContent = C.dica_inicio;
+    load();
+    A.setEnabled(false); // só liga após o toque em Começar
+    P.x = state.x; P.y = state.y; P.dir = state.dir;
+    if (boxBlocked(P.x, P.y)) { P.x = POI.start[0] * TILE; P.y = POI.start[1] * TILE; }
+    if (memoCount() >= 5) M.farol.variant = { lit: true };
+    buildHud();
+    $('btnStart').textContent = state.started ? 'Continuar' : 'Começar';
+    try { drawTitleArt(); } catch (e) { console.warn(e); }
+    cam.x = 0; cam.y = 0;
+  }
+  function start() {
+    A.init(); A.resume();
+    A.setEnabled(state.sound !== false);
+    document.body.classList.add('leaving');
+    setTimeout(() => { $('title').hidden = true; }, 520);
+    $('hud').hidden = false; $('btnMenu').hidden = false; $('controls').hidden = false;
+    state.started = true; save();
+    mode = 'play'; time = 0;
+    if (!state.intro) {
+      state.intro = true; save();
+      setTimeout(() => say('', ['Júnior, esta ilha foi feita pra você. 💙', 'Explore, converse com os moradores e encontre as 5 lembranças — os brilhos azuis espalhados pelo mapa.', document.body.classList.contains('mouse') ? 'Use WASD ou as setas para andar e E (ou Enter) para interagir.' : 'Use o joystick para andar e o botão ♥ para interagir.']), 500);
+    }
+  }
+  $('btnStart').addEventListener('click', start);
+
+  // service worker (cache offline)
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(e => console.warn('SW', e)); });
+  }
+
+  setup();
+  requestAnimationFrame(frame);
+
+  // ganchos para testes
+  window.__ilha = {
+    get state() { return state; }, get mode() { return mode; }, P, M, C, QUESTS, remaining, memoCount, heartCount, TOTAL_HEARTS,
+    tp(tx, ty) { P.x = tx * TILE; P.y = ty * TILE; cam.x = P.x; cam.y = P.y; }, action, start, save, load,
+    get cand() { return cand; }, interactables, boxBlocked, memoSpots, itemSpots, heartSpots, potSpots, catSpots, npcList, gelinho, deivid, say, openMemo, closeMemo, openLetter, TILE,
+    reload() { load(); }, get hug() { return hug; }
+  };
+})();

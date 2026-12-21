@@ -1,0 +1,109 @@
+# 🏝️ Ilha dos Bês
+
+Um jogo de exploração em pixel art, feito com amor para o Júnior.
+HTML + CSS + JavaScript puro, **sem build**, instalável como aplicativo (PWA) e com suporte offline.
+
+## Como jogar
+
+- **Celular:** joystick virtual (esquerda) para andar e botão ♥ (direita) para interagir.
+- **Computador:** `WASD` ou setas para andar, `E` ou `Enter` para interagir.
+- Encontre as **5 lembranças** (brilhos azuis), junte corações, ajude os moradores e chegue ao farol.
+- Não há inimigos, vidas ou como perder. O progresso é salvo automaticamente no aparelho.
+- No menu (`⋯`, canto superior direito) há som, "reler a carta" e o botão discreto de **reiniciar**.
+
+---
+
+## ✏️ O que você deve personalizar
+
+Tudo que é texto está em **`js/content.js`**. Procure por `✏️ EDITE AQUI`.
+
+| O quê | Onde |
+|---|---|
+| Nome do jogo e subtítulo | `titulo`, `subtitulo` no topo de `js/content.js` |
+| Título e texto das 5 lembranças | lista `lembrancas` |
+| **Carta final** (⚠️ é um rascunho, troque pelas suas palavras) | objeto `carta` |
+| Falas dos moradores e das missões | objeto `npcs` |
+
+### 📸 Onde colocar as fotos das lembranças
+
+Coloque as imagens na pasta **`assets/fotos/`** com exatamente estes nomes:
+
+| Lembrança | Arquivo |
+|---|---|
+| 1. A casquinha e o nariz sujo | `assets/fotos/lembranca1.jpg` |
+| 2. O primeiro beijo na areia | `assets/fotos/lembranca2.jpg` |
+| 3. Rua da Aurora | `assets/fotos/lembranca3.jpg` |
+| 4. O anel na areia | `assets/fotos/lembranca4.jpg` |
+| 5. Nossa vida: casa, gatos e estrada | `assets/fotos/lembranca5.jpg` |
+
+- Tamanho ideal: ~900 px de largura, até ~300 KB cada (formato horizontal 4:3 fica melhor).
+- Enquanto uma foto não existir, o jogo mostra uma moldura "Aqui vai uma foto nossa ♥". Para ver o nome do arquivo esperado dentro da moldura, abra o jogo com `?dev` no final do endereço.
+- Se preferir outro formato (`.png`, `.webp`) ou outro nome, é só mudar o campo `foto:` da lembrança em `js/content.js`.
+- Depois de trocar fotos ou textos, **aumente o número `VERSION` em `sw.js`** (por exemplo `'v2'`) para que o aparelho do Júnior baixe a versão nova.
+
+---
+
+## 🚀 Publicar no GitHub Pages
+
+1. Crie um repositório (por exemplo `ilha-dos-bes`) e envie todos os arquivos desta pasta para a branch `main`.
+2. No GitHub: **Settings → Pages → Build and deployment → Source: "Deploy from a branch"**, branch `main`, pasta `/ (root)`, e salve.
+3. Em ~1 minuto o jogo estará em `https://SEU-USUARIO.github.io/ilha-dos-bes/`.
+
+Todos os caminhos são relativos, então funciona em subdiretórios do GitHub Pages sem ajuste.
+
+### Testar no computador
+
+```bash
+python3 -m http.server 8000
+# abra http://localhost:8000
+```
+
+(O service worker e a instalação só funcionam em `https://` ou `localhost`, não ao abrir o arquivo direto.)
+
+---
+
+## 📲 Como o Júnior instala o atalho
+
+Depois de instalado, o jogo abre em **tela cheia, como um aplicativo**, e funciona **offline** (abra uma vez com internet).
+
+### Android (Chrome)
+1. Abra o link do jogo no **Chrome**.
+2. Toque no botão **"Instalar jogo"** na tela inicial (ou no menu `⋮` do Chrome → **Instalar app** / **Adicionar à tela inicial**).
+3. Confirme. O ícone do farol aparece na tela inicial.
+
+### iPhone / iPad (Safari)
+1. Abra o link no **Safari** (precisa ser o Safari).
+2. Toque em **Compartilhar** (o quadrado com a seta para cima, na barra de baixo).
+3. Role e escolha **Adicionar à Tela de Início**.
+4. Toque em **Adicionar**. Pronto!
+
+O próprio jogo mostra esse passo a passo na tela inicial ("Como instalar no iPhone").
+
+> 💡 **Dica:** instale o atalho **antes** de começar a jogar. No iPhone, o app instalado guarda o progresso separado do Safari, então o jogo salvo no navegador não aparece no atalho (e vice-versa).
+
+---
+
+## 🗂️ Estrutura
+
+```
+index.html              página única (meta tags de iPhone/Android)
+style.css               interface (HUD, diálogos, carta, telas)
+manifest.webmanifest    nome, cores e ícones do app
+sw.js                   service worker (cache offline)
+js/content.js           ✏️ todos os textos
+js/sprites.js           pixel art desenhada por código
+js/map.js               mapa da ilha, colisões, posições
+js/audio.js             sons e música gerados por código
+js/game.js              motor do jogo
+icons/                  ícones 192/512, maskable e apple-touch-icon
+assets/fotos/           ✏️ fotos das lembranças
+tools/gen_icons.py      gera os ícones (opcional)
+```
+
+Toda a arte e todos os personagens são originais, desenhados por código — nada foi copiado de outros jogos.
+
+## 🔧 Dicas
+
+- **Reiniciar:** menu `⋯` → *Reiniciar jogo*. Ou limpe os dados do site.
+- **Modo teste:** adicione `?dev` ao endereço para ver nomes de arquivos nas molduras de foto.
+- **Mudar a aparência dos personagens:** objeto `STYLES` em `js/sprites.js` (`junior` e `deivid`).

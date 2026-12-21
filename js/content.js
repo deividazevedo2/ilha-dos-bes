@@ -1,0 +1,206 @@
+/* ==========================================================================
+   ILHA DOS BÊS — TEXTOS DO JOGO
+   --------------------------------------------------------------------------
+   Este é o ÚNICO arquivo que você precisa editar para mudar textos.
+   Procure por  ✏️ EDITE AQUI  para achar o que pode (e deve) ser personalizado.
+   ========================================================================== */
+
+window.CONTENT = {
+
+  /* ---------- Tela inicial ---------- */
+  titulo: "Ilha dos Bês",                       // ✏️ EDITE AQUI: nome do jogo
+  subtitulo: "Uma aventura para o Júnior",      // ✏️ EDITE AQUI
+  dica_inicio: "Explore a ilha, ajude os moradores e encontre as 5 lembranças da nossa história.",
+
+  /* ---------- As 5 lembranças ----------
+     foto: caminho da imagem dentro do repositório.
+     ✏️ EDITE AQUI: coloque suas fotos em  assets/fotos/  com EXATAMENTE
+     estes nomes (jpg) — ou mude o caminho abaixo. Tamanho ideal: ~900px de
+     largura, até 300 KB cada.
+     Se o arquivo não existir, aparece uma moldura "foto em breve". */
+  lembrancas: [
+    {
+      id: "sorvete",
+      titulo: "A casquinha e o nariz sujo",
+      foto: "assets/fotos/lembranca1.jpg",
+      legenda: "Chiquinho Sorvetes, João Pessoa",
+      texto:
+        "A gente se conheceu pelo Tinder e marcou de tomar um sorvete na Chiquinho Sorvetes. " +
+        "Cada um pegou a sua casquinha e sentamos bem em frente à sorveteria. " +
+        "Você abocanhou o sorvete e sujou o nariz — e eu, sentado de frente pra você, limpei. " +
+        "Você achou tão fofo que lembra até hoje. Eu também lembro, Bê. Foi ali que tudo começou."
+    },
+    {
+      id: "beijo",
+      titulo: "O primeiro beijo na areia",
+      foto: "assets/fotos/lembranca2.jpg",
+      legenda: "Busto de Tamandaré, João Pessoa",
+      texto:
+        "Quando o sorvete acabou, fomos caminhar na areia, bem em frente ao mar, pertinho do Busto de Tamandaré. " +
+        "Sentamos ali mesmo, na areia, e demos o nosso primeiro beijo. " +
+        "Depois disso a gente nunca mais parou de se falar: cafés, praias, passeios… cada encontro era uma desculpa pra ver você de novo."
+    },
+    {
+      id: "namoro",
+      titulo: "Rua da Aurora",
+      foto: "assets/fotos/lembranca3.jpg",
+      legenda: "Recife, Carnaval",
+      texto:
+        "Viajamos pra Recife pro Carnaval e, na Rua da Aurora, você se ajoelhou e me pediu em namoro. " +
+        "Eu aceitei na hora, com o coração disparado. " +
+        "Pouco tempo depois a gente já estava morando junto, e o nosso cantinho virou lar."
+    },
+    {
+      id: "casamento",
+      titulo: "O anel na areia",
+      foto: "assets/fotos/lembranca4.jpg",
+      legenda: "Praia — o dia do pedido",
+      texto:
+        "Num outro dia, ainda antes de morarmos juntos, eu levei um anel até a areia da praia e pedi você em casamento. " +
+        "Você aceitou. " +
+        "Foi o meu \"sim\" mais bonito: a gente na beira do mar, e a vida inteira pela frente."
+    },
+    {
+      id: "vida",
+      titulo: "Nossa vida: casa, gatos e estrada",
+      foto: "assets/fotos/lembranca5.jpg",
+      legenda: "Chile, Jalapão, Tabatinga, Natal, Recife…",
+      texto:
+        "O Niko e o Gato viraram nossos filhos, e a casa ficou completa. " +
+        "A gente ama viajar: Jalapão, Recife, Natal, Tabatinga, e o Chile, a sua primeira viagem internacional, onde você conheceu a neve pela primeira vez. " +
+        "Compramos o nosso primeiro carro. Trabalhamos lado a lado, em casa, no mesmo escritório. " +
+        "Hoje somos muito mais que companheiros: somos o braço direito um do outro."
+    }
+  ],
+
+  /* ---------- Carta final ----------
+     ✏️ EDITE AQUI: este é um RASCUNHO. Troque por suas palavras.
+     Cada item da lista é um parágrafo. */
+  carta: {
+    saudacao: "Meu Bê,",
+    paragrafos: [
+      "Desde aquela casquinha de sorvete em João Pessoa eu já sabia que ia gostar de limpar o seu nariz pelo resto da vida.",
+      "De lá pra cá teve café, praia, Carnaval em Recife, neve no Chile, estrada, dois gatos que viraram nossos filhos e uma casa que a gente foi montando do nosso jeito, com o seu olhar de designer em cada cantinho.",
+      "Eu trabalho do seu lado, sonho do seu lado e acordo do seu lado. Você é meu braço direito, meu melhor amigo e o meu lugar favorito no mundo.",
+      "Obrigado por cada viagem, por cada risada, por cada \"vai dar certo\" e por me escolher todos os dias.",
+      "Esta ilha é pequena perto de tudo que você é pra mim, mas queria que você soubesse: sempre vai ter um farol aceso esperando você.",
+      "Te amo, Bê. Hoje, amanhã e sempre."
+    ],
+    assinatura: "Do seu Bê, Deivid"
+  },
+
+  /* ---------- Moradores e missões ---------- */
+  npcs: {
+    chico: {
+      nome: "Seu Chiquinho",
+      inicio: [
+        "Olá, Júnior! Bem-vindo à Chiquinho Sorvetes!",
+        "O vento levou 3 conchas da minha vitrine pela areia. Você pode me ajudar a achá-las?"
+      ],
+      andamento: ["Já achou as conchas? Procure na areia, pela orla. Faltam {faltam}."],
+      fim: [
+        "Você achou todas! Tome uma casquinha por conta da casa.",
+        "Mas cuidado com o nariz… 😉"
+      ],
+      depois: ["Casquinha boa é a que a gente divide com quem ama."]
+    },
+    aurora: {
+      nome: "Dona Aurora",
+      inicio: [
+        "Ai, meu querido! A minha sombrinha de frevo voou da ponte e caiu do outro lado do rio.",
+        "Você pode buscar pra mim? Ela deve estar na margem de lá."
+      ],
+      andamento: ["Minha sombrinha de frevo está do outro lado da ponte, meu bem."],
+      fim: [
+        "Minha sombrinha! Agora é só abrir e dançar! 💃",
+        "Aqui na Rua da Aurora muito amor já atravessou essa ponte. Dizem que é lugar de pedido de namoro…"
+      ],
+      depois: ["Que o frevo acompanhe vocês dois, sempre!"]
+    },
+    gelinho: {
+      nome: "Boneco de Neve",
+      inicio: [
+        "Brrr… prazer! Eu sou o Gelinho.",
+        "Estou sem graça: perdi meu nariz de cenoura. Tem uma horta lá no sul da ilha. Você traz uma pra mim?"
+      ],
+      andamento: ["A cenoura fica na horta, ao sul da ilha. Estou te esperando aqui, sem derreter!"],
+      fim: [
+        "Agora sim! Que charme! Obrigado, Júnior.",
+        "Sabia que eu já ouvi falar de alguém que viu a neve pela primeira vez no Chile? Disseram que os olhos brilharam mais que a neve. ❄️"
+      ],
+      depois: ["A neve é bonita, mas o melhor da viagem é quem vai com a gente."]
+    },
+    lala: {
+      nome: "Lalá",
+      inicio: [
+        "Oi! Eu sou a Lalá, decoradora.",
+        "Esses 3 vasos aqui por perto estão sem vida, e eu sozinha não dou conta. Você tem olho de designer, né? Pode dar um jeito neles?"
+      ],
+      andamento: ["Ainda faltam {faltam} vasos para você enfeitar. Você tem olho de designer, confio!"],
+      fim: [
+        "Ficou lindo! Você entende mesmo de decoração.",
+        "Todo canto bonito começa com um olhar cuidadoso."
+      ],
+      depois: ["Quando precisar de inspiração, é só voltar aqui."]
+    },
+    cleide: {
+      nome: "Vizinha Cleide",
+      inicio: [
+        "Júnior! Dois gatinhos fugiram e eu não consigo achar!",
+        "Um é rajadinho, de olhos amarelos. O outro é tricolor: branco, marrom e preto. Se encontrar, mande eles pra casa!"
+      ],
+      andamento: ["Os gatinhos ainda estão por aí. Faltam {faltam}. Procure nos cantinhos da ilha!"],
+      fim: [
+        "Eles voltaram pra casa! Que alívio. Nossa, que lindos!",
+        "Acho que eles já sabem onde fica o melhor lar da ilha. 🐱"
+      ],
+      depois: ["Os dois estão na varanda da casa de vocês, dormindo igual anjinhos."]
+    },
+    ze: {
+      nome: "Seu Zé do Jalapão",
+      falas: [
+        "Aqui no Jalapão o capim dourado brilha no fim da tarde.",
+        "Quem vem pra cá volta com a alma mais leve. E de preferência acompanhado!"
+      ]
+    },
+    albano: {
+      nome: "Seu Albano",
+      antes: [
+        "Sou o faroleiro. O farol está apagado e o portão, trancado.",
+        "Ele só acende quando as 5 lembranças forem encontradas. Procure os brilhos azuis espalhados pela ilha!"
+      ],
+      depois: ["O farol acendeu! Vá logo: tem alguém esperando por você lá em cima."]
+    }
+  },
+
+  /* ---------- Textos pequenos ---------- */
+  casa: [
+    "Nossa casa. Dois cantinhos de trabalho lado a lado e os melhores colegas do mundo.",
+    "(Aqui sempre cheira a café e tem pelo de gato no sofá.)"
+  ],
+  casa_gatos: [
+    "Niko e Gato estão dormindo na varanda. 🐱🐱"
+  ],
+  portao_fechado: ["O portão do farol está trancado. Ele só abre quando as 5 lembranças forem encontradas."],
+  falta_memoria: "Ainda faltam {n} lembranças.",
+  farol_acendeu: [
+    "As 5 lembranças foram encontradas!",
+    "Lá no norte, o farol acendeu. Siga o caminho até o portão!"
+  ],
+  deivid: {
+    nome: "Deivid",
+    chegada: ["Bê! Você chegou!", "Eu sabia que você ia encontrar tudo."],
+    depois_abraco: ["Eu escrevi uma coisa pra você. Quer abrir?"],
+    repetir: ["Oi, meu amor. Quer reler a carta?"]
+  },
+  fim: {
+    titulo: "Te amo, Bê",
+    texto: "Obrigado por jogar. A ilha é sua: pode continuar passeando quando quiser."
+  },
+
+  /* ---------- Placas do mundo ---------- */
+  placas: {
+    aurora: "Rua da Aurora",
+    viagens: "Nossas viagens"
+  }
+};

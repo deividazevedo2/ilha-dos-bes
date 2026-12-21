@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Ilha dos Bês</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="description" content="Uma aventura em pixel art, feita com amor para o Júnior.">
+  <meta name="theme-color" content="#14213d">
+  <meta name="color-scheme" content="dark">
+
+  <!-- PWA / Android -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+
+  <!-- iPhone / iPad -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Ilha dos Bês">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="game" aria-label="Mapa da ilha"></canvas>
+
+  <!-- HUD -->
+  <div id="hud" hidden>
+    <div class="pill" id="hudMemos" aria-label="Lembranças encontradas"></div>
+    <div class="pill" id="hudHearts" aria-label="Corações coletados"><img id="heartIcon" alt=""><span id="heartCount">0/0</span></div>
+  </div>
+  <button id="btnMenu" class="ghost" aria-label="Menu" hidden>⋯</button>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Controles de toque -->
+  <div id="controls" hidden>
+    <div id="joy" aria-label="Joystick"><div id="knob"></div></div>
+    <button id="btnA" aria-label="Interagir"><span id="btnAIcon">♥</span><small id="btnALabel">Interagir</small></button>
+  </div>
+
+  <!-- Diálogo -->
+  <div id="dialog" hidden>
+    <div id="dlgName"></div>
+    <div id="dlgText"></div>
+    <div id="dlgArrow">▼</div>
+  </div>
+
+  <!-- Janela de lembrança -->
+  <div id="memo" class="overlay" hidden>
+    <div class="card memo-card">
+      <div id="memoCount" class="kicker"></div>
+      <h2 id="memoTitle"></h2>
+      <figure id="memoFig" class="polaroid">
+        <div id="memoPhoto" class="photo"></div>
+        <figcaption id="memoCaption"></figcaption>
+      </figure>
+      <p id="memoText"></p>
+      <button id="memoClose" class="btn">Guardar no coração</button>
+    </div>
+  </div>
+
+  <!-- Carta final -->
+  <div id="letter" class="overlay" hidden>
+    <div id="envelope" class="envelope" role="button" tabindex="0" aria-label="Abrir a carta">
+      <div class="env-back"></div>
+      <div class="env-paper-peek"></div>
+      <div class="env-front"></div>
+      <div class="env-flap"></div>
+      <div class="env-seal">♥</div>
+      <div class="env-hint">Toque para abrir</div>
+    </div>
+    <div id="paper" class="paper" hidden>
+      <div id="letterBody"></div>
+      <button id="letterClose" class="btn">Guardar a carta</button>
+    </div>
+  </div>
+
+  <!-- Final -->
+  <div id="endcard" class="overlay" hidden>
+    <div class="card end-card">
+      <div class="big-heart">♥</div>
+      <h2 id="endTitle"></h2>
+      <p id="endText"></p>
+      <button id="endExplore" class="btn">Continuar explorando</button>
+      <button id="endReread" class="btn alt">Reler a carta</button>
+    </div>
+  </div>
+
+  <!-- Menu -->
+  <div id="menu" class="overlay" hidden>
+    <div class="card menu-card">
+      <h3>Menu</h3>
+      <button id="mSound" class="btn alt">Som: ligado</button>
+      <button id="mInstall" class="btn alt" hidden>Instalar jogo</button>
+      <button id="mIos" class="btn alt" hidden>Como instalar no iPhone</button>
+      <button id="mLetter" class="btn alt" hidden>Reler a carta</button>
+      <button id="mReset" class="btn danger">Reiniciar jogo</button>
+      <button id="mClose" class="btn">Voltar ao jogo</button>
+    </div>
+  </div>
+
+  <!-- Confirmação -->
+  <div id="confirm" class="overlay" hidden>
+    <div class="card menu-card">
+      <h3>Reiniciar o jogo?</h3>
+      <p>Todo o progresso (lembranças, corações e missões) será apagado.</p>
+      <button id="cNo" class="btn">Cancelar</button>
+      <button id="cYes" class="btn danger">Apagar e recomeçar</button>
+    </div>
+  </div>
+
+  <!-- Instruções iPhone -->
+  <div id="iosModal" class="overlay" hidden>
+    <div class="card menu-card">
+      <h3>Instalar no iPhone</h3>
+      <ol class="steps">
+        <li>Abra este jogo no <b>Safari</b>.</li>
+        <li>Toque em <b>Compartilhar</b> <span class="share-ico">⬆︎</span> (na barra de baixo).</li>
+        <li>Escolha <b>Adicionar à Tela de Início</b>.</li>
+        <li>Toque em <b>Adicionar</b>. Pronto: o jogo abre em tela cheia, como um app!</li>
+      </ol>
+      <button id="iosClose" class="btn">Entendi</button>
+    </div>
+  </div>
+
+  <!-- Tela inicial -->
+  <div id="title">
+    <canvas id="titleArt"></canvas>
+    <div class="title-box">
+      <div class="kicker" id="titleKicker"></div>
+      <h1 id="titleName"></h1>
+      <p id="titleHint"></p>
+      <button id="btnStart" class="btn big">Começar</button>
+      <button id="btnInstall" class="btn alt" hidden>Instalar jogo</button>
+      <button id="btnIos" class="link" hidden>Como instalar no iPhone</button>
+    </div>
+  </div>
+
+  <noscript><p style="color:#fff;padding:2rem">Este jogo precisa de JavaScript.</p></noscript>
+
+  <script src="js/content.js"></script>
+  <script src="js/sprites.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
