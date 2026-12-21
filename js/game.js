@@ -67,6 +67,8 @@
     cleide: { ids: ['niko', 'gato'], store: 'cats' }
   };
   const remaining = q => QUESTS[q].ids.filter(id => !state[QUESTS[q].store][id]).length;
+  // itens, vasos e gatinhos de uma missão só aparecem depois de aceitá-la com o morador
+  const questOn = q => (state.quests[q] || 0) >= 1;
 
   /* =========================== SOLIDEZ / MOVIMENTO =========================== */
   const gateClosed = () => memoCount() < 5;
@@ -216,7 +218,13 @@
     const N = C.npcs[id], q = QUESTS[id], st = state.quests[id] || 0;
     const rep = s => s.replace('{faltam}', remaining(id));
     if (st === 0) {
-      say(N.nome, N.inicio, () => { state.quests[id] = 1; save(); if (remaining(id) === 0) finishQuest(id); });
+      say(N.nome, N.inicio, () => {
+        state.quests[id] = 1; save();
+        const pts = QUESTS[id].store === 'items' ? itemSpots.filter(i => QUESTS[id].ids.includes(i.id)) : QUESTS[id].store === 'pots' ? potSpots : [catSpots.niko, catSpots.gato];
+        pts.forEach(p => { for (let i = 0; i < 6; i++) spawn('spark', p.x, p.y - 6, true); });
+        A.sfx('item'); toast('Missão aceita! Procure pela ilha.');
+        if (remaining(id) === 0) finishQuest(id);
+      });
     } else if (st === 1) {
       if (remaining(id) === 0) finishQuest(id);
       else say(N.nome, N.andamento.map(rep));
@@ -332,8 +340,8 @@
     for (const n of npcList) out.push({ x: n.x, y: n.y, r: 22, label: 'Falar', use: () => talkNpc(n.id) });
     out.push({ x: gelinho.x, y: gelinho.y, r: 22, label: 'Falar', use: () => talkQuest('gelinho') });
     for (const s of memoSpots) out.push({ x: s.x, y: s.y, r: 20, label: 'Lembrança', use: () => openMemo(s.i), prio: 2 });
-    for (const p of potSpots) if (!state.pots[p.id]) out.push({ x: p.x, y: p.y, r: 18, label: 'Cuidar', use: () => carePot(p.id) });
-    for (const k of ['niko', 'gato']) if (!state.cats[k]) out.push({ x: catSpots[k].x, y: catSpots[k].y, r: 20, label: 'Pegar', use: () => findCat(k) });
+    for (const p of potSpots) if (!state.pots[p.id] && questOn('lala')) out.push({ x: p.x, y: p.y, r: 18, label: 'Cuidar', use: () => carePot(p.id) });
+    for (const k of ['niko', 'gato']) if (!state.cats[k] && questOn('cleide')) out.push({ x: catSpots[k].x, y: catSpots[k].y, r: 20, label: 'Pegar', use: () => findCat(k) });
     out.push({ x: 20.5 * TILE, y: 20.6 * TILE, r: 16, label: 'Abrir', use: () => doorHome() });
     const placaRua = M.allObjects.find(o => o.id === 'placaRua'), placaV = M.allObjects.find(o => o.id === 'placaViagens');
     if (placaRua) out.push({ x: (placaRua.tx + 0.5) * TILE, y: (placaRua.ty + 1.6) * TILE, r: 18, label: 'Ler', use: SIGN.placaRua });
@@ -415,7 +423,7 @@
       } else P.anim = 0;
       // coleta automática
       for (const h of heartSpots) if (!state.hearts[h.id] && Math.hypot(P.x - h.x, (P.y - 6) - h.y) < 11) collectHeart(h);
-      for (const it of itemSpots) if (!state.items[it.id] && Math.hypot(P.x - it.x, (P.y - 6) - it.y) < 11) collect(it);
+      for (const it of itemSpots) if (!state.items[it.id] && questOn(ITEM_INFO[it.id].quest) && Math.hypot(P.x - it.x, (P.y - 6) - it.y) < 11) collect(it);
       // candidato
       let best = null, bd = 1e9;
       for (const c of interactables()) {
@@ -484,10 +492,11 @@
     // gatos
     for (const k of ['niko', 'gato']) {
       const found = state.cats[k]; const pos = found ? porch[k] : catSpots[k];
+      if (!found && !questOn('cleide')) continue;
       list.push({ y: pos.y, f: g => { shadow(g, pos.x, pos.y, 9); g.drawImage(S.catSprite(k, Math.floor(time * 2 + (k === 'gato' ? 1 : 0)) % 2), Math.round(pos.x) - 7, Math.round(pos.y) - 13); } });
     }
     // itens
-    for (const it of itemSpots) if (!state.items[it.id]) list.push({ y: it.y - 6, f: g => { const s = S.get(it.id.startsWith('concha') ? 'concha' : it.id); const bob = Math.round(Math.sin(time * 3 + it.x) * 1.2); shadow(g, it.x, it.y, 8); g.drawImage(s, Math.round(it.x - s.width / 2), Math.round(it.y - s.height + bob - 2)); } });
+    for (const it of itemSpots) if (!state.items[it.id] && questOn(ITEM_INFO[it.id].quest)) list.push({ y: it.y - 6, f: g => { const s = S.get(it.id.startsWith('concha') ? 'concha' : it.id); const bob = Math.round(Math.sin(time * 3 + it.x) * 1.2); shadow(g, it.x, it.y, 8); g.drawImage(s, Math.round(it.x - s.width / 2), Math.round(it.y - s.height + bob - 2)); } });
     // corações
     for (const h of heartSpots) if (!state.hearts[h.id]) list.push({ y: h.y - 6, f: g => { const bob = Math.round(Math.sin(time * 3 + h.x) * 1.5); shadow(g, h.x, h.y, 7); g.drawImage(heartSpr, Math.round(h.x - 6), Math.round(h.y - 14 + bob)); } });
     // lembranças (brilhos)
@@ -697,7 +706,7 @@
   window.__ilha = {
     get state() { return state; }, get mode() { return mode; }, P, M, C, QUESTS, remaining, memoCount, heartCount, TOTAL_HEARTS,
     tp(tx, ty) { P.x = tx * TILE; P.y = ty * TILE; cam.x = P.x; cam.y = P.y; }, action, start, save, load,
-    get cand() { return cand; }, interactables, boxBlocked, memoSpots, itemSpots, heartSpots, potSpots, catSpots, npcList, gelinho, deivid, say, openMemo, closeMemo, openLetter, TILE,
+    get cand() { return cand; }, questOn, interactables, boxBlocked, memoSpots, itemSpots, heartSpots, potSpots, catSpots, npcList, gelinho, deivid, say, openMemo, closeMemo, openLetter, TILE,
     reload() { load(); }, get hug() { return hug; }
   };
 })();
