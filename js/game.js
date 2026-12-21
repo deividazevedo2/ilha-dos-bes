@@ -467,7 +467,7 @@
     const nome = k === 'niko' ? 'Niko' : 'Gato';
     say(nome, ['Miau! 🐱', nome + ' saiu correndo de volta para casa.'], () => {
       const rem = remaining('cleide');
-      toast(rem ? 'Falta ' + rem + ' gatinho' : 'Os dois voltaram! Fale com a Cleide');
+      toast(rem ? 'Falta ' + rem + ' gatinho' : 'Os dois voltaram! Fale com a Dona Berê');
     });
   }
   function collect(it) {

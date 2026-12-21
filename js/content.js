@@ -274,7 +274,7 @@ window.CONTENT = {
       depois: ["Quando precisar de inspiração, é só voltar aqui."]
     },
     cleide: {
-      nome: "Vizinha Cleide",
+      nome: "Dona Berê",
       inicio: [
         "Júnior! Dois gatinhos fugiram e eu não consigo achar!",
         "Um é rajadinho, de olhos amarelos. O outro é tricolor: branco, marrom e preto. Se encontrar, mande eles pra casa!"
