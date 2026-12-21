@@ -1,7 +1,7 @@
 /* Sons e música suave gerados por código (WebAudio). Sem arquivos de áudio. */
 window.AUDIO = (function () {
   'use strict';
-  let ctx = null, master = null, musicGain = null, enabled = true, musicTimer = null, nextT = 0, beat = 0;
+  let ctx = null, master = null, musicGain = null, enabled = true, musicTimer = null, nextT = 0, beat = 0, mood = 'dia';
 
   function init() {
     if (ctx) return;
@@ -49,7 +49,7 @@ window.AUDIO = (function () {
   const MEL = [[76, 79, 84, 79], [76, 81, 79, 72], [77, 81, 84, 81], [79, 83, 86, 83]];
   function schedule() {
     if (!ctx || !enabled) return;
-    const spb = 0.42;
+    const spb = mood === 'noite' ? 0.62 : mood === 'tarde' ? 0.5 : 0.42;
     while (nextT < ctx.currentTime + 1.2) {
       const bar = Math.floor(beat / 8) % 4, i = beat % 8, ch = CH[bar];
       if (i === 0) tone(N(ch[0] - 12), nextT, spb * 7, 'sine', 0.05, musicGain);
@@ -72,5 +72,6 @@ window.AUDIO = (function () {
     if (!ctx) return;
     if (document.hidden) ctx.suspend().catch(() => {}); else if (enabled) ctx.resume().catch(() => {});
   });
-  return { init, resume, sfx, startMusic, stopMusic, setEnabled, isEnabled: () => enabled };
+  function setMood(m) { mood = m; if (musicGain) musicGain.gain.value = m === 'noite' ? 0.4 : 0.5; }
+  return { init, resume, sfx, setMood, startMusic, stopMusic, setEnabled, isEnabled: () => enabled };
 })();

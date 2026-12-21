@@ -322,6 +322,98 @@ window.CONTENT = {
     }
   },
 
+  /* ---------- DEPOIS DO FINAL: textos das interações extras (EDITE AQUI) ---------- */
+  pos: {
+    menu: { album: "Álbum de lembranças", foto: "Modo foto", deivid_chamar: "Chamar o Deivid", deivid_dispensar: "Pedir pro Deivid ficar", gatos_chamar: "Chamar Niko e Gato", gatos_dispensar: "Mandar os gatos pra casa", horario: "Horário: " },
+    horarios: { dia: "dia", tarde: "pôr do sol", noite: "noite" },
+    escolha_cancelar: "Voltar",
+
+    /* Deivid */
+    deivid_titulo: "Deivid",
+    deivid_opcoes: { conversar: "Conversar", piquenique: "Fazer um piquenique", foto: "Tirar uma foto juntos", seguir: "Vem comigo, Bê?", ficar: "Pode ficar por aqui, Bê" },
+    deivid_conversa: [
+      ["Sabe o que eu mais gosto? Chegar em casa e ter você do lado, no escritório, mesmo quando a gente tá cada um no seu mundo. 💙"],
+      ["Aqui na ilha eu só penso em uma coisa: como a gente vai ficar velhinho junto, rindo das mesmas piadas. 😄"],
+      ["Se tivesse um bug na nossa história, eu faria teste e mais teste… mas ela é perfeita. Só tem feature boa! 🐞✨"],
+      ["Você deixa tudo tão bonito, Bê. Até a ilha parece decorada por você. 🪴"],
+      ["Já pensou na próxima viagem? Eu já tô com a mala na cabeça. 🧳"],
+      ["Niko e Gato tão cuidando bem de você. Eles têm o melhor humano do mundo. 🐱🐱"]
+    ],
+    deivid_seguir: ["Claro, Bê! Vou logo atrás de você. 💙"],
+    deivid_ficar: ["Tá bom, Bê. Fico por aqui te esperando. Qualquer coisa, é só chamar!"],
+    deivid_chamado: "O Deivid está indo atrás de você 💙",
+
+    /* Piquenique */
+    piquenique: [
+      ["Deivid: Bê, trouxe uma coisinha pra gente…", "Ele abre uma toalha xadrez, uma cestinha, e dois sorvetes de casquinha. 🍦"],
+      ["Deivid: Dessa vez eu cuido pra você não sujar o nariz. 😏", "Júnior: Hahaha, eu agradeço! 🤭"],
+      ["Os dois sentam lado a lado, ombro com ombro, olhando a ilha inteira cheia de luz."],
+      ["Deivid: Obrigado por cada dia, Bê. Eu te amo.", "Júnior: Eu também te amo, Bê. 💙"]
+    ],
+    piquenique_repetido: ["Mais um piquenique! A cestinha dessa vez tem café, pão de queijo e muita risada. ☕🧀"],
+    piquenique_toast: "Piquenique do casal ✨",
+
+    /* Gatos */
+    gatos_titulo: { niko: "Niko", gato: "Gato" },
+    gatos_opcoes: { carinho: "Fazer carinho", bolinha: "Brincar com a bolinha", seguir: "Vem comigo!", ficar: "Pode ficar aqui" },
+    gatos_carinho: [
+      ["Miau! Ele se esfrega na sua perna e ronrona alto. 🐱💤"],
+      ["Você coça atrás da orelha e ele fecha os olhinhos. Ronrom ronrom."],
+      ["Ele vira de barriga pra cima. É uma armadilha, mas você cai mesmo assim! 😹"]
+    ],
+    gatos_bolinha: ["Você joga a bolinha e os dois saem correndo atrás! 🧶"],
+    gatos_seguir: "Os gatinhos vão atrás de você! 🐾",
+    gatos_ficar: "Os gatinhos voltaram pra casa.",
+
+    /* Pesca e conchas */
+    pesca: {
+      acao: "Pescar", esperando: "Lançando a linha…", puxou: "Puxou!",
+      peixes: ["uma tilápia", "uma sardinha", "um peixinho-azul", "um baiacu bem fofo", "um robalo", "um peixe-palhaço (onde você achou isso?)"],
+      conchas: ["uma concha rosada", "uma concha espiralada", "uma estrela-do-mar", "uma concha brilhante"],
+      outros: ["uma bota velha 👢 (clássico!)", "uma latinha amassada. Vamos reciclar! ♻️", "nada… mas a paisagem tá linda."],
+      garrafa: "uma garrafa com um bilhete dentro! 💌",
+      total: "Pescarias: {n} · Peixes: {p} · Conchas: {c}"
+    },
+    boiar_de_novo: [
+      "A água borbulha e levanta você devagarinho. É tão bom boiar aqui que o tempo some. 💧",
+      "Você fecha os olhos e boia. Do outro lado do céu, o farol pisca pra você. ✨"
+    ],
+
+    /* Bilhetinhos do Deivid (6) */
+    bilhete_acao: "Ler bilhete",
+    bilhetes: [
+      "“Bê, se você achou este bilhete, é porque me procurou. E eu sempre vou te esperar do outro lado. 💙” — Deivid",
+      "“Você me ensinou que casa é uma pessoa. E a minha é você.” — Deivid",
+      "“Lembra do nariz com sorvete? Eu lembro até hoje. Foi ali que eu me apaixonei. 🍦” — Deivid",
+      "“Obrigado por cada viagem, por cada risada e por cada café feito do seu jeito.” — Deivid",
+      "“Quando bater um dia difícil, lembra: eu tô ao seu lado, sempre. 🫶” — Deivid",
+      "“Último bilhete: eu te escolheria mil vezes, em qualquer vida, em qualquer ilha. Eternamente seu, Bê. 💙🏝️” — Deivid"
+    ],
+    bilhetes_todos: ["Você achou todos os bilhetes! 💌", "Dá pra ouvir o Deivid de longe: “Te amo, Bê!”"],
+    bilhetes_contador: "Bilhetes: {n}/{t}",
+
+    /* Escritório */
+    escritorio: {
+      titulo: "O nosso escritório",
+      entrada: ["Dois cantinhos, duas mesas, lado a lado. É aqui que a gente passa a maior parte do tempo juntos. 💻💻"],
+      itens: [
+        { nome: "Mesa do Deivid", texto: ["Três monitores, café frio e uma planilha de testes. Na tela: “142 testes passando ✅”.", "Um post-it: “Não esquecer de abraçar o Júnior hoje.” 💛"] },
+        { nome: "Mesa do Júnior", texto: ["Moodboard de cores terracota e azul-marinho, referências de design e uma plantinha ao lado do teclado. 🪴", "Dá pra sentir o olho de designer em cada detalhe."] },
+        { nome: "Cafeteira", texto: ["A cafeteira é a terceira pessoa do escritório. Sempre cheia, sempre quente. ☕"] },
+        { nome: "Gatos", texto: ["Niko dorme em cima do teclado e Gato observa tudo de cima da estante. Trabalham duro, os dois. 😹"] },
+        { nome: "Quadro de fotos", texto: ["Um mural cheio de fotos: a casquinha, o Carnaval, o Jalapão, a neve do Chile, as alianças… Cada uma tem uma história. 🖼️"] },
+        { nome: "Janela", texto: ["Pela janela dá pra ver a ilha inteira, e lá no alto o farol aceso, sempre piscando pra vocês. 🌅"] }
+      ],
+      sair: "Sair do escritório"
+    },
+
+    /* Foto */
+    foto: { titulo: "Modo foto", dica: "Ande até um lugar bonito e toque em 📸.", salvar: "Salvar foto", compartilhar: "Compartilhar", outra: "Tirar outra", fechar: "Fechar", legenda: "Rumo ao Farol, Bê" },
+
+    /* Álbum */
+    album: { titulo: "Álbum de lembranças", bloqueada: "Ainda não encontrada", carta: "Reler a carta", coleção: "Coleção da ilha", voltar: "Voltar" }
+  },
+
   /* ---------- Fervedouros do Jalapão (um texto por fervedouro) ---------- */
   fervedouros: [
     ["Você entra devagar e a água borbulha por baixo. Dá pra boiar sem afundar! 💧"],

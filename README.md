@@ -15,6 +15,19 @@ HTML + CSS + JavaScript puro, **sem build**, instalável como aplicativo (PWA) e
 
 ---
 
+## 🎁 Depois do final (modo livre)
+
+Depois da carta, o Júnior pode continuar explorando e brincando na ilha. Os textos estão em `js/content.js`, no bloco `pos`.
+
+- **Deivid** (no farol): conversar, fazer um piquenique, tirar foto juntos e pedir pra ele acompanhar atrás do Júnior.
+- **Niko e Gato** (na varanda da casa): fazer carinho, brincar com a bolinha e chamar os dois para seguirem o Júnior.
+- **Modo foto** (botão 📸 ou menu): foto em moldura polaroid, que pode ser salva ou compartilhada.
+- **Álbum de lembranças** (menu): reabre todas as lembranças já encontradas e a carta.
+- **Pesca e conchas**: 5 pontos com placa pela praia. Boiar de novo nos fervedouros do Jalapão.
+- **Bilhetinhos do Deivid**: 6 garrafas escondidas na areia, com mensagens de carinho (também podem ser pescadas).
+- **Escritório da casa**: entre na porta da casa dos Bês e veja as duas mesas, a cafeteira e os gatos.
+- **Pôr do sol e noite** (menu "Horário"): o céu muda, aparecem vaga-lumes e a música fica mais lenta.
+
 ## ✏️ O que você deve personalizar
 
 Tudo que é texto está em **`js/content.js`**. Procure por `✏️ EDITE AQUI`.

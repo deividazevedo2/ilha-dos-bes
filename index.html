@@ -31,6 +31,7 @@
     <div class="pill" id="hudHearts" aria-label="Corações coletados"><img id="heartIcon" alt=""><span id="heartCount">0/0</span></div>
   </div>
   <button id="btnMenu" class="ghost" aria-label="Menu" hidden>⋯</button>
+  <button id="btnCam" class="ghost" aria-label="Modo foto" hidden>📸</button>
   <div id="toast" role="status" aria-live="polite"></div>
 
   <!-- Controles de toque -->
@@ -96,8 +97,67 @@
       <button id="mInstall" class="btn alt" hidden>Instalar jogo</button>
       <button id="mIos" class="btn alt" hidden>Como instalar no iPhone</button>
       <button id="mLetter" class="btn alt" hidden>Reler a carta</button>
+      <button id="mAlbum" class="btn alt">Álbum de lembranças</button>
+      <div id="mExtras" hidden>
+        <button id="mPhoto" class="btn alt">Modo foto</button>
+        <button id="mDeivid" class="btn alt">Chamar o Deivid</button>
+        <button id="mGatos" class="btn alt">Chamar Niko e Gato</button>
+        <button id="mHorario" class="btn alt">Horário: dia</button>
+      </div>
       <button id="mReset" class="btn danger">Reiniciar jogo</button>
       <button id="mClose" class="btn">Voltar ao jogo</button>
+    </div>
+  </div>
+
+  <!-- Escolhas (depois do final) -->
+  <div id="choice" class="overlay" hidden>
+    <div class="card choice-card">
+      <h3 id="choiceTitle"></h3>
+      <div id="choiceBtns"></div>
+    </div>
+  </div>
+
+  <!-- Álbum de lembranças -->
+  <div id="album" class="overlay" hidden>
+    <div class="card album-card">
+      <h3 id="albumTitle">Álbum de lembranças</h3>
+      <div id="albumGrid"></div>
+      <p id="albumInfo" class="album-info"></p>
+      <button id="albumLetter" class="btn alt" hidden>Reler a carta</button>
+      <button id="albumClose" class="btn">Voltar</button>
+    </div>
+  </div>
+
+  <!-- Escritório -->
+  <div id="office" class="overlay" hidden>
+    <div class="card office-card">
+      <h3 id="officeTitle"></h3>
+      <canvas id="officeCv" width="160" height="96" aria-label="Escritório do casal"></canvas>
+      <div id="officeBtns"></div>
+      <button id="officeClose" class="btn">Sair do escritório</button>
+    </div>
+  </div>
+
+  <!-- Modo foto -->
+  <div id="photoBar" hidden>
+    <p id="photoHint"></p>
+    <div class="photo-row">
+      <button id="photoClose" class="btn alt">Fechar</button>
+      <button id="photoShot" class="shutter" aria-label="Tirar foto">📸</button>
+    </div>
+  </div>
+  <div id="flash" aria-hidden="true"></div>
+  <div id="photoRes" class="overlay" hidden>
+    <div class="card photo-card">
+      <img id="photoImg" alt="Foto tirada no jogo">
+      <div class="photo-row">
+        <button id="photoSave" class="btn">Salvar foto</button>
+        <button id="photoShare" class="btn alt" hidden>Compartilhar</button>
+      </div>
+      <div class="photo-row">
+        <button id="photoAgain" class="btn alt">Tirar outra</button>
+        <button id="photoDone" class="btn alt">Fechar</button>
+      </div>
     </div>
   </div>
 
@@ -170,6 +230,7 @@
   <script src="js/sprites.js"></script>
   <script src="js/map.js"></script>
   <script src="js/audio.js"></script>
+  <script src="js/extras.js"></script>
   <script src="js/game.js"></script>
 </body>
 </html>

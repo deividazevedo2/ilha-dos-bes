@@ -110,7 +110,7 @@
   }
   function solids() {
     const list = npcList.concat([gelinho]);
-    if (state.lighted) list.push(deivid);
+    if (state.lighted && !(window.EXTRAS && EXTRAS.deividDrawn())) list.push(deivid);
     if (celianeOn()) list.push(celiane);
     return list;
   }
@@ -309,6 +309,7 @@
   function closeMemo() {
     if (performance.now() - memoOpenAt < 500) return;
     $('memo').hidden = true; mode = 'play';
+    if (window.EXTRAS) EXTRAS.afterMemo();
     if (lastMemoId === 'mudanca' && state.visita === 0) setTimeout(startVisita, 1100);
     if (allDone() && !state.lighted) checkLight();
     else if (modalFirst) {
@@ -418,7 +419,8 @@
     if (placaRua) out.push({ x: (placaRua.tx + 0.5) * TILE, y: (placaRua.ty + 1.6) * TILE, r: 18, label: 'Ler', use: SIGN.placaRua });
     if (placaV) out.push({ x: (placaV.tx + 1) * TILE, y: (placaV.ty + 1.6) * TILE, r: 20, label: 'Ler', use: SIGN.placaViagens });
     if (gateClosed()) out.push({ x: POI.farolFront[0] * TILE, y: POI.farolFront[1] * TILE, r: 20, label: state.chave === 1 ? 'Usar chave' : 'Portão', use: () => state.chave === 1 ? openGate() : say('', allDone() ? C.portao_fechado_pronto : C.portao_fechado) });
-    if (state.lighted) out.push({ x: deivid.x, y: deivid.y, r: 24, label: state.finished ? 'Conversar' : 'Abraçar', use: () => talkDeivid(), prio: 3 });
+    if (state.lighted && !state.finished) out.push({ x: deivid.x, y: deivid.y, r: 24, label: 'Abraçar', use: () => talkDeivid(), prio: 3 });
+    if (window.EXTRAS && state.finished) out.push(...EXTRAS.interactables());
     return out;
   }
   function talkNpc(id) {
@@ -439,6 +441,7 @@
     else say(C.deivid.nome, C.deivid.repetir, () => openLetter());
   }
   function doorHome() {
+    if (state.finished && window.EXTRAS) return EXTRAS.enterOffice();
     const lines = C.casa.slice(); if (state.cats.niko && state.cats.gato) lines.push(...C.casa_gatos);
     say('Casa dos Bês', lines);
   }
@@ -502,7 +505,7 @@
     if (hug) hug.t += dt;
 
     P.moving = false;
-    if (mode === 'play') {
+    if (mode === 'play' || mode === 'photo') {
       const [ix, iy] = inputVec();
       if (ix || iy) {
         const sp = (state.uber === 1 ? 80 : 58) * dt;
@@ -524,6 +527,7 @@
       }
       cand = best;
     } else cand = null;
+    if (window.EXTRAS) EXTRAS.update(dt);
     const btn = $('btnA');
     btn.classList.toggle('ready', !!cand);
     if (mode === 'play') $('btnALabel').textContent = cand ? cand.label : 'Interagir';
@@ -585,7 +589,8 @@
     // vasos
     for (const p of potSpots) list.push({ y: p.y, f: g => { shadow(g, p.x, p.y, 8); g.drawImage(S.get('vaso', { bloom: !!state.pots[p.id] }), Math.round(p.x) - 7, Math.round(p.y) - 15); } });
     // gatos
-    for (const k of ['niko', 'gato']) {
+    if (window.EXTRAS && state.finished) EXTRAS.collect(list);
+    else for (const k of ['niko', 'gato']) {
       const found = state.cats[k]; const pos = found ? porch[k] : catSpots[k];
       if (!found && !questOn('cleide')) continue;
       list.push({ y: pos.y, f: g => { shadow(g, pos.x, pos.y, 9); g.drawImage(S.catSprite(k, Math.floor(time * 2 + (k === 'gato' ? 1 : 0)) % 2), Math.round(pos.x) - 7, Math.round(pos.y) - 13); } });
@@ -598,7 +603,7 @@
     for (const s of memoSpots) if (memoAvail(s)) list.push({ y: s.y - 4, f: g => drawSpot(g, s) });
     // Deivid
     const showD = state.lighted;
-    if (showD && !hug) list.push({ y: deivid.y, f: g => drawPerson(g, 'deivid', deivid.x, deivid.y, 2, Math.floor(time * 1.5) % 2 ? 0 : 2) });
+    if (showD && !hug && !(window.EXTRAS && EXTRAS.deividDrawn())) list.push({ y: deivid.y, f: g => drawPerson(g, 'deivid', deivid.x, deivid.y, 2, Math.floor(time * 1.5) % 2 ? 0 : 2) });
     // jogador
     if (!hug && state.uber === 1) list.push({ y: P.y, f: g => drawCar(g) });
     else if (!hug) list.push({ y: P.y, f: g => { const fr = P.moving ? [1, 0, 3, 2][Math.floor(P.anim / 0.11) % 4] : 0; drawPerson(g, 'junior', P.x, P.y, P.dir, fr); } });
@@ -625,6 +630,7 @@
 
     drawGuide();
 
+    if (window.EXTRAS) EXTRAS.drawTint(ctx);
     // luz do farol (entardecer + feixes)
     if (state.lighted) {
       ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -645,6 +651,7 @@
       ctx.fillStyle = gl; ctx.fillRect(lx - 26, ly - 26, 52, 52);
       ctx.restore();
     }
+    if (window.EXTRAS) EXTRAS.drawFireflies(ctx);
   }
 
   function drawCar(g) {
@@ -793,7 +800,7 @@
   }
 
   /* =========================== MENU / REINICIAR =========================== */
-  function openMenu() { if (mode !== 'play') return; mode = 'menu'; $('mLetter').hidden = !state.finished; $('mSound').textContent = 'Som: ' + (A.isEnabled() ? 'ligado' : 'desligado'); $('menu').hidden = false; }
+  function openMenu() { if (mode !== 'play') return; mode = 'menu'; if (window.EXTRAS) EXTRAS.refreshMenu(); $('mLetter').hidden = !state.finished; $('mSound').textContent = 'Som: ' + (A.isEnabled() ? 'ligado' : 'desligado'); $('menu').hidden = false; }
   function closeMenu() { $('menu').hidden = true; mode = 'play'; }
   $('btnMenu').addEventListener('click', openMenu);
   $('mClose').addEventListener('click', closeMenu);
@@ -907,6 +914,13 @@
   }
 
   setup();
+  if (window.EXTRAS) EXTRAS.init({
+    get state() { return state; }, P, M, POI, S, A, C, cv, deivid, porch, heartSpots, memoSpots, itemSpots, potSpots, poolSpots, npcList,
+    say, toast, spawn, save: () => save(), openMemo, openLetter, shadow, drawPerson, boxBlocked,
+    getMode: () => mode, setMode: m => { mode = m; }, time: () => time, hugging: () => !!hug,
+    closeMenu: () => { $('menu').hidden = true; mode = 'play'; },
+    view: () => ({ sc, camX: Math.round(cam.x), camY: Math.round(cam.y), vw, vh })
+  });
   requestAnimationFrame(frame);
 
   // ganchos para testes
@@ -914,6 +928,6 @@
     get state() { return state; }, get mode() { return mode; }, P, M, C, QUESTS, remaining, memoCount, heartCount, TOTAL_HEARTS,
     tp(tx, ty) { P.x = tx * TILE; P.y = ty * TILE; cam.x = P.x; cam.y = P.y; }, action, start, save, load,
     get cand() { return cand; }, questOn, memoAvail, stageReached, guideTarget, poolSpots, boiar, openPhone, arrive, unstick, giveKey, openGate, checkLight, celiane, startVisita, interactables, boxBlocked, memoSpots, itemSpots, heartSpots, potSpots, catSpots, npcList, gelinho, deivid, say, openMemo, closeMemo, openLetter, TILE,
-    reload() { load(); }, get hug() { return hug; }
+    reload() { load(); }, get hug() { return hug; }, get X() { return window.EXTRAS; }
   };
 })();

@@ -1,12 +1,12 @@
 /* Service worker: guarda o jogo no aparelho para abrir offline.
    Todos os caminhos são relativos, então funciona em usuario.github.io/nome-do-repo/.
    Ao mudar qualquer arquivo do jogo, aumente o número de VERSION para forçar a atualização. */
-const VERSION = 'v17';
+const VERSION = 'v18';
 const CACHE = 'ilha-dos-bes-' + VERSION;
 
 const CORE = [
   './', './index.html', './style.css', './manifest.webmanifest',
-  './js/content.js', './js/sprites.js', './js/map.js', './js/audio.js', './js/game.js',
+  './js/content.js', './js/sprites.js', './js/map.js', './js/audio.js', './js/extras.js', './js/game.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-192.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'
 ];
 // Fotos opcionais: se o arquivo não existir, é ignorado sem quebrar a instalação.
