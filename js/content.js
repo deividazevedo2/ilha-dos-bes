@@ -473,11 +473,11 @@ window.CONTENT = {
       titulo: "O nosso escritório",
       entrada: ["Dois cantinhos, duas mesas, lado a lado. É aqui que a gente passa a maior parte do tempo juntos. 💻💻"],
       itens: [
-        { nome: "Mesa do Deivid", texto: ["Três monitores, café frio e uma planilha de testes. Na tela: “142 testes passando ✅”.", "Um post-it: “Não esquecer de abraçar o Júnior hoje.” 💛"] },
-        { nome: "Mesa do Júnior", texto: ["Moodboard de cores terracota e azul-marinho, referências de design e uma plantinha ao lado do teclado. 🪴", "Dá pra sentir o olho de designer em cada detalhe."] },
-        { nome: "Cafeteira", texto: ["A cafeteira é a terceira pessoa do escritório. Sempre cheia, sempre quente. ☕"] },
-        { nome: "Gatos", texto: ["Niko dorme em cima do teclado e Gato observa tudo de cima da estante. Trabalham duro, os dois. 😹"] },
-        { nome: "Quadro de fotos", texto: ["Um mural cheio de fotos: a casquinha, o Carnaval, o Jalapão, a neve do Chile, as alianças… Cada uma tem uma história. 🖼️"] },
+        { nome: "Mesa do Deivid", texto: ["Dois monitores e uma planilha de testes. Na tela: “142 testes passando ✅”.", "Um post-it: “Não esquecer de abraçar o Júnior hoje.” 💛"] },
+        { nome: "Mesa do Júnior", texto: ["Moodboard de cores terracota e azul-marinho, referências de design, uma plantinha e uma caneca de café sempre por perto. 🪴☕", "Dá pra sentir o olho de designer em cada detalhe."] },
+        { nome: "Café do Júnior", texto: ["A cafeteira mora lá na cozinha, e o Júnior faz a viagem de ida e volta o dia inteiro: café todo dia, o dia todo. ☕", "No escritório, só a caneca fica de guarda. 😄"] },
+        { nome: "Gatos", texto: ["O Niko dorme na prateleira da janela, de frente pro sol. 😴", "O Gato prefere o teclado do Deivid, ou a cadeira do Júnior quando ele sai da mesa. Os dois levam o cochilo muito a sério. 😹"] },
+        { nome: "Quadros", texto: ["Arte abstrata em terracota e azul-marinho, com a assinatura do olhar de designer do Júnior. 🎨"] },
         { nome: "Janela", texto: ["Pela janela dá pra ver a ilha inteira, e lá no alto o farol aceso, sempre piscando pra vocês. 🌅"] }
       ],
       sair: "Sair do escritório"
