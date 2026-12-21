@@ -45,7 +45,8 @@ window.CONTENT = {
       id: "namoro",
       titulo: "Rua da Aurora",
       foto: "assets/fotos/lembranca3.jpg",
-      legenda: "Recife, Carnaval",
+      fotoPos: "50% 50%",
+      legenda: "Carnaval em Recife",
       texto:
         "Viajamos pra Recife pro Carnaval e, na Rua da Aurora, você se ajoelhou e me pediu em namoro. " +
         "Eu aceitei na hora, com o coração disparado. " +
@@ -55,6 +56,7 @@ window.CONTENT = {
       id: "casamento",
       titulo: "O anel na areia",
       foto: "assets/fotos/lembranca4.jpg",
+      fotoPos: "50% 75%",
       legenda: "Praia — o dia do pedido",
       texto:
         "Num outro dia, ainda antes de morarmos juntos, eu levei um anel até a areia da praia e pedi você em casamento. " +
