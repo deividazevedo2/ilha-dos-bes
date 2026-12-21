@@ -64,6 +64,7 @@ window.CONTENT = {
       id: "vida",
       titulo: "Nossa vida: casa, gatos e estrada",
       foto: "assets/fotos/lembranca5.jpg",
+      fotoPos: "50% 20%",        // enquadramento da foto na moldura (x% y%); ajuste se cortar algo importante
       legenda: "Chile, Jalapão, Tabatinga, Natal, Recife…",
       texto:
         "O Niko e o Gato viraram nossos filhos, e a casa ficou completa. " +

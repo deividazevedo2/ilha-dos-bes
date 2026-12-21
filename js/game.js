@@ -258,6 +258,7 @@
     if (m.foto) {
       const img = new Image(); img.alt = m.titulo; img.draggable = false;
       img.onload = () => { box.innerHTML = ''; box.appendChild(img); };
+      img.style.objectPosition = m.fotoPos || '50% 40%';
       img.onerror = ph; img.src = m.foto;
       ph();
     } else ph();
