@@ -293,10 +293,10 @@ window.CONTENT = {
     aurora: {
       nome: "Dona Aurora",
       inicio: [
-        "Ai, meu querido! A minha sombrinha de frevo voou da ponte e caiu do outro lado do rio.",
-        "Você pode buscar pra mim? Ela deve estar na margem de lá."
+        "Ai, meu querido! A minha sombrinha de frevo voou com o vento e sumiu, não sei pra onde foi.",
+        "Você pode buscar pra mim? Ela deve estar em algum lugar da ilha. Dê uma volta e procure!"
       ],
-      andamento: ["Minha sombrinha de frevo está do outro lado da ponte, meu bem."],
+      andamento: ["Minha sombrinha de frevo ainda está perdida, meu bem. Ela deve estar em algum lugar da ilha. Procure bem!"],
       fim: [
         "Minha sombrinha! Agora é só abrir e dançar! 💃",
         "Aqui na Rua da Aurora muito amor já atravessou essa ponte. Dizem que é lugar de pedido de namoro…",
@@ -324,7 +324,7 @@ window.CONTENT = {
       nome: "Dona Berê",
       inicio: [
         "Oi! Eu sou a Dona Berê, arquiteta.",
-        "Esses 3 vasos de design aqui por perto estão sem vida, e eu sozinha não dou conta. Você tem olho de designer, né? Pode dar um jeito neles?"
+        "Tenho 3 vasos de design espalhados pela ilha, todos sem vida, e eu sozinha não dou conta de cuidar deles. Você tem olho de designer, né? Procure os vasos por aí e dê um jeito neles!"
       ],
       andamento: ["Ainda faltam {faltam} vasos para você enfeitar. Você tem olho de designer, confio!"],
       fim: [
