@@ -126,6 +126,16 @@
     return o;
   }
 
+  /* Um ponto (em tiles) fica "escondido" se um objeto mais ao sul (casa, palmeira, busto…) é desenhado por cima dele. */
+  function coveredBy(o, X, Y) {
+    return o.sortY > Y && X + 5 > o.px && X - 5 < o.px + o.w && ((Y - 3 >= o.py && Y - 3 < o.py + o.h) || (Y - 12 >= o.py && Y - 12 < o.py + o.h));
+  }
+  function hiddenAt(x, y) {
+    const X = x * TILE, Y = y * TILE;
+    for (const o of objects) if (o.name !== 'veleiro' && coveredBy(o, X, Y)) return true;
+    return false;
+  }
+
   // casas
   const casaBes = place('casa', 19, 19, { roof: '#c8643c', roofD: '#a34e2c', wall: '#f2e8d5', door: '#2c4a7a', chimney: true }, { id: 'casa' });
   place('casa', 27, 19, { roof: '#2c4a7a', roofD: '#1d3557', wall: '#efe0c8', door: '#c8643c' });
@@ -214,6 +224,7 @@
         const x = cx + dx, y = cy + dy;
         if (!walkable(x, y)) continue;
         if (G[y][x] === T.BRIDGE) continue;
+        if (hiddenAt(x + .5, y + .5)) continue;
         let ok = true;
         for (const q of reserved) if (Math.hypot(q[0] - (x + .5), q[1] - (y + .5)) < (minDist || 1.4)) { ok = false; break; }
         if (!ok) continue;
@@ -258,6 +269,7 @@
           if (!okTile(x, y, types, cl)) continue;
           const c = [x + .5, y + .5];
           if (reserved.some(q => Math.hypot(q[0] - c[0], q[1] - c[1]) < av)) continue;
+          if (hiddenAt(c[0], c[1])) continue;
           if (out.some(q => Math.hypot(q[0] - c[0], q[1] - c[1]) < sp)) continue;
           if (o.far && Math.hypot(c[0] - o.far[0], c[1] - o.far[1]) < o.farD) continue;
           if (o.near && Math.hypot(c[0] - o.near[0], c[1] - o.near[1]) > o.nearD) continue;
@@ -318,12 +330,18 @@
   }
   function nearReserved(x, y, d) { for (const q of reserved) if (Math.hypot(q[0] - (x + .5), q[1] - (y + .5)) < d) return true; return false; }
   function nearOcc(x, y, r) { for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (inb(x + dx, y + dy) && occ[y + dy][x + dx]) return true; return false; }
+  // árvores e arbustos nunca podem cobrir um item, gatinho, coração, morador ou lembrança
+  function wouldHide(name, x, y) {
+    const d = S.DEFS[name];
+    const o = { px: x * TILE - (d.w - d.fw * TILE) / 2, py: (y + 1) * TILE - d.h, w: d.w, h: d.h, sortY: (y + 1) * TILE };
+    return reserved.some(q => coveredBy(o, q[0] * TILE, q[1] * TILE));
+  }
   const treeSpots = [];
   for (let y = 2; y < H - 2; y++) for (let x = 2; x < W - 2; x++) {
     const t = G[y][x];
     if (t !== T.GRASS && t !== T.SNOW) continue;
     if (nearTypes(x, y, [T.PATH, T.PROM, T.SAND, T.BRIDGE, T.WALL, T.STONE, T.SOIL], 1) || nearTypes(x, y, [T.WATER, T.SHALLOW, T.RIVER], 1)) continue;
-    if (nearReserved(x, y, 1.8) || nearOcc(x, y, 1)) continue;
+    if (nearReserved(x, y, 1.8) || nearOcc(x, y, 1) || wouldHide(t === T.SNOW ? 'pinheiro' : 'arvore', x, y)) continue;
     let p = 0.055;
     if (t === T.SNOW) p = 0.12;
     if (x >= 4 && x <= 11 && y >= 5 && y <= 13) p = 0.22;       // bosque noroeste
@@ -343,7 +361,7 @@
   for (let y = 2; y < H - 2; y++) for (let x = 2; x < W - 2; x++) {
     if (G[y][x] !== T.GRASS || occ[y][x]) continue;
     if (nearTypes(x, y, [T.PATH, T.PROM, T.SAND, T.BRIDGE, T.WALL, T.STONE], 1) || nearTypes(x, y, [T.WATER, T.SHALLOW, T.RIVER], 1)) continue;
-    if (nearReserved(x, y, 1.5)) continue;
+    if (nearReserved(x, y, 1.5) || wouldHide('arbusto', x, y)) continue;
     if (hash(x, y, 2) < 0.018) place('arbusto', x, y, undefined, { });
   }
   // flores e capim (decor sem colisão)
