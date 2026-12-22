@@ -258,7 +258,12 @@
     } else if (st === 1) {
       if (remaining(id) === 0) finishQuest(id);
       else say(N.nome, N.andamento.map(rep));
-    } else say(N.nome, N.depois);
+    } else {
+      // depois do final, o Seu Marcos já explica como embarcar (ou que está tudo pronto)
+      let dep = N.depois;
+      if (id === 'marcos' && state.finished && window.EXTRAS && N.depois_final) dep = ['deivid', 'niko', 'gato'].every(k => EXTRAS.follows(k)) ? N.depois_junto : N.depois_final;
+      say(N.nome, dep);
+    }
   }
   function finishQuest(id) {
     const N = C.npcs[id];

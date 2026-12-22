@@ -266,9 +266,9 @@ window.EXTRAS = (function () {
     const e = ex(), L = P2();
     if (boat) return [{ x: G.P.x, y: G.P.y, r: 999, label: (P2().barco || C.pos.barco).descer, use: () => disembark(), prio: -9 }];
     // Deivid
-    out.push({ x: F.deivid.x, y: F.deivid.y, r: 26, label: 'Deivid', use: deividMenu, prio: follows('deivid') ? -3 : 3 });
+    out.push({ x: F.deivid.x, y: F.deivid.y, r: 26, label: 'Deivid', use: deividMenu, prio: follows('deivid') ? -10 : 3 });
     // gatos
-    for (const k of ['niko', 'gato']) out.push({ x: F[k].x, y: F[k].y, r: follows(k) ? 24 : 20, label: k === 'niko' ? 'Niko' : 'Gato', use: () => catMenu(k), prio: follows(k) ? -3 : 1 });
+    for (const k of ['niko', 'gato']) out.push({ x: F[k].x, y: F[k].y, r: follows(k) ? 24 : 20, label: k === 'niko' ? 'Niko' : 'Gato', use: () => catMenu(k), prio: follows(k) ? -10 : 1 });
     // pesca
     for (const s of fishSpots) out.push({ x: s.x, y: s.y, r: 20, label: L.pesca.acao, use: () => startFish(s) });
     // bilhetes

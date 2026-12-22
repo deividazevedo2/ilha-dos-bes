@@ -366,7 +366,15 @@ window.CONTENT = {
         "Olha lá no monumento do Cristo, na pontinha da ilha: algo brilhou. Parece uma lembrança de vocês! ✨"
       ],
       bloqueado: ["Oi! Eu sou o Marcos, barqueiro. O mar hoje está de ressaca…", "Volte mais tarde, tá? Aí eu te peço uma ajudinha."],
-      depois: ["Lembra do passeio de barco que você ganhou? Depois que o farol acender, traga o Deivid, o Niko e o Gato. Arraial do Cabo que o diga! ⛵"]
+      depois: ["Lembra do passeio de barco que você ganhou? Depois que o farol acender, traga o Deivid, o Niko e o Gato. Arraial do Cabo que o diga! ⛵"],
+      depois_final: [
+        "O farol está aceso e o seu passeio de barco está liberado! ⛵",
+        "É só chamar o Deivid, o Niko e o Gato pelo menu (⋯) pra seguirem você. Depois vá até o veleiro, no cais da Praia de Tabatinga 2, no lado leste da ilha, e toque em Embarcar."
+      ],
+      depois_junto: [
+        "Olha só, a família toda junta! ⛵",
+        "Pode ir pro cais da Praia de Tabatinga 2, no lado leste da ilha, e tocar em Embarcar no veleiro. Bom passeio!"
+      ]
     },
     ze: {
       nome: "Seu Zé",
