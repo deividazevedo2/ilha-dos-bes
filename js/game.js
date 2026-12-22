@@ -453,7 +453,7 @@
       $('endcard').hidden = false; mode = 'modal-end';
     } else mode = 'play';
   });
-  $('endExplore').addEventListener('click', () => { $('endcard').hidden = true; mode = 'play'; });
+  $('endExplore').addEventListener('click', () => { $('endcard').hidden = true; mode = 'play'; if (window.EXTRAS) EXTRAS.afterEnd(); });
   $('endReread').addEventListener('click', () => { $('endcard').hidden = true; openLetter(); });
 
   /* =========================== INTERAÇÕES =========================== */

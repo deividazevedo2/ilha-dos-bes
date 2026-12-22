@@ -148,6 +148,9 @@ A praia preferida do casal tem falésia, pedras e mar calmo, sem barracas nem co
 ## 💌 Bilhete de abertura
 Na primeira vez que o jogo é aberto, antes da narração, aparece um bilhete "Para o Júnior" com o botão "Abrir o jogo". Para mudar o texto, edite `abertura.bilhete` em `js/content.js`.
 
+## 🌴 Depois do final
+Ao tocar em **Explorar a ilha**, o jogo mostra a lista **"O que fazer agora?"** (a mesma lista fica no menu ⋯). No alto da tela aparece um contador **💌 n/7** com os bilhetes do Deivid encontrados. O texto da lista fica em `o_que_fazer` no `js/content.js`.
+
 ## 💡 Dicas nas missões
 Ao voltar a falar com quem pediu a ajuda (ou com a nossa casa, na missão dos gatos) durante uma missão, aparece o botão **Pedir uma dica**. A pista diz a região da ilha e um ponto de referência perto (por exemplo, "no sul da ilha, perto da sorveteria"), sem seta. Os textos ficam em `dica` no `js/content.js`, incluindo a lista de pontos de referência.
 

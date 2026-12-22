@@ -436,7 +436,15 @@ window.CONTENT = {
 
   /* ---------- DEPOIS DO FINAL: textos das interações extras (EDITE AQUI) ---------- */
   pos: {
-    menu: { album: "Álbum de lembranças", foto: "Modo foto", deivid_chamar: "Chamar o Deivid", deivid_dispensar: "Pedir pro Deivid ficar", gatos_chamar: "Chamar Niko e Gato", gatos_dispensar: "Mandar os gatos pra casa", horario: "Horário: " },
+    menu: { album: "Álbum de lembranças", foto: "Modo foto", deivid_chamar: "Chamar o Deivid", deivid_dispensar: "Pedir pro Deivid ficar", gatos_chamar: "Chamar Niko e Gato", gatos_dispensar: "Mandar os gatos pra casa", horario: "Horário: ", fazer: "O que fazer agora?" },
+    o_que_fazer: [
+      "A ilha agora é toda sua, Bê! Ainda tem muita coisa pra fazer por aqui. ✨",
+      "💌 Procure os {t} bilhetes do Deivid: 6 estão em garrafas pelas praias e 1 está na Praia de Tabatinga 2. Você já achou {n} de {t}, e o contador fica no alto da tela.",
+      "👫 Chame o Deivid, o Niko e o Gato pelo menu (⋯) ou falando com eles. Dá pra fazer carinho, jogar a bolinha, conversar e fazer um piquenique.",
+      "📸 Tire fotos no Modo foto, reveja tudo no Álbum de lembranças, pesque nas praias e boie nos fervedouros do Jalapão.",
+      "⛵ Com os três seguindo você, vá ao veleiro, no cais ao lado do Cristo, e passeie de barco. O Seu Marcos explica como.",
+      "🌅 No menu dá pra mudar o horário e ver o pôr do sol e os vaga-lumes. Você pode rever esta lista em \"O que fazer agora?\" no menu. 💙"
+    ],
     horarios: { dia: "dia", tarde: "pôr do sol", noite: "noite" },
     escolha_cancelar: "Voltar",
 

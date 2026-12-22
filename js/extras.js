@@ -339,7 +339,7 @@ window.EXTRAS = (function () {
   function readNote(i, viaFish) {
     const e = ex(), L = P2(); void viaFish;
     if (e.bilhetes[i]) return;
-    e.bilhetes[i] = true; G.save(); A.sfx('quest');
+    e.bilhetes[i] = true; G.save(); A.sfx('quest'); updateNotesHud();
     for (let k = 0; k < 8; k++) G.spawn('heart', G.P.x + (Math.random() * 16 - 8), G.P.y - 14, true);
     const n = Object.keys(e.bilhetes).length, tot = L.bilhetes.length + 1;
     const generic = Object.keys(e.bilhetes).filter(k => Number(k) !== NOTE_TAB).length;
@@ -623,10 +623,25 @@ window.EXTRAS = (function () {
   }
 
   /* ---------- menu ---------- */
+  /* ---------- contador de bilhetes (no alto da tela) e lista "o que fazer" ---------- */
+  function notesInfo() { return { n: Object.keys(ex().bilhetes).length, t: P2().bilhetes.length + 1 }; }
+  function updateNotesHud() {
+    const el = $('hudNotes'); if (!el) return;
+    const f = fin(); el.hidden = !f;
+    if (f) { const { n, t } = notesInfo(); el.textContent = '💌 ' + n + '/' + t; el.classList.toggle('done', n >= t); }
+  }
+  function showFazer() {
+    const { n, t } = notesInfo();
+    G.say('', P2().o_que_fazer.map(s => s.split('{n}').join(n).split('{t}').join(t)));
+  }
+  function afterEnd() { updateNotesHud(); refreshMenu(); const e = ex(); if (!e.fazerVisto) { e.fazerVisto = true; G.save(); showFazer(); } }
+
   function refreshMenu() {
     if (!G) return;
     const L = P2().menu, e = ex(), f = fin();
     $('mExtras').hidden = !f;
+    $('mFazer').textContent = L.fazer;
+    updateNotesHud();
     $('mAlbum').textContent = L.album;
     $('mPhoto').textContent = L.foto;
     $('mDeivid').textContent = e.seg.deivid ? L.deivid_dispensar : L.deivid_chamar;
@@ -637,8 +652,9 @@ window.EXTRAS = (function () {
 
   function init(api) {
     G = api; S = G.S; C = G.C; A = G.A; M = G.M;
-    pickSpots(); initPositions(); ex(); applyMood();
+    pickSpots(); initPositions(); ex(); applyMood(); updateNotesHud();
     $('mAlbum').addEventListener('click', () => { G.closeMenu(); openAlbum(); });
+    $('mFazer').addEventListener('click', () => { G.closeMenu(); showFazer(); });
     $('mPhoto').addEventListener('click', () => { G.closeMenu(); openPhoto(); });
     $('btnCam').addEventListener('click', () => { if (G.getMode() === 'play') openPhoto(); });
     $('mDeivid').addEventListener('click', () => { if (boat) { G.toast('Todos estão a bordo! ⛵', 1800); return; } const e = ex(); if (e.seg.deivid) dismiss('deivid'); else { call('deivid'); snapDeivid(); G.toast(P2().deivid_chamado, 2200); } G.save(); refreshMenu(); });
@@ -661,7 +677,7 @@ window.EXTRAS = (function () {
   }
 
   return {
-    choose, init, update, collect, interactables, boating, boatMove, boatHome: () => boat ? boat.home : null, embark, disembark, drawSea, follows, drawTint, drawFireflies, refreshMenu, afterMemo, enterOffice,
+    choose, afterEnd, notesInfo, showFazer, init, update, collect, interactables, boating, boatMove, boatHome: () => boat ? boat.home : null, embark, disembark, drawSea, follows, drawTint, drawFireflies, refreshMenu, afterMemo, enterOffice,
     catsDrawn: () => fin(), deividDrawn: () => fin(), deividSolid: () => (fin() && !follows('deivid')) ? F.deivid : null,
     get spots() { return { fish: fishSpots, bottles: bottleSpots }; }, get followers() { return F; },
     api: { boatFree, nearLand, setHora, openAlbum, closeAlbum, openPhoto, closePhoto, shoot, startFish, finishFish, readNote, startPicnic, catMenu, deividMenu, throwBall, enterOffice, closeOffice, ex, trail, get ball() { return ball; }, get picnic() { return picnic; }, get fishing() { return fishing; } }

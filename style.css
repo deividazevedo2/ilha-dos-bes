@@ -23,6 +23,8 @@ body { position: fixed; inset: 0; font-family: ui-rounded, "SF Pro Rounded", "Nu
 /* ---------- HUD ---------- */
 #hud { position: fixed; top: calc(var(--sat) + 10px); left: calc(var(--sal) + 10px); display: flex; flex-direction: column; gap: 6px; pointer-events: none; z-index: 5; }
 .pill { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; background: rgba(20, 33, 61, .78); border: 2px solid var(--cream); border-radius: 10px; padding: 4px 9px; font-weight: 800; font-size: 14px; letter-spacing: .02em; box-shadow: 0 2px 0 rgba(0,0,0,.35); }
+#hudNotes[hidden] { display: none; }
+#hudNotes.done { border-color: #f2c14e; color: #f2c14e; }
 .pill img { width: 18px; height: 18px; image-rendering: pixelated; }
 .pill .star { width: 18px; height: 18px; opacity: .3; filter: grayscale(1); image-rendering: pixelated; }
 .pill .star.on { opacity: 1; filter: none; animation: pop .4s; }
