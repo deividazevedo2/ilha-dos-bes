@@ -60,6 +60,7 @@
   resize();
 
   /* =========================== ENTIDADES =========================== */
+  let sit = null; const SEATS = [[37.5, 28.95], [40.5, 28.95]];   // cadeiras da Tabatinga 2: Júnior à esquerda, Deivid à direita
   const P = { x: state.x, y: state.y, dir: 0, anim: 0, moving: false };
   const npcList = [
     ['chico', 'chico'], ['aurora', 'aurora'], ['lala', 'lala'], ['ze', 'ze'], ['marcos', 'marcos'], ['albano', 'albano']
@@ -489,7 +490,11 @@
     out.push({ x: 20.5 * TILE, y: 20.6 * TILE, r: 16, label: 'Abrir', use: () => doorHome() });
     out.push({ x: 9.5 * TILE, y: 11.6 * TILE, r: 16, label: 'Abrir', use: () => say('Casa da Celiane', C.abertura.casaMae) });
     const TB = POI.tabatinga;
-    out.push({ x: TB.sentar[0] * TILE, y: TB.sentar[1] * TILE, r: 22, label: 'Sentar', use: () => say('', C.abertura.tabatinga.sentar, () => { for (let k = 0; k < 6; k++) spawn('heart', P.x + Math.random() * 16 - 8, P.y - 14, true); openGaleria('tabatinga'); }), prio: 1 });
+    out.push({ x: TB.sentar[0] * TILE, y: TB.sentar[1] * TILE, r: 22, label: 'Sentar', use: () => {
+      if (!(state.finished && window.EXTRAS && EXTRAS.follows('deivid'))) { say('', state.finished ? C.abertura.tabatinga.falta_deivid : C.abertura.tabatinga.falta_deivid_antes); return; }
+      sit = { open: false };
+      say('', C.abertura.tabatinga.sentar, () => { for (let k = 0; k < 6; k++) spawn('heart', (SEATS[0][0] + SEATS[1][0]) / 2 * TILE + Math.random() * 16 - 8, SEATS[0][1] * TILE - 20, true); openGaleria('tabatinga'); sit.open = true; });
+    }, prio: 1 });
     out.push({ x: TB.cais[0] * TILE, y: TB.cais[1] * TILE, r: 20, label: (state.finished && window.EXTRAS) ? C.pos.barco.acao : 'Ver o barco', use: () => (state.finished && window.EXTRAS) ? EXTRAS.embark() : say('', C.abertura.tabatinga.barco_antes), prio: 1 });
     const placaRua = M.allObjects.find(o => o.id === 'placaRua'), placaV = M.allObjects.find(o => o.id === 'placaViagens');
     if (placaRua) out.push({ x: (placaRua.tx + 0.5) * TILE, y: (placaRua.ty + 1.6) * TILE, r: 18, label: 'Ler', use: SIGN.placaRua });
@@ -636,6 +641,12 @@
   const starC = (() => { const [c, g] = S.mk(12, 12); const img = new Image(); img.src = starURL; img.onload = () => g.drawImage(img, 0, 0); return c; })();
 
   function shadow(g, x, y, w) { g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(Math.round(x - w / 2), Math.round(y - 2), w, 3); }
+  function drawSeated(g, name, x, y) {
+    const spr = S.personSprite(name, 3, 0);
+    g.save(); g.beginPath(); g.rect(Math.round(x) - 8, Math.round(y) - 22, 16, 17); g.clip();
+    g.drawImage(spr, Math.round(x) - 8, Math.round(y) - 21);
+    g.restore();
+  }
   function drawPerson(g, name, x, y, dir, frame) { shadow(g, x, y, 10); g.drawImage(S.personSprite(name, dir, frame), Math.round(x) - 8, Math.round(y) - 24); }
 
   function render() {
@@ -689,7 +700,9 @@
     const showD = state.lighted;
     if (showD && !hug && !(window.EXTRAS && EXTRAS.deividDrawn())) list.push({ y: deivid.y, f: g => drawPerson(g, 'deivid', deivid.x, deivid.y, 2, Math.floor(time * 1.5) % 2 ? 0 : 2) });
     // jogador
-    if (!hug && state.uber === 1) list.push({ y: P.y, f: g => drawCar(g) });
+    if (sit) for (let i = 0; i < 2; i++) list.push({ y: SEATS[i][1] * TILE + 1, f: g => drawSeated(g, i ? 'deivid' : 'junior', SEATS[i][0] * TILE, SEATS[i][1] * TILE) });
+    if (sit) { /* Júnior e Deivid sentados nas cadeiras */ }
+    else if (!hug && state.uber === 1) list.push({ y: P.y, f: g => drawCar(g) });
     else if (!hug && boating()) { /* o Júnior vai a bordo do barco (desenhado em EXTRAS.collect) */ }
     else if (!hug) list.push({ y: P.y, f: g => { const fr = P.moving ? [1, 0, 3, 2][Math.floor(P.anim / 0.11) % 4] : 0; drawPerson(g, 'junior', P.x, P.y, P.dir, fr); } });
     else list.push({ y: deivid.y, f: g => drawHug(g) });
@@ -878,6 +891,7 @@
   /* =========================== LOOP =========================== */
   let last = performance.now();
   function frame(now) {
+    if (sit && sit.open && mode === 'play') sit = null;
     const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now;
     update(dt); render();
     requestAnimationFrame(frame);
@@ -1003,7 +1017,7 @@
   if (window.EXTRAS) EXTRAS.init({
     get state() { return state; }, P, M, POI, S, A, C, cv, deivid, porch, heartSpots, memoSpots, itemSpots, potSpots, poolSpots, npcList,
     say, toast, spawn, save: () => save(), openMemo, openLetter, shadow, drawPerson, boxBlocked,
-    getMode: () => mode, setMode: m => { mode = m; }, time: () => time, hugging: () => !!hug,
+    getMode: () => mode, setMode: m => { mode = m; }, time: () => time, hugging: () => !!hug, sitting: () => !!sit,
     closeMenu: () => { $('menu').hidden = true; mode = 'play'; },
     view: () => ({ sc, camX: Math.round(cam.x), camY: Math.round(cam.y), vw, vh })
   });
@@ -1014,6 +1028,6 @@
     get state() { return state; }, get mode() { return mode; }, P, M, C, QUESTS, remaining, memoCount, heartCount, TOTAL_HEARTS,
     tp(tx, ty) { P.x = tx * TILE; P.y = ty * TILE; cam.x = P.x; cam.y = P.y; }, action, start, save, load,
     giveHint, whereIs, get cand() { return cand; }, questOn, memoAvail, stageReached, guideTarget, poolSpots, boiar, openPhone, arrive, unstick, giveKey, openGate, checkLight, celiane, startVisita, interactables, boxBlocked, memoSpots, itemSpots, heartSpots, potSpots, catSpots, npcList, gelinho, deivid, say, openMemo, openGaleria, closeMemo, openLetter, TILE,
-    reload() { load(); }, get hug() { return hug; }, get X() { return window.EXTRAS; }
+    reload() { load(); }, get hug() { return hug; }, sitting: () => !!sit, get X() { return window.EXTRAS; }
   };
 })();

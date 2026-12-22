@@ -143,7 +143,7 @@ Toda a arte e todos os personagens são originais, desenhados por código — na
 
 
 ## 🏖️ Praia de Tabatinga 2
-A praia preferida do casal tem falésia, pedras e mar calmo, sem barracas nem coqueiros: só as cadeiras listradas azul e branco, o guarda-sol azul e branco e a canga estendida na areia. Dá para **Sentar** ali a qualquer momento. O texto está em `js/content.js`, em `abertura.tabatinga`.
+A praia preferida do casal tem falésia, pedras e mar calmo, sem barracas nem coqueiros: só as cadeiras listradas azul e branco, o guarda-sol azul e branco e a canga estendida na areia. Para **Sentar** ali, o Júnior precisa estar com o Deivid junto (depois do final, chamando o Deivid pelo menu ⋯): os dois sentam, um em cada cadeira, e abre a galeria. Antes disso, só aparece uma mensagem pedindo o Deivid. O texto está em `js/content.js`, em `abertura.tabatinga`.
 
 ## 💌 Bilhete de abertura
 Na primeira vez que o jogo é aberto, antes da narração, aparece um bilhete "Para o Júnior" com o botão "Abrir o jogo". Para mudar o texto, edite `abertura.bilhete` em `js/content.js`.

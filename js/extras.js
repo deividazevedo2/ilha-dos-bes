@@ -148,7 +148,7 @@ window.EXTRAS = (function () {
     // piquenique: toalha
     if (picnic) list.push({ y: picnic.y - 12, f: g => drawBlanket(g) });
     // Deivid seguidor
-    if (!G.hugging() && !boat) list.push({ y: F.deivid.y, f: g => G.drawPerson(g, 'deivid', F.deivid.x, F.deivid.y, F.deivid.dir, frameOf(F.deivid)) });
+    if (!G.hugging() && !G.sitting() && !boat) list.push({ y: F.deivid.y, f: g => G.drawPerson(g, 'deivid', F.deivid.x, F.deivid.y, F.deivid.dir, frameOf(F.deivid)) });
     // gatos (sempre depois do final)
     for (const k of ['niko', 'gato']) {
       if (boat) break;

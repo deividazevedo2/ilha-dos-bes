@@ -47,6 +47,14 @@ window.CONTENT = {
         "A falésia ali atrás, as pedrinhas na areia e o mar mansinho. Aqui não tem barraca nem coqueiro: só as nossas cadeiras listradas, o nosso guarda-sol e a nossa canga.",
         "Desde o começo, a Tabatinga 2 é a nossa praia preferida. É a calmaria daqui que combina tanto com a gente. 💙"
       ],
+      falta_deivid_antes: [
+        "Duas cadeiras listradas, lado a lado, de frente para o mar. 💙",
+        "Uma delas está vazia… Falta o Deivid. Quando o farol acender, volte aqui com ele."
+      ],
+      falta_deivid: [
+        "Duas cadeiras listradas, lado a lado, de frente para o mar. 💙",
+        "Pra sentar, o Deivid precisa estar junto. Chame ele pelo menu (⋯) e volte aqui."
+      ],
       barco_antes: [
         "Um veleiro azul e branco balança devagarinho no cantinho do Rio de Janeiro, perto do Cristo.",
         "Parece estar esperando por vocês… quem sabe mais tarde, depois do farol. ⛵"
