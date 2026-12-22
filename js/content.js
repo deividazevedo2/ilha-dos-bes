@@ -218,6 +218,30 @@ window.CONTENT = {
     }
   ],
 
+  /* ---------- Dicas das missões: "Pedir uma dica" aparece quando o Júnior volta a falar com quem pediu a ajuda ---------- */
+  dica: {
+    titulo: "Precisa de uma ajudinha?",
+    botao: "💡 Pedir uma dica",
+    modelos: {
+      chico:   "Se não me engano, vi uma concha brilhando {onde}.",
+      aurora:  "Acho que vi a minha sombrinha de frevo {onde}.",
+      lala:    "Um dos vasos está {onde}.",
+      ze:      "Tem um fervedouro escondido {onde}.",
+      gelinho: "Dá uma olhada: a cenoura está {onde}.",
+      marcos:  "Eu vi uma boia boiando no mar, {onde}.",
+      cleide:  "Pelas pegadinhas na porta, parece que o {gato} está {onde}."
+    },
+    // pontos de referência (x, y em tiles) usados para dizer "perto de…". ✏️ EDITE AQUI se quiser mudar os nomes.
+    lugares: [
+      { x: 24, y: 9, txt: "perto do farol" }, { x: 9, y: 11, txt: "perto da casa da Celiane" }, { x: 9, y: 22, txt: "perto da ponte do rio" },
+      { x: 14, y: 16, txt: "perto dos sobrados da Rua da Aurora" }, { x: 16, y: 8, txt: "perto da neve do Chile" }, { x: 36, y: 12, txt: "perto das dunas do Jalapão" },
+      { x: 28, y: 14, txt: "perto da praça das viagens" }, { x: 14, y: 31, txt: "perto da sorveteria" }, { x: 27, y: 32, txt: "perto do Busto de Tamandaré" },
+      { x: 14, y: 26, txt: "perto da horta" }, { x: 20, y: 20, txt: "perto da nossa casa" }, { x: 28, y: 20, txt: "perto da casa azul" },
+      { x: 34, y: 27, txt: "perto da casa verde" }, { x: 40, y: 27, txt: "perto da Praia de Tabatinga 2" }, { x: 41, y: 37, txt: "perto do Cristo do Rio de Janeiro" },
+      { x: 24, y: 32, txt: "perto do calçadão" }
+    ]
+  },
+
   /* ---------- Carta final ----------
      ✏️ EDITE AQUI: este é um RASCUNHO. Troque por suas palavras.
      Cada item da lista é um parágrafo. */

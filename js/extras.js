@@ -661,7 +661,7 @@ window.EXTRAS = (function () {
   }
 
   return {
-    init, update, collect, interactables, boating, boatMove, boatHome: () => boat ? boat.home : null, embark, disembark, drawSea, follows, drawTint, drawFireflies, refreshMenu, afterMemo, enterOffice,
+    choose, init, update, collect, interactables, boating, boatMove, boatHome: () => boat ? boat.home : null, embark, disembark, drawSea, follows, drawTint, drawFireflies, refreshMenu, afterMemo, enterOffice,
     catsDrawn: () => fin(), deividDrawn: () => fin(), deividSolid: () => (fin() && !follows('deivid')) ? F.deivid : null,
     get spots() { return { fish: fishSpots, bottles: bottleSpots }; }, get followers() { return F; },
     api: { boatFree, nearLand, setHora, openAlbum, closeAlbum, openPhoto, closePhoto, shoot, startFish, finishFish, readNote, startPicnic, catMenu, deividMenu, throwBall, enterOffice, closeOffice, ex, trail, get ball() { return ball; }, get picnic() { return picnic; }, get fishing() { return fishing; } }

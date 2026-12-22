@@ -148,6 +148,9 @@ A praia preferida do casal tem falésia, pedras e mar calmo, sem barracas nem co
 ## 💌 Bilhete de abertura
 Na primeira vez que o jogo é aberto, antes da narração, aparece um bilhete "Para o Júnior" com o botão "Abrir o jogo". Para mudar o texto, edite `abertura.bilhete` em `js/content.js`.
 
+## 💡 Dicas nas missões
+Ao voltar a falar com quem pediu a ajuda (ou com a nossa casa, na missão dos gatos) durante uma missão, aparece o botão **Pedir uma dica**. A pista diz a região da ilha e um ponto de referência perto (por exemplo, "no sul da ilha, perto da sorveteria"), sem seta. Os textos ficam em `dica` no `js/content.js`, incluindo a lista de pontos de referência.
+
 ## 📸 Galerias de fotos
 As fotos do Rio agora fazem parte da lembrança 8, ao pé do Cristo Redentor em miniatura (ponta de terra no sudeste da ilha, ao lado do barco). Ao **Sentar** na Praia de Tabatinga 2, abre a galeria da **Tabatinga 2**. As legendas ficam em `galerias` no `js/content.js`. Elas não contam como lembranças.
 

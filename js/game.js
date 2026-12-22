@@ -257,13 +257,42 @@
       });
     } else if (st === 1) {
       if (remaining(id) === 0) finishQuest(id);
-      else say(N.nome, N.andamento.map(rep));
+      else say(N.nome, N.andamento.map(rep), () => offerHint(id));
     } else {
       // depois do final, o Seu Marcos já explica como embarcar (ou que está tudo pronto)
       let dep = N.depois;
       if (id === 'marcos' && state.finished && window.EXTRAS && N.depois_final) dep = ['deivid', 'niko', 'gato'].every(k => EXTRAS.follows(k)) ? N.depois_junto : N.depois_final;
       say(N.nome, dep);
     }
+  }
+  /* ---- dicas: quem pediu a ajuda dá uma pista por região (sem seta) ---- */
+  function spotFor(q, id) {
+    if (q === 'lala') return potSpots.find(p => p.id === id);
+    if (q === 'ze') return poolSpots.find(p => p.id === id);
+    if (q === 'cleide') return catSpots[id];
+    return itemSpots.find(i => i.id === id);
+  }
+  function whereIs(x, y) {
+    const tx = x / TILE, ty = y / TILE, dx = tx - 24, dy = ty - 20;
+    const ns = dy < -6 ? 'n' : dy > 6 ? 's' : '', ew = dx < -7 ? 'o' : dx > 7 ? 'l' : '';
+    const nome = { n: 'norte', s: 'sul', o: 'oeste', l: 'leste', no: 'noroeste', nl: 'nordeste', so: 'sudoeste', sl: 'sudeste' }[ns + ew];
+    const reg = nome ? 'no ' + nome + ' da ilha' : 'no centro da ilha';
+    let best = null, bd = 1e9;
+    for (const l of C.dica.lugares) { const d = Math.hypot(l.x - tx, l.y - ty); if (d < bd) { bd = d; best = l; } }
+    return reg + ', ' + best.txt;
+  }
+  function giveHint(q) {
+    const rest = QUESTS[q].ids.filter(id => !state[QUESTS[q].store][id]);
+    if (!rest.length) return;
+    let best = null, bd = 1e9;
+    for (const id of rest) { const s = spotFor(q, id); if (!s) continue; const d = Math.hypot(P.x - s.x, P.y - s.y); if (d < bd) { bd = d; best = { id, s }; } }
+    if (!best) return;
+    const txt = C.dica.modelos[q].replace('{gato}', best.id === 'niko' ? 'Niko' : 'Gato').replace('{onde}', whereIs(best.s.x, best.s.y));
+    say(C.npcs[q].nome, [txt]);
+  }
+  function offerHint(q) {
+    if (!window.EXTRAS || remaining(q) === 0) return;
+    EXTRAS.choose(C.dica.titulo, [{ label: C.dica.botao, fn: () => giveHint(q) }]);
   }
   function finishQuest(id) {
     const N = C.npcs[id];
@@ -984,7 +1013,7 @@
   window.__ilha = {
     get state() { return state; }, get mode() { return mode; }, P, M, C, QUESTS, remaining, memoCount, heartCount, TOTAL_HEARTS,
     tp(tx, ty) { P.x = tx * TILE; P.y = ty * TILE; cam.x = P.x; cam.y = P.y; }, action, start, save, load,
-    get cand() { return cand; }, questOn, memoAvail, stageReached, guideTarget, poolSpots, boiar, openPhone, arrive, unstick, giveKey, openGate, checkLight, celiane, startVisita, interactables, boxBlocked, memoSpots, itemSpots, heartSpots, potSpots, catSpots, npcList, gelinho, deivid, say, openMemo, openGaleria, closeMemo, openLetter, TILE,
+    giveHint, whereIs, get cand() { return cand; }, questOn, memoAvail, stageReached, guideTarget, poolSpots, boiar, openPhone, arrive, unstick, giveKey, openGate, checkLight, celiane, startVisita, interactables, boxBlocked, memoSpots, itemSpots, heartSpots, potSpots, catSpots, npcList, gelinho, deivid, say, openMemo, openGaleria, closeMemo, openLetter, TILE,
     reload() { load(); }, get hug() { return hug; }, get X() { return window.EXTRAS; }
   };
 })();

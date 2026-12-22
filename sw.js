@@ -1,7 +1,7 @@
 /* Service worker: guarda o jogo no aparelho para abrir offline.
    Todos os caminhos são relativos, então funciona em usuario.github.io/nome-do-repo/.
    Ao mudar qualquer arquivo do jogo, aumente o número de VERSION para forçar a atualização. */
-const VERSION = 'v35';
+const VERSION = 'v36';
 const CACHE = 'ilha-dos-bes-' + VERSION;
 
 const CORE = [
