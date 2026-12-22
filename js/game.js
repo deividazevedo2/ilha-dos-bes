@@ -327,7 +327,7 @@
     $('memo').hidden = true; mode = 'play';
     if (window.EXTRAS) EXTRAS.afterMemo();
     if (lastMemoId === 'mudanca' && state.visita === 0) setTimeout(startVisita, 1100);
-    if (lastMemoId === 'chile' && modalFirst) setTimeout(showAlerta, 500);
+    if (lastMemoId === 'rio' && modalFirst) setTimeout(showAlerta, 500);
     if (allDone() && !state.lighted) checkLight();
     else if (modalFirst) {
       if (memoCount() < NMEMO) toast('Lembrança guardada! ' + memoCount() + '/' + NMEMO + ' · outra lembrança surgiu pela ilha ✨', 3400);
@@ -421,7 +421,7 @@
   /* =========================== INTERAÇÕES =========================== */
   const SIGN = {
     placaRua: () => say('Placa', ['Rua da Aurora, Recife.', 'Dizem que aqui os corações disparam mais rápido. ♥']),
-    placaViagens: () => say('Placa', ['Chile ❄️  ·  Jalapão 🌾  ·  Natal  ·  Recife  ·  Rio de Janeiro  ·  Praia de Tabatinga 2', 'E o próximo destino ainda está por vir…'], () => openGaleria('rio'))
+    placaViagens: () => say('Placa', ['Chile ❄️  ·  Jalapão 🌾  ·  Natal  ·  Recife  ·  Rio de Janeiro  ·  Praia de Tabatinga 2', 'E o próximo destino ainda está por vir…'])
   };
   const MEMO_IDS = C.lembrancas.map(l => l.id);
   // ordem da aventura: cada etapa só chega depois da lembrança anterior; se tem missão, só depois de cumpri-la
@@ -944,7 +944,7 @@
     if (state.uber === 1) toast(C.abertura.dirigir, 4500);
     else if (state.uber === 0 && state.intro) setTimeout(() => openPhone(), 400);
     if (state.uber === 2 && state.memos.mudanca && (state.visita === 0 || state.visita === 2)) setTimeout(startVisita, 700);
-    if (state.memos.chile && !state.alertaGatos && !(state.quests.cleide || 0)) setTimeout(showAlerta, 900);
+    if (state.memos.rio && !state.alertaGatos && !(state.quests.cleide || 0)) setTimeout(showAlerta, 900);
     if (!state.intro) {
       const lines = C.abertura.narrador.slice();
       lines.splice(2, 0, document.body.classList.contains('mouse') ? 'Use WASD ou as setas para andar e E (ou Enter) para interagir.' : 'Use o joystick para andar e o botão ♥ para interagir.');

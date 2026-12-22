@@ -14,12 +14,12 @@ Fotos com EXATAMENTE estes nomes (a numeração dos arquivos não segue a ordem 
   lembranca6.jpg    7. A primeira neve (Chile): selfie
   lembranca6b.jpg   7. A primeira neve (Chile): beijo
   lembranca6c.jpg   7. A primeira neve (Chile): nós dois de corpo inteiro
-  lembranca7.jpg    8. Nossa vida: casa, gatos e estrada (com Niko e Gato)
+  lembranca7.jpg    9. Nossa vida: casa, gatos e estrada (com Niko e Gato)
 
   carnaval2.jpg     3. Carnaval em Recife (Mario e Luigi), 2ª foto
   jalapao2..5.jpg   4. Jalapão: aeroporto, cachoeira, água transparente, boiando
-  vida2.jpg         8. Nossa vida: com Niko, Gato e a velinha
-  rio1..6.jpg       Galeria "Rio de Janeiro" (abre pela placa de viagens)
+  vida2.jpg         9. Nossa vida: com Niko, Gato e a velinha
+  rio1..6.jpg       8. Rio de Janeiro: aos pés do Cristo (6 fotos, toque para trocar)
   tabatinga1..5.jpg Galeria "Praia de Tabatinga 2" (abre ao Sentar na praia)
 
 Legendas e enquadramento: js/content.js (fotos: [...] e galerias).

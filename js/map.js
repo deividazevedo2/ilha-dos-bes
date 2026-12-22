@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const S = window.SPR;
-  const TILE = 16, W = 48, H = 40;
+  const TILE = 16, W = 48, H = 60;
   const T = { WATER: 0, SHALLOW: 1, RIVER: 2, SAND: 3, GRASS: 4, PATH: 5, PROM: 6, BRIDGE: 7, SNOW: 8, ORANGE: 9, SOIL: 10, STONE: 11, WALL: 12 };
   const isWater = t => t === T.WATER || t === T.SHALLOW || t === T.RIVER;
 
@@ -63,6 +63,17 @@
   paint(T.RIVER, 8, 16, 10, 33, { force: true });   // o rio nasce mais ao sul, longe da casa da Celiane
   paint(T.BRIDGE, 8, 21, 10, 22, { force: true });
 
+  // Rio de Janeiro: morro do Corcovado ao sul, ligado à praia por um istmo de areia
+  const RIO = { cx: 25.5, cy: 49.5, rx: 15.5, ry: 8.8 };
+  for (let y = 38; y < H; y++) for (let x = 0; x < W; x++) {
+    const nx = (x + 0.5 - RIO.cx) / RIO.rx, ny = (y + 0.5 - RIO.cy) / RIO.ry;
+    const d = nx * nx + ny * ny + (Math.sin(x * 0.9 + 2) + Math.cos(y * 1.1) + Math.sin((x + y) * 0.45)) * 0.018;
+    if (d < 1) G[y][x] = d > 0.8 ? T.SAND : T.GRASS;
+  }
+  paint(T.SAND, 25, 37, 26, 41, { force: true });     // istmo
+  paint(T.STONE, 20, 45, 31, 52);                     // praça do Cristo
+  paint(T.PROM, 14, 55, 37, 55);                      // calçadão de ondas (nossa homenagem a Copacabana)
+
   // calçadão e caminhos
   const SK = [T.RIVER, T.BRIDGE, T.WALL];
   paint(T.PROM, 12, 31, 36, 32, { skip: SK });
@@ -78,6 +89,7 @@
   paint(T.PATH, 20, 20, 20, 20, { skip: SK });        // porta da casa
   paint(T.PATH, 9, 11, 16, 11, { skip: SK });         // caminho até a casa da mãe
   paint(T.PATH, 28, 20, 28, 20, { skip: SK });
+  paint(T.PATH, 25, 38, 26, 44, { skip: SK });        // subida até o Cristo
 
   // água rasa (perto da terra)
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -141,6 +153,12 @@
   place('cadeira', 37, 28); place('cadeira', 40, 28);
   [[36, 26], [41, 26], [40, 31], [37, 32], [42, 27]].forEach(([x, y]) => place('pedra', x, y));
   place('veleiro', 43, 29, {}, { force: true, id: 'veleiro' });
+  // Rio de Janeiro: Cristo Redentor no alto do morro
+  place('cristo', 24, 48, {}, { id: 'cristo' });
+  [[14, 47], [37, 47], [13, 51], [38, 51], [17, 43], [34, 43], [16, 54], [35, 54]].forEach(([x, y]) => place('palma', x, y));
+  [[19, 45], [32, 45], [18, 50], [33, 50]].forEach(([x, y]) => place('pedra', x, y));
+  place('banco', 21, 52); place('banco', 28, 52);
+  place('guardasol', 20, 57, { a: '#c8643c' }); place('guardasol', 30, 57, { a: '#2c5aa0' });
   place('banquinho', 14, 34); place('banquinho', 16, 34);
   // praça das viagens
   place('placaViagens', 30, 13, {}, { id: 'placaViagens' });
@@ -162,7 +180,7 @@
     start: [9.5, 11.8],
     tabatinga: { sentar: [39.0, 29.9], cais: [42.0, 29.7], barco: [45.0, 29.6] },
     spots: {
-      sorvete: [15.0, 33.6], beijo: [27.2, 34.8], namoro: [9.5, 22.0], casamento: [41.0, 27.5], mudanca: [27.4, 24.6], chile: [14.6, 7.4], vida: [20.5, 22.6], jalapao: [37.0, 17.5]
+      sorvete: [15.0, 33.6], beijo: [27.2, 34.8], namoro: [9.5, 22.0], casamento: [41.0, 27.5], mudanca: [27.4, 24.6], chile: [14.6, 7.4], rio: [26.0, 50.7], vida: [20.5, 22.6], jalapao: [37.0, 17.5]
     },
     npcs: {
       chico: [17.6, 30.7], aurora: [11.6, 19.8], gelinho: [16.5, 9.8], lala: [25.4, 20.6],
@@ -180,7 +198,8 @@
     hearts: [
       [21, 13], [26, 17.5], [30, 7.5], [17, 14.5], [8, 7], [6, 19], [5, 24], [13, 22.5], [19.5, 27], [22, 26],
       [29, 24], [38, 19.5], [35, 9], [40, 13], [39, 31], [37, 24.5], [14, 29], [32, 31], [16, 35], [28, 33.5],
-      [18.5, 8.5], [14.5, 11], [33, 20], [24.5, 18]
+      [18.5, 8.5], [14.5, 11], [33, 20], [24.5, 18],
+      [15.5, 50.5], [36.5, 49.5]
     ],
     farolFront: [24.0, 10.9]
   };
@@ -226,7 +245,7 @@
   const startReach = reach(POI.start);
   const okTile = (x, y, types, r) => {
     for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { const gx = x + dx, gy = y + dy; if (!walkable(gx, gy) || G[gy][gx] === T.BRIDGE) return false; }
-    return startReach[y][x] && types.includes(G[y][x]);
+    return y < 38 && startReach[y][x] && types.includes(G[y][x]);   // itens das missões só na ilha principal (o morro do Rio é só da lembrança)
   };
   function randomSpots(n, types, o) {
     o = o || {};
@@ -292,6 +311,7 @@
     if (x >= 4 && x <= 7 && y >= 14 && y <= 20) p = 0.10;
     if (y >= 23 && y <= 29 && x >= 18 && x <= 32) p = 0.09;
     if (x >= 17 && x <= 21 && y >= 12 && y <= 16) p = 0.1;
+    if (y >= 40 && y <= 54 && ((x >= 11 && x <= 19) || (x >= 32 && x <= 40))) p = 0.16;   // mata do Rio
     if (hash(x, y, 1) < p) {
       if (treeSpots.some(q => Math.abs(q[0] - x) < 2 && Math.abs(q[1] - y) < 2)) continue;
       treeSpots.push([x, y]);

@@ -441,6 +441,37 @@
     R(g, '#ffffff', 10, 8, 1, 1); R(g, '#ffffff', 17, 10, 1, 1); R(g, '#ffffff', 13, 7, 1, 1);
   });
 
+  def('cristo', 64, 96, 4, 2, (g) => {
+    // sombra no chão
+    g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(6, 93, 52, 3);
+    // degraus de granito
+    R(g, '#8f897d', 4, 88, 56, 7); R(g, '#b9b2a5', 4, 88, 56, 2); R(g, '#a39c8f', 4, 92, 56, 3);
+    R(g, '#9e988b', 9, 82, 46, 7); R(g, '#cfc8ba', 9, 82, 46, 2);
+    // pedestal
+    R(g, '#c9c2b3', 20, 58, 24, 25); R(g, '#e1dccf', 20, 58, 8, 25); R(g, '#a8a193', 38, 58, 6, 25);
+    R(g, '#e1dccf', 18, 56, 28, 3); R(g, '#a8a193', 18, 58, 28, 1);
+    R(g, '#b3ac9d', 26, 66, 12, 1); R(g, '#b3ac9d', 26, 74, 12, 1);
+    // túnica: do ombro até os pés, abrindo um pouco
+    for (let y = 26; y <= 56; y++) {
+      const w = 5 + Math.floor((y - 26) * 0.2);
+      R(g, '#f1efe5', 32 - w, y, w, 1);           // lado iluminado
+      R(g, '#d3d0c2', 32, y, w, 1);                // lado na sombra
+    }
+    R(g, '#ffffff', 28, 30, 1, 20); R(g, '#c3bfb0', 33, 34, 1, 20); R(g, '#c3bfb0', 36, 40, 1, 15);
+    // braços abertos, mangas caindo um pouco
+    line(g, '#f1efe5', 29, 26, 4, 28, 5); line(g, '#d3d0c2', 35, 26, 60, 28, 5);
+    R(g, '#ffffff', 6, 25, 20, 1); R(g, '#c3bfb0', 36, 30, 22, 1); R(g, '#c3bfb0', 8, 31, 18, 1);
+    // mãos
+    R(g, '#f1efe5', 1, 26, 4, 6); R(g, '#d3d0c2', 59, 26, 4, 6);
+    // pescoço e cabeça
+    R(g, '#e6e3d7', 30, 18, 4, 6); disc(g, '#f1efe5', 32, 13, 6);
+    R(g, '#d3d0c2', 36, 11, 2, 6);                 // lado na sombra
+    R(g, '#b9b5a6', 28, 8, 9, 2);                  // cabelo
+    R(g, '#b9b5a6', 31, 15, 3, 1);                 // sombra do rosto
+    // brilhos
+    P(g, '#ffffff', 30, 9); P(g, '#ffffff', 8, 26);
+  });
+
   def('banco', 26, 14, 2, 0, (g) => {
     R(g, '#8a5a34', 1, 3, 24, 3); R(g, '#a77248', 1, 3, 24, 1);
     R(g, '#8a5a34', 1, 7, 24, 3); R(g, '#6b4226', 2, 10, 2, 3); R(g, '#6b4226', 22, 10, 2, 3);

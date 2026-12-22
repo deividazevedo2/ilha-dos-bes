@@ -10,23 +10,11 @@ window.CONTENT = {
   /* ---------- Tela inicial ---------- */
   titulo: "Rumo ao Farol, Bê",                       // ✏️ EDITE AQUI: nome do jogo
   subtitulo: "Uma aventura para o Júnior",      // ✏️ EDITE AQUI
-  dica_inicio: "Explore a ilha, ajude os moradores e encontre as 8 lembranças da nossa história, na ordem em que aconteceram, e junte todos os corações.",
+  dica_inicio: "Explore a ilha, ajude os moradores e encontre as 9 lembranças da nossa história, na ordem em que aconteceram, e junte todos os corações.",
 
   /* ---------- Abertura: casa da mãe, Uber e a viagem até a Chiquinho ---------- */
   /* Galerias de fotos que não são lembranças (abrem pela placa de viagens e pela Praia de Tabatinga 2). */
   galerias: {
-    rio: {
-      rotulo: "Viagens", titulo: "Rio de Janeiro",
-      texto: "Bike na Lagoa, o Cristo, o aquário, o labirinto de espelhos e o show do RBD. Cada passeio virou uma foto e muitas lembranças pra recordar.",
-      fotos: [
-        { src: "assets/fotos/rio1.jpg", pos: "50% 55%", legenda: "Na areia branca" },
-        { src: "assets/fotos/rio2.jpg", pos: "50% 45%", legenda: "De bike, de frente pra Lagoa" },
-        { src: "assets/fotos/rio3.jpg", pos: "50% 35%", legenda: "Aos pés do Cristo" },
-        { src: "assets/fotos/rio4.jpg", pos: "50% 40%", legenda: "No aquário" },
-        { src: "assets/fotos/rio5.jpg", pos: "50% 55%", legenda: "No labirinto de espelhos" },
-        { src: "assets/fotos/rio6.jpg", pos: "50% 55%", legenda: "No show do RBD" }
-      ]
-    },
     tabatinga: {
       rotulo: "Nossa praia", titulo: "Praia de Tabatinga 2",
       texto: "Falésia, areia clara e mar calmo. A gente sempre com cara de quem está exatamente onde queria estar.",
@@ -91,7 +79,7 @@ window.CONTENT = {
     casaMae: ["A casa da Celiane, sua mãe. Sempre que você ia embora daqui, o coração apertava um pouquinho. 💜"]
   },
 
-  /* ---------- As 8 lembranças ----------
+  /* ---------- As 9 lembranças ----------
      foto: caminho da imagem dentro do repositório.
      ✏️ EDITE AQUI: coloque suas fotos em  assets/fotos/  com EXATAMENTE
      estes nomes (jpg) — ou mude o caminho abaixo. Tamanho ideal: ~900px de
@@ -196,6 +184,22 @@ window.CONTENT = {
         "Já morando juntos, a gente embarcou pro Chile: a sua primeira viagem internacional e o dia em que você conheceu a neve pela primeira vez. " +
         "Fizemos passeio atrás de passeio, e eu amei estar do seu lado em cada um deles. " +
         "Foi ali, no meio da neve, de óculos de esqui e bochecha vermelha de frio, que eu tive certeza de que quero viajar o mundo com você."
+    },
+    {
+      id: "rio",
+      titulo: "Rio de Janeiro: aos pés do Cristo",
+      fotos: [
+        { src: "assets/fotos/rio3.jpg", pos: "50% 35%", legenda: "Aos pés do Cristo" },
+        { src: "assets/fotos/rio1.jpg", pos: "50% 55%", legenda: "Na areia branca" },
+        { src: "assets/fotos/rio2.jpg", pos: "50% 45%", legenda: "De bike, de frente pra Lagoa" },
+        { src: "assets/fotos/rio4.jpg", pos: "50% 40%", legenda: "No aquário" },
+        { src: "assets/fotos/rio5.jpg", pos: "50% 55%", legenda: "No labirinto de espelhos" },
+        { src: "assets/fotos/rio6.jpg", pos: "50% 55%", legenda: "No show do RBD" }
+      ],
+      texto:
+        "Tem viagem que vira um álbum inteiro: o Rio de Janeiro foi uma dessas. Bike na Lagoa, o Cristo Redentor lá no alto, o aquário, o labirinto de espelhos e o show do RBD. " +
+        "Cada passeio virou uma foto e muitas lembranças pra recordar. " +
+        "Do alto do morro, com a cidade inteira aos nossos pés, eu pensei: é isso, viajar o mundo com você é a melhor parte da minha vida."
     },
     {
       id: "vida",
@@ -369,7 +373,7 @@ window.CONTENT = {
       nome: "Seu Albano",
       antes: [
         "Sou o faroleiro. O farol está apagado e o portão, trancado.",
-        "O portão só abre quando você achar as 8 lembranças e juntar todos os corações da ilha. Volte aqui e eu te entrego a chave. Procure os brilhos azuis (eles aparecem um de cada vez, na ordem em que tudo aconteceu) e não deixe nenhum coração pra trás!"
+        "O portão só abre quando você achar as 9 lembranças e juntar todos os corações da ilha. Volte aqui e eu te entrego a chave. Procure os brilhos azuis (eles aparecem um de cada vez, na ordem em que tudo aconteceu) e não deixe nenhum coração pra trás!"
       ],
       chave: [
         "Júnior! Você achou todas as lembranças e todos os corações da ilha. Eu sabia que você ia conseguir!",
@@ -505,7 +509,7 @@ window.CONTENT = {
   casa_gatos: [
     "Niko e Gato estão dormindo na varanda. 🐱🐱"
   ],
-  portao_fechado: ["O portão do farol está trancado. Ele só abre quando as 8 lembranças e todos os corações forem encontrados, e com a chave do Seu Albano."],
+  portao_fechado: ["O portão do farol está trancado. Ele só abre quando as 9 lembranças e todos os corações forem encontrados, e com a chave do Seu Albano."],
   portao_fechado_pronto: ["O portão está trancado. Você já achou tudo! Fale com o Seu Albano, o faroleiro, que ele tem a chave."],
   portao_abriu: ["Você gira a chave na fechadura. Clique! O portão se abre devagar… 🗝️"],
   farol_pronto: [

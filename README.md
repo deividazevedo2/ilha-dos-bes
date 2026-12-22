@@ -1,6 +1,6 @@
 # 🏝️ Rumo ao Farol, Bê
 
-> **Ordem da aventura:** Júnior começa na casa da mãe (Celiane), chama um Uber e dirige até a Chiquinho Sorvetes. Cada missão só libera depois da lembrança anterior, e a lembrança azul só aparece depois de cumprir a missão: sorvete (conchas do Seu Chiquinho) → primeiro beijo → Carnaval (sombrinha da Dona Aurora) → Jalapão (3 fervedouros do Seu Zé) → anel → novo apê (vasos da Dona Berê) → visita obrigatória à casa da Celiane (Uber de ida e volta, +1 coração dourado) → Chile (nariz do Gelinho) → nossa vida (gatinhos que fugiram da nossa casa) → Seu Albano entrega a chave (só com as 8 lembranças **e** todos os corações) → portão → farol.
+> **Ordem da aventura:** Júnior começa na casa da mãe (Celiane), chama um Uber e dirige até a Chiquinho Sorvetes. Cada missão só libera depois da lembrança anterior, e a lembrança azul só aparece depois de cumprir a missão: sorvete (conchas do Seu Chiquinho) → primeiro beijo → Carnaval (sombrinha da Dona Aurora) → Jalapão (3 fervedouros do Seu Zé) → anel → novo apê (vasos da Dona Berê) → visita obrigatória à casa da Celiane (Uber de ida e volta, +1 coração dourado) → Chile (nariz do Gelinho) → **Rio de Janeiro (Cristo Redentor, no morro ao sul, sem missão)** → nossa vida (gatinhos que fugiram da nossa casa) → Seu Albano entrega a chave (só com as 9 lembranças **e** todos os corações) → portão → farol.
 
 Um jogo de exploração em pixel art, feito com amor para o Júnior.
 HTML + CSS + JavaScript puro, **sem build**, instalável como aplicativo (PWA) e com suporte offline.
@@ -9,7 +9,7 @@ HTML + CSS + JavaScript puro, **sem build**, instalável como aplicativo (PWA) e
 
 - **Celular:** joystick virtual (esquerda) para andar e botão ♥ (direita) para interagir.
 - **Computador:** `WASD` ou setas para andar, `E` ou `Enter` para interagir.
-- Encontre as **8 lembranças** (brilhos azuis), junte corações, ajude os moradores e chegue ao farol.
+- Encontre as **9 lembranças** (brilhos azuis), junte corações, ajude os moradores e chegue ao farol.
 - Não há inimigos, vidas ou como perder. O progresso é salvo automaticamente no aparelho.
 - No menu (`⋯`, canto superior direito) há som, "reler a carta" e o botão discreto de **reiniciar**.
 
@@ -46,7 +46,7 @@ Tudo que é texto está em **`js/content.js`**. Procure por `✏️ EDITE AQUI`.
 | O quê | Onde |
 |---|---|
 | Nome do jogo e subtítulo | `titulo`, `subtitulo` no topo de `js/content.js` |
-| Título e texto das 8 lembranças | lista `lembrancas` |
+| Título e texto das 9 lembranças | lista `lembrancas` |
 | **Carta final** (⚠️ é um rascunho, troque pelas suas palavras) | objeto `carta` |
 | Falas dos moradores e das missões | objeto `npcs` |
 
@@ -63,7 +63,8 @@ Coloque as imagens na pasta **`assets/fotos/`** com exatamente estes nomes:
 | 5. O anel na areia | `assets/fotos/lembranca4.jpg` |
 | 6. O nosso novo apê (3 fotos) | `lembranca5.jpg`, `lembranca5b.jpg`, `lembranca5c.jpg` |
 | 7. A primeira neve, Chile (3 fotos) | `lembranca6.jpg`, `lembranca6b.jpg`, `lembranca6c.jpg` |
-| 8. Nossa vida: casa, gatos e estrada | `assets/fotos/lembranca7.jpg` |
+| 8. Rio de Janeiro: aos pés do Cristo | `assets/fotos/rio3.jpg` (e `rio1`, `rio2`, `rio4`, `rio5`, `rio6`) |
+| 9. Nossa vida: casa, gatos e estrada | `assets/fotos/lembranca7.jpg` |
 
 - Tamanho ideal: ~900 px de largura, até ~300 KB cada (formato horizontal 4:3 fica melhor).
 - Enquanto uma foto não existir, o jogo mostra uma moldura "Aqui vai uma foto nossa ♥". Para ver o nome do arquivo esperado dentro da moldura, abra o jogo com `?dev` no final do endereço.
@@ -148,7 +149,7 @@ A praia preferida do casal tem falésia, pedras e mar calmo, sem barracas nem co
 Na primeira vez que o jogo é aberto, antes da narração, aparece um bilhete "Para o Júnior" com o botão "Abrir o jogo". Para mudar o texto, edite `abertura.bilhete` em `js/content.js`.
 
 ## 📸 Galerias de fotos
-A placa de viagens abre a galeria do **Rio de Janeiro** e, ao **Sentar** na Praia de Tabatinga 2, abre a galeria da **Tabatinga 2**. As legendas ficam em `galerias` no `js/content.js`. Elas não contam como lembranças.
+As fotos do Rio agora fazem parte da lembrança 8, ao pé do Cristo Redentor (morro ao sul da ilha, pelo istmo de areia depois da orla). Ao **Sentar** na Praia de Tabatinga 2, abre a galeria da **Tabatinga 2**. As legendas ficam em `galerias` no `js/content.js`. Elas não contam como lembranças.
 
 ## 📸 Onde colocar mais fotos
 Coloque os arquivos em `assets/fotos/`. Cada lembrança aceita várias fotos pelo campo `fotos: [...]` em `js/content.js`. Se criar nomes novos, acrescente-os na lista `PHOTOS` do `sw.js` e aumente o número de `VERSION`, para o modo offline guardar as fotos também.
