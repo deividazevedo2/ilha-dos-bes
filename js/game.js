@@ -490,11 +490,13 @@
     out.push({ x: 20.5 * TILE, y: 20.6 * TILE, r: 16, label: 'Abrir', use: () => doorHome() });
     out.push({ x: 9.5 * TILE, y: 11.6 * TILE, r: 16, label: 'Abrir', use: () => say('Casa da Celiane', C.abertura.casaMae) });
     const TB = POI.tabatinga;
-    out.push({ x: TB.sentar[0] * TILE, y: TB.sentar[1] * TILE, r: 22, label: 'Sentar', use: () => {
+    const sentar = () => {
       if (!(state.finished && window.EXTRAS && EXTRAS.follows('deivid'))) { say('', state.finished ? C.abertura.tabatinga.falta_deivid : C.abertura.tabatinga.falta_deivid_antes); return; }
       sit = { open: false };
       say('', C.abertura.tabatinga.sentar, () => { for (let k = 0; k < 6; k++) spawn('heart', (SEATS[0][0] + SEATS[1][0]) / 2 * TILE + Math.random() * 16 - 8, SEATS[0][1] * TILE - 20, true); openGaleria('tabatinga'); sit.open = true; });
-    }, prio: 1 });
+    };
+    out.push({ x: TB.sentar[0] * TILE, y: TB.sentar[1] * TILE, r: 22, label: 'Sentar', use: sentar, prio: 1 });
+    for (const [sx, sy] of SEATS) out.push({ x: sx * TILE, y: (sy - 0.5) * TILE, r: 26, label: 'Sentar', use: sentar, prio: 1 });
     out.push({ x: TB.cais[0] * TILE, y: TB.cais[1] * TILE, r: 20, label: (state.finished && window.EXTRAS) ? C.pos.barco.acao : 'Ver o barco', use: () => (state.finished && window.EXTRAS) ? EXTRAS.embark() : say('', C.abertura.tabatinga.barco_antes), prio: 1 });
     const placaRua = M.allObjects.find(o => o.id === 'placaRua'), placaV = M.allObjects.find(o => o.id === 'placaViagens');
     if (placaRua) out.push({ x: (placaRua.tx + 0.5) * TILE, y: (placaRua.ty + 1.6) * TILE, r: 18, label: 'Ler', use: SIGN.placaRua });
