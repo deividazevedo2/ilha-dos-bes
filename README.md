@@ -159,3 +159,7 @@ As fotos do Rio agora fazem parte da lembrança 8, ao pé do Cristo Redentor em 
 
 ## 📸 Onde colocar mais fotos
 Coloque os arquivos em `assets/fotos/`. Cada lembrança aceita várias fotos pelo campo `fotos: [...]` em `js/content.js`. Se criar nomes novos, acrescente-os na lista `PHOTOS` do `sw.js` e aumente o número de `VERSION`, para o modo offline guardar as fotos também.
+
+
+### Depois do final (Tabatinga 2, Celiane, Chiquinho)
+Só com o Deivid seguindo: na Tabatinga 2 os dois sentam de frente (a leitura abre só na 1ª vez; para levantar, é só andar ou tocar em **Levantar**); na casa da Celiane ela sai, chama para comer e o Júnior diz que volta outro dia (sem o Deivid, ela pergunta por ele); no Seu Chiquinho aparece **Tomar um sorvete**. Os textos estão em `celianeDepois` e `sorvete`, em `js/content.js`.

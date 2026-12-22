@@ -87,6 +87,35 @@ window.CONTENT = {
     casaMae: ["A casa da Celiane, sua mãe. Antes, quando você saía da minha casa pra vir pra cá, dava saudade de você. Hoje a gente vem aqui quase sempre juntos. 💜"]
   },
 
+  /* ---------- Depois do final: visita à Celiane e sorvete no Chiquinho (✏️ rascunhos, edite à vontade) ---------- */
+  celianeDepois: {
+    com: [
+      { nome: "Júnior", falas: ["Toc, toc… 🚪"] },
+      { nome: "Celiane", falas: ["Juninho! Que surpresa boa! E o Deivid junto, que alegria! 💜", "Fiz aquela comida que você adora, meu filho. Tá quentinha! Venham comer com a gente."] },
+      { nome: "Deivid", falas: ["Que cheiro bom vindo daí…"] },
+      { nome: "Júnior", falas: ["Hoje a gente tá só passando, mainha. Mas outro dia a gente volta pra comer com a senhora, combinado?"] },
+      { nome: "Celiane", falas: ["Combinado! Mas não demorem, hein? Vou guardar um pratinho pra vocês dois. 💜"] }
+    ],
+    sem: [
+      { nome: "Júnior", falas: ["Toc, toc… 🚪"] },
+      { nome: "Celiane", falas: ["Juninho! Que saudade, meu filho! E o Deivid, cadê ele?"] },
+      { nome: "Júnior", falas: ["Tá por aí, mainha. Hoje eu tô só passando."] },
+      { nome: "Celiane", falas: ["Fiz aquela comida que você gosta! Chama o Deivid e venham os dois comer.", "Se não der hoje, outro dia vocês voltam juntos. Vou guardar um pratinho. 💜"] },
+      { nome: "Júnior", falas: ["Combinado, mainha. Outro dia a gente volta, os dois."] }
+    ]
+  },
+  sorvete: {
+    titulo: "Seu Chiquinho",
+    botao: "Tomar um sorvete 🍦",
+    sem: ["Sozinho, Júnior? Sorvete bom é sorvete dividido! Volta aqui com o Deivid, que eu capricho nas casquinhas. 🍦"],
+    com: [
+      { nome: "Seu Chiquinho", falas: ["Duas casquinhas saindo! 🍦🍦", "Podem sentar aí na frente, de frente pro mar."] },
+      { nome: "", falas: ["Os dois sentam em frente à sorveteria, com a brisa do mar e uma casquinha na mão.", "O Júnior dá uma mordida enorme… e fica com o nariz todo sujo de sorvete. 😅"] },
+      { nome: "Deivid", falas: ["Parado, Bê. Deixa que eu limpo."] },
+      { nome: "Júnior", falas: ["Foi aqui que tudo começou, né, Bê? Eu lembro até hoje. 💙"] }
+    ]
+  },
+
   /* ---------- As 9 lembranças ----------
      foto: caminho da imagem dentro do repositório.
      ✏️ EDITE AQUI: coloque suas fotos em  assets/fotos/  com EXATAMENTE
@@ -287,9 +316,9 @@ window.CONTENT = {
     // ✏️ EDITE AQUI: a conversa com a Celiane. Cada bloco é uma fala; nome = quem fala.
     cena: [
       { nome: "Celiane", falas: ["Juninho! Meu filho! Entra, entra!", "Já comeu? Fiz um bolo, um cuscuz e embrulhei uma marmita pra você levar. Tá magrinho!"] },
-      { nome: "Júnior", falas: ["Mãe, eu já almocei… mas o bolo eu aceito. 😄", "Vim aqui porque tenho uma novidade: eu vou morar junto com o Deivid."] },
+      { nome: "Júnior", falas: ["Mainha, eu já almocei… mas o bolo eu aceito. 😄", "Vim aqui porque tenho uma novidade: eu vou morar junto com o Deivid."] },
       { nome: "Celiane", falas: ["Juninho?! Já? Mas vocês se conheceram faz tão pouco tempo…", "Não é cedo demais, meu filho?"] },
-      { nome: "Júnior", falas: ["Não, mãe. A gente já sabe o que quer.", "Eu sei o que eu sinto, e ele também. É ele."] },
+      { nome: "Júnior", falas: ["Não, mainha. A gente já sabe o que quer.", "Eu sei o que eu sinto, e ele também. É ele."] },
       { nome: "Celiane", falas: ["Eu só quero te ver feliz, Juninho.", "Então vai. Casa nova, vida nova. E a minha porta vai estar sempre aberta pra vocês dois. 💜"] }
     ],
     abraco: ["Você abraça a Celiane bem apertado. A despedida é leve: daqui a pouco vocês se veem de novo."],

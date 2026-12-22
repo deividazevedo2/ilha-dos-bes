@@ -67,6 +67,7 @@
   ].map(([id, style]) => ({ id, style, x: POI.npcs[id][0] * TILE, y: POI.npcs[id][1] * TILE, dir: 0 }));
   const gelinho = { id: 'gelinho', x: POI.npcs.gelinho[0] * TILE, y: POI.npcs.gelinho[1] * TILE };
   const celiane = { id: 'celiane', style: 'celiane', x: 10.9 * TILE, y: 11.9 * TILE, dir: 2 };
+  let celianeOut = false;
   const celianeOn = () => state.visita === 1;
   const deivid = { id: 'deivid', x: POI.deivid[0] * TILE, y: POI.deivid[1] * TILE, dir: 3 };
   const npcById = {}; npcList.forEach(n => npcById[n.id] = n);
@@ -263,7 +264,8 @@
       // depois do final, o Seu Marcos já explica como embarcar (ou que está tudo pronto)
       let dep = N.depois;
       if (id === 'marcos' && state.finished && window.EXTRAS && N.depois_final) dep = ['deivid', 'niko', 'gato'].every(k => EXTRAS.follows(k)) ? N.depois_junto : N.depois_final;
-      say(N.nome, dep);
+      if (id === 'chico' && state.finished && window.EXTRAS) say(N.nome, dep, () => EXTRAS.choose(C.sorvete.titulo, [{ label: C.sorvete.botao, fn: sorveteDepois }]));
+      else say(N.nome, dep);
     }
   }
   /* ---- dicas: quem pediu a ajuda dá uma pista por região (sem seta) ---- */
@@ -479,6 +481,7 @@
   function interactables() {
     if (state.uber === 1) return [];
     if (boating()) return EXTRAS.interactables();
+    if (sit) return [{ x: P.x, y: P.y, r: 9999, label: 'Levantar', use: () => { sit = null; }, prio: 99 }];
     const out = [];
     if (celianeOn()) out.push({ x: celiane.x, y: celiane.y, r: 22, label: 'Falar', use: talkCeliane, prio: 3 });
     for (const n of npcList) out.push({ x: n.x, y: n.y, r: 22, label: 'Falar', use: () => talkNpc(n.id) });
@@ -488,12 +491,14 @@
     for (const p of potSpots) if (!state.pots[p.id] && questOn('lala')) out.push({ x: p.x, y: p.y, r: 18, label: 'Cuidar', use: () => carePot(p.id) });
     for (const k of ['niko', 'gato']) if (!state.cats[k] && questOn('cleide')) out.push({ x: catSpots[k].x, y: catSpots[k].y, r: 20, label: 'Pegar', use: () => findCat(k) });
     out.push({ x: 20.5 * TILE, y: 20.6 * TILE, r: 16, label: 'Abrir', use: () => doorHome() });
-    out.push({ x: 9.5 * TILE, y: 11.6 * TILE, r: 16, label: 'Abrir', use: () => say('Casa da Celiane', C.abertura.casaMae) });
+    out.push({ x: 9.5 * TILE, y: 11.6 * TILE, r: 16, label: 'Abrir', use: () => state.finished ? visitaCeliane() : say('Casa da Celiane', C.abertura.casaMae) });
     const TB = POI.tabatinga;
     const sentar = () => {
       if (!(state.finished && window.EXTRAS && EXTRAS.follows('deivid'))) { say('', state.finished ? C.abertura.tabatinga.falta_deivid : C.abertura.tabatinga.falta_deivid_antes); return; }
-      sit = { open: false };
-      say('', C.abertura.tabatinga.sentar, () => { for (let k = 0; k < 6; k++) spawn('heart', (SEATS[0][0] + SEATS[1][0]) / 2 * TILE + Math.random() * 16 - 8, SEATS[0][1] * TILE - 20, true); openGaleria('tabatinga'); sit.open = true; });
+      sit = {};
+      const burst = () => { for (let k = 0; k < 6; k++) spawn('heart', (SEATS[0][0] + SEATS[1][0]) / 2 * TILE + Math.random() * 16 - 8, SEATS[0][1] * TILE - 20, true); };
+      if (state.extra && state.extra.sentouTab) { burst(); toast('Sentados juntos. Ande para levantar.', 2200); return; }
+      say('', C.abertura.tabatinga.sentar, () => { burst(); if (state.extra) { state.extra.sentouTab = true; save(); } openGaleria('tabatinga'); });
     };
     out.push({ x: TB.sentar[0] * TILE, y: TB.sentar[1] * TILE, r: 22, label: 'Sentar', use: sentar, prio: 1 });
     for (const [sx, sy] of SEATS) out.push({ x: sx * TILE, y: (sy - 0.5) * TILE, r: 26, label: 'Sentar', use: sentar, prio: 1 });
@@ -593,6 +598,7 @@
     P.moving = false;
     if (mode === 'play' || mode === 'photo') {
       const [ix, iy] = inputVec();
+      if ((ix || iy) && sit && mode === 'play') sit = null;   // levantam ao andar
       if (ix || iy) {
         const sp = (state.uber === 1 ? 80 : 58) * dt;
         if (ix) P.carFlip = ix < 0;
@@ -644,7 +650,7 @@
 
   function shadow(g, x, y, w) { g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(Math.round(x - w / 2), Math.round(y - 2), w, 3); }
   function drawSeated(g, name, x, y) {
-    const spr = S.personSprite(name, 3, 0);
+    const spr = S.personSprite(name, 0, 0);
     g.save(); g.beginPath(); g.rect(Math.round(x) - 8, Math.round(y) - 22, 16, 17); g.clip();
     g.drawImage(spr, Math.round(x) - 8, Math.round(y) - 21);
     g.restore();
@@ -679,7 +685,7 @@
       list.push({ y: o.sortY, f: g => g.drawImage(S.get(o.name, o.name === 'portao' ? { open: !gateClosed() } : o.variant), o.px, o.py) });
     }
     for (const n of npcList) list.push({ y: n.y, f: g => drawPerson(g, n.style, n.x, n.y, n.dir, 0) });
-    if (celianeOn()) list.push({ y: celiane.y, f: g => drawPerson(g, 'celiane', celiane.x, celiane.y, celiane.dir, 0) });
+    if (celianeOn() || celianeOut) list.push({ y: celiane.y, f: g => drawPerson(g, 'celiane', celiane.x, celiane.y, celiane.dir, 0) });
     list.push({ y: gelinho.y, f: g => { shadow(g, gelinho.x, gelinho.y, 12); g.drawImage(S.snowman(state.quests.gelinho === 2), Math.round(gelinho.x) - 9, Math.round(gelinho.y) - 25); } });
     // fervedouros (Jalapão)
     if (questOn('ze')) for (const p of poolSpots) list.push({ y: p.y - 6, f: g => { g.drawImage(S.get('fervedouro', { done: !!state.pools[p.id] }), Math.round(p.x) - 14, Math.round(p.y) - 14); g.fillStyle = '#fff'; for (let k = 0; k < 3; k++) { const ph = (time * 1.6 + k * .37 + p.x) % 1; g.globalAlpha = 1 - ph; g.fillRect(Math.round(p.x) - 5 + k * 5, Math.round(p.y) - 10 - Math.round(ph * 7), 1, 1); } g.globalAlpha = 1; } });
@@ -840,6 +846,26 @@
     fadeRide(C.visita.viagemIda, () => { P.x = 9.5 * TILE; P.y = 12.6 * TILE; P.dir = 1; state.visita = 1; save(); },
       () => { unstick(); mode = 'play'; say('', C.visita.chegada); });
   }
+  function chain(parts, end) {
+    const p = parts.shift();
+    if (!p) { if (end) end(); return; }
+    say(p.nome, p.falas, () => chain(parts, end));
+  }
+  function visitaCeliane() {
+    const together = !!(window.EXTRAS && EXTRAS.follows('deivid'));
+    celianeOut = true; celiane.dir = 0;
+    chain((together ? C.celianeDepois.com : C.celianeDepois.sem).map(p => ({ nome: p.nome, falas: p.falas.slice() })), () => {
+      for (let i = 0; i < 8; i++) spawn('heart', celiane.x - 6, celiane.y - 18, true);
+      celianeOut = false;
+    });
+  }
+  function sorveteDepois() {
+    if (!(window.EXTRAS && EXTRAS.follows('deivid'))) { say(C.npcs.chico.nome, C.sorvete.sem); return; }
+    chain(C.sorvete.com.map(p => ({ nome: p.nome, falas: p.falas.slice() })), () => {
+      for (let i = 0; i < 12; i++) spawn('heart', P.x + Math.random() * 20 - 10, P.y - 18, true);
+      A.sfx('quest'); toast('Que sorvete bom! 🍦');
+    });
+  }
   function talkCeliane() {
     const V = C.visita, parts = V.cena.slice();
     const next = () => {
@@ -893,7 +919,6 @@
   /* =========================== LOOP =========================== */
   let last = performance.now();
   function frame(now) {
-    if (sit && sit.open && mode === 'play') sit = null;
     const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now;
     update(dt); render();
     requestAnimationFrame(frame);
