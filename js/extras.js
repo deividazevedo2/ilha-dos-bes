@@ -372,6 +372,13 @@ window.EXTRAS = (function () {
   function embark() {
     if (!fin() || boat) return;
     const L = P2().barco || C.pos.barco;
+    const falta = ['deivid', 'niko', 'gato'].filter(k => !follows(k));
+    if (falta.length) {
+      const nome = { deivid: 'o Deivid', niko: 'o Niko', gato: 'o Gato' };
+      const lista = falta.map(k => nome[k]).join(falta.length > 1 ? ', ' : '').replace(/, ([^,]*)$/, ' e $1');
+      G.say('Seu Marcos', [L.faltam_1, 'Ainda falta chamar ' + lista + '. Chame quem falta pelo menu (⋯) e volte aqui!']);
+      return;
+    }
     G.say('', L.embarcar, () => {
       const P = G.P, e = ex();
       for (const k of ['deivid', 'niko', 'gato']) call(k);

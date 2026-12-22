@@ -362,10 +362,11 @@ window.CONTENT = {
       andamento: ["Ainda faltam {faltam} boias! Elas estão boiando no mar, pertinho da areia. Dê uma volta pela orla da ilha."],
       fim: [
         "Show de bola! As três boias de volta e o passeio de barco está garantido. ⛵",
+        "Ah, e você ganhou um passeio de barco por conta da casa! ⛵ Mas só vale depois que o farol estiver aceso, e com a família toda: Deivid, Niko e Gato seguindo você. Combinado?",
         "Olha lá no monumento do Cristo, na pontinha da ilha: algo brilhou. Parece uma lembrança de vocês! ✨"
       ],
       bloqueado: ["Oi! Eu sou o Marcos, barqueiro. O mar hoje está de ressaca…", "Volte mais tarde, tá? Aí eu te peço uma ajudinha."],
-      depois: ["O passeio de barco foi demais, né? Arraial do Cabo que o diga! ⛵"]
+      depois: ["Lembra do passeio de barco que você ganhou? Depois que o farol acender, traga o Deivid, o Niko e o Gato. Arraial do Cabo que o diga! ⛵"]
     },
     ze: {
       nome: "Seu Zé",
@@ -471,6 +472,7 @@ window.CONTENT = {
     bilhete_tabatinga: "“Aqui, nesta canga, a gente nunca precisou de mais nada: só do mar, do silêncio e de você do meu lado. A Praia de Tabatinga 2 sempre foi a nossa calmaria, Bê. 💙🏖️” — Deivid",
     barco: {
       acao: "Embarcar", descer: "Desembarcar", voltar_cais: "Voltar ao cais",
+      faltam_1: "O passeio de barco só sai com a família toda a bordo: Júnior, Deivid, Niko e Gato.",
       embarcar: ["Todos a bordo! ⛵", "Júnior, Deivid, Niko e Gato: a família inteira no mesmo barquinho.", "Use o joystick para navegar. Pra descer, chegue pertinho da areia e toque em Desembarcar."],
       longe_titulo: "Estamos longe da areia. Quer voltar para o cais da Praia de Tabatinga 2?",
       continuar: "Continuar navegando",
