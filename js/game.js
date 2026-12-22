@@ -42,6 +42,7 @@
   const cv = $('game'), ctx = cv.getContext('2d');
   let sc = 3, vw = 0, vh = 0; // escala (px de dispositivo por px lógico), viewport lógico
   const cam = { x: 0, y: 0 };
+  let zoomOut = false;
   function resize() {
     const dpr = Math.min(window.devicePixelRatio || 1, 3);
     const w = window.innerWidth, h = window.innerHeight;
@@ -50,6 +51,7 @@
     const short = Math.min(w, h);
     const tilesShort = short < 520 ? 10 : short < 800 ? 11.5 : 13;
     sc = Math.max(2, Math.round((short * dpr) / (TILE * tilesShort)));
+    if (zoomOut) sc = Math.max(0.5, Math.min(cv.width / (M.W * TILE), cv.height / (M.H * TILE)));   // mapa inteiro na tela
     vw = Math.ceil(cv.width / sc); vh = Math.ceil(cv.height / sc);
     ctx.imageSmoothingEnabled = false;
   }
@@ -655,6 +657,7 @@
     else if (!hug && boating()) { /* o Júnior vai a bordo do barco (desenhado em EXTRAS.collect) */ }
     else if (!hug) list.push({ y: P.y, f: g => { const fr = P.moving ? [1, 0, 3, 2][Math.floor(P.anim / 0.11) % 4] : 0; drawPerson(g, 'junior', P.x, P.y, P.dir, fr); } });
     else list.push({ y: deivid.y, f: g => drawHug(g) });
+    if (zoomOut && !boating()) list.push({ y: 1e6, f: g => { const r = 7 + Math.round(Math.sin(time * 5) * 1.5); g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(Math.round(P.x), Math.round(P.y) - 8, r, 0, 6.2832); g.stroke(); g.strokeStyle = '#c8643c'; g.lineWidth = 1; g.beginPath(); g.arc(Math.round(P.x), Math.round(P.y) - 8, r, 0, 6.2832); g.stroke(); } });
     list.sort((a, b) => a.y - b.y);
     for (const e of list) e.f(ctx);
 
@@ -848,6 +851,7 @@
   function openMenu() { if (mode !== 'play') return; mode = 'menu'; if (window.EXTRAS) EXTRAS.refreshMenu(); $('mLetter').hidden = !state.finished; $('mSound').textContent = 'Som: ' + (A.isEnabled() ? 'ligado' : 'desligado'); $('menu').hidden = false; }
   function closeMenu() { $('menu').hidden = true; mode = 'play'; }
   $('btnMenu').addEventListener('click', openMenu);
+  $('btnZoom').addEventListener('click', () => { zoomOut = !zoomOut; $('btnZoom').textContent = zoomOut ? '🔎' : '🗺️'; $('btnZoom').setAttribute('aria-label', zoomOut ? 'Aproximar' : 'Ver o mapa completo'); resize(); cam.x = cam.y = 0; });
   $('mClose').addEventListener('click', closeMenu);
   $('mSound').addEventListener('click', () => { A.setEnabled(!A.isEnabled()); state.sound = A.isEnabled(); save(); $('mSound').textContent = 'Som: ' + (A.isEnabled() ? 'ligado' : 'desligado'); });
   $('mLetter').addEventListener('click', () => { $('menu').hidden = true; mode = 'play'; openLetter(); });
@@ -938,7 +942,7 @@
     A.setEnabled(state.sound !== false);
     document.body.classList.add('leaving');
     setTimeout(() => { $('title').hidden = true; }, 520);
-    $('hud').hidden = false; $('btnMenu').hidden = false; $('controls').hidden = false;
+    $('hud').hidden = false; $('btnMenu').hidden = false; $('btnZoom').hidden = false; $('controls').hidden = false;
     state.started = true; save();
     mode = state.uber === 0 ? 'cutscene' : 'play'; time = 0;
     if (state.uber === 1) toast(C.abertura.dirigir, 4500);
