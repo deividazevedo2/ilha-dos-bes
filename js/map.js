@@ -150,7 +150,7 @@
   place('guardasol', 38, 27, { a: '#2c5aa0' });
   place('cadeira', 37, 28); place('cadeira', 40, 28);
   [[36, 26], [41, 26], [40, 31], [37, 32], [42, 27]].forEach(([x, y]) => place('pedra', x, y));
-  place('veleiro', 43, 29, {}, { force: true, id: 'veleiro' });
+  place('veleiro', 32, 38, {}, { force: true, id: 'veleiro' });
   // Rio de Janeiro: Cristo Redentor pequeno, placa "I ♥ RIO" e um cantinho de descanso
   place('cristo', 40, 36, {}, { id: 'cristo' });
   place('placaRio', 43, 37, {}, { id: 'placaRio' });
@@ -176,7 +176,7 @@
   /* ----- pontos de interesse (em tiles, centro = x+.5) ----- */
   const POI = {
     start: [9.5, 11.8],
-    tabatinga: { sentar: [39.0, 29.9], cais: [42.0, 29.7], barco: [45.0, 29.6] },
+    tabatinga: { sentar: [39.0, 29.9], cais: [36.6, 38.5], barco: [34.4, 39.3] }   /* o cais do veleiro fica no Rio, no canto sudoeste da pontinha, perto do Seu Marcos */,
     spots: {
       sorvete: [15.0, 33.6], beijo: [27.2, 34.8], namoro: [9.5, 22.0], casamento: [41.0, 27.5], mudanca: [27.4, 24.6], chile: [14.6, 7.4], rio: [41.5, 37.8], vida: [20.5, 22.6], jalapao: [37.0, 17.5]
     },
@@ -285,7 +285,7 @@
       if (G[y][x] !== T.SHALLOW || occ[y][x]) continue;
       if (!(lands(x + 1, y) || lands(x - 1, y) || lands(x, y + 1) || lands(x, y - 1))) continue;
       const c = [x + .5, y + .5];
-      if (Math.hypot(c[0] - 43.5, c[1] - 29.5) < 6) continue;        // longe do cais do barco
+      if (Math.hypot(c[0] - 34, c[1] - 38.6) < 6) continue;        // longe do cais do barco
       ok.push(c);
     }
     const out = [];

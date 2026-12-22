@@ -48,7 +48,7 @@ window.CONTENT = {
         "Desde o começo, a Tabatinga 2 é a nossa praia preferida. É a calmaria daqui que combina tanto com a gente. 💙"
       ],
       barco_antes: [
-        "Um veleiro azul e branco balança devagarinho no mar calmo da Tabatinga 2.",
+        "Um veleiro azul e branco balança devagarinho no cantinho do Rio de Janeiro, perto do Cristo.",
         "Parece estar esperando por vocês… quem sabe mais tarde, depois do farol. ⛵"
       ]
     },
@@ -76,7 +76,7 @@ window.CONTENT = {
       "Chegou! Dá pra sentir o cheirinho de casquinha no ar. 🍦",
       "Tem um rapaz te esperando ali na frente do mar… mas primeiro, fale com o Seu Chiquinho."
     ],
-    casaMae: ["A casa da Celiane, sua mãe. Sempre que você ia embora daqui, o coração apertava um pouquinho. 💜"]
+    casaMae: ["A casa da Celiane, sua mãe. Antes, quando você saía da minha casa pra vir pra cá, dava saudade de você. Hoje a gente vem aqui quase sempre juntos. 💜"]
   },
 
   /* ---------- As 9 lembranças ----------
@@ -249,7 +249,7 @@ window.CONTENT = {
     },
     viagemIda: "🚗 A caminho da casa da Celiane…",
     chegada: [
-      "A casa da sua mãe. Quantas vezes você saiu daqui de coração apertado…",
+      "A casa da sua mãe. Antes, quando você saía da minha casa pra vir pra cá, eu ficava com saudade de você…",
       "Hoje é diferente: você veio contar uma novidade. Vá falar com a Celiane."
     ],
     // ✏️ EDITE AQUI: a conversa com a Celiane. Cada bloco é uma fala; nome = quem fala.
@@ -260,7 +260,7 @@ window.CONTENT = {
       { nome: "Júnior", falas: ["Não, mãe. A gente já sabe o que quer.", "Eu sei o que eu sinto, e ele também. É ele."] },
       { nome: "Celiane", falas: ["Eu só quero te ver feliz, Juninho.", "Então vai. Casa nova, vida nova. E a minha porta vai estar sempre aberta pra vocês dois. 💜"] }
     ],
-    abraco: ["Você abraça a Celiane bem apertado. Dessa vez, a despedida não aperta o coração."],
+    abraco: ["Você abraça a Celiane bem apertado. A despedida é leve: daqui a pouco vocês se veem de novo."],
     convite_volta: ["Hora de voltar pra casa. Peça um Uber de volta pro nosso apê."],
     celularVolta: {
       destino: "Nosso apê", destinoSub: "A nossa casa, Casa dos Bês",
@@ -269,7 +269,7 @@ window.CONTENT = {
     viagemVolta: "🚗 A caminho de casa…",
     chegadaCasa: [
       "Chegou em casa. 🏠",
-      "Antes, cada volta era de coração apertado. Agora a volta é pra cá: pra casa onde a gente mora junto.",
+      "Antes, eu sentia saudade toda vez que você ia pra casa da sua mãe. Agora a volta é pra cá: pra casa onde a gente mora junto, e a gente visita a Celiane quase sempre juntos.",
       "Agora sim, dá pra seguir a viagem."
     ]
   },
@@ -369,11 +369,11 @@ window.CONTENT = {
       depois: ["Lembra do passeio de barco que você ganhou? Depois que o farol acender, traga o Deivid, o Niko e o Gato. Arraial do Cabo que o diga! ⛵"],
       depois_final: [
         "O farol está aceso e o seu passeio de barco está liberado! ⛵",
-        "É só chamar o Deivid, o Niko e o Gato pelo menu (⋯) pra seguirem você. Depois vá até o veleiro, no cais da Praia de Tabatinga 2, no lado leste da ilha, e toque em Embarcar."
+        "É só chamar o Deivid, o Niko e o Gato pelo menu (⋯) pra seguirem você. Depois vá até o veleiro, aqui mesmo no cantinho do Rio de Janeiro, no cais ao lado do Cristo, e toque em Embarcar."
       ],
       depois_junto: [
         "Olha só, a família toda junta! ⛵",
-        "Pode ir pro cais da Praia de Tabatinga 2, no lado leste da ilha, e tocar em Embarcar no veleiro. Bom passeio!"
+        "O veleiro está logo ali, no cais aqui do lado do Cristo. É só tocar em Embarcar. Bom passeio!"
       ]
     },
     ze: {
@@ -482,9 +482,9 @@ window.CONTENT = {
       acao: "Embarcar", descer: "Desembarcar", voltar_cais: "Voltar ao cais",
       faltam_1: "O passeio de barco só sai com a família toda a bordo: Júnior, Deivid, Niko e Gato.",
       embarcar: ["Todos a bordo! ⛵", "Júnior, Deivid, Niko e Gato: a família inteira no mesmo barquinho.", "Use o joystick para navegar. Pra descer, chegue pertinho da areia e toque em Desembarcar."],
-      longe_titulo: "Estamos longe da areia. Quer voltar para o cais da Praia de Tabatinga 2?",
+      longe_titulo: "Estamos longe da areia. Quer voltar para o cais do Rio de Janeiro?",
       continuar: "Continuar navegando",
-      desceu: "Desembarcaram! O barco volta sozinho para o cais da Tabatinga 2 ⛵",
+      desceu: "Desembarcaram! O barco volta sozinho para o cais do Rio de Janeiro ⛵",
       frases: [
         "O mar da Tabatinga 2 está calminho hoje. 🌊",
         "Niko está de olho nas gaivotas. 🐱",
