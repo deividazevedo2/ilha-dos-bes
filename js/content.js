@@ -187,6 +187,7 @@ window.CONTENT = {
     },
     {
       id: "rio",
+      missao: "marcos",
       titulo: "Rio de Janeiro: aos pés do Cristo",
       fotos: [
         { src: "assets/fotos/rio3.jpg", pos: "50% 35%", legenda: "Aos pés do Cristo" },
@@ -199,7 +200,7 @@ window.CONTENT = {
       texto:
         "Tem viagem que vira um álbum inteiro: o Rio de Janeiro foi uma dessas. Bike na Lagoa, o Cristo Redentor lá no alto, o aquário, o labirinto de espelhos e o show do RBD. " +
         "Cada passeio virou uma foto e muitas lembranças pra recordar. " +
-        "Do alto do morro, com a cidade inteira aos nossos pés, eu pensei: é isso, viajar o mundo com você é a melhor parte da minha vida."
+        "Ali, aos pés do Cristo, com o mar do nosso lado, eu pensei: é isso, viajar o mundo com você é a melhor parte da minha vida."
     },
     {
       id: "vida",
@@ -338,18 +339,33 @@ window.CONTENT = {
     cleide: {
       nome: "",
       inicio: [
-        "URGENTE! Alguém deixou a porta da nossa casa aberta e Niko e Gato fugiram!",
-        "Procure por eles pela ilha e traga-os de volta pra casa! Um é rajadinho, de olhos amarelos. O outro é tricolor: branco, marrom e preto."
+        "URGENTE! A gente chegou da natação e, como sempre, Niko e Gato estavam de plantão na porta, esperando pra sair. Abrimos a porta e os dois passaram voando!",
+        "Procure por eles pela ilha e traga-os de volta! Um é rajadinho, de olhos amarelos. O outro é tricolor: branco, marrom e preto."
       ],
       andamento: ["Niko e Gato ainda estão soltos pela ilha. Faltam {faltam}. Procure nos cantinhos mais escondidos!", "(Quando os dois voltarem pra casa, é só vir aqui conferir.)"],
       fim: [
         "Você abre a porta e… Niko e Gato estão aqui, a salvo! Os dois correram direto pra casa e já estão dormindo na varanda. 🐱🐱",
-        "A porta agora está bem fechada. Nunca mais vai ficar aberta!",
+        "Dessa vez eles entraram sem pedir licença. 😄",
         "Mas… algo brilhou aqui na frente da nossa casa. Parece uma lembrança! ✨"
       ],
       bloqueado: ["Nossa casa. Dois cantinhos de trabalho lado a lado e os melhores colegas do mundo.", "(Aqui sempre cheira a café e tem pelo de gato no sofá.)"],
       depois: ["Niko e Gato estão dormindo na varanda, igual anjinhos. 🐱🐱"],
-      urgente: "Algo aconteceu lá em casa! Alguém deixou a porta aberta e precisamos correr pra lá agora. 🏠"
+      urgente: "Niko e Gato escaparam de novo! A gente chegou da natação, eles estavam de plantão na porta e passaram voando. Corre pra casa! 🏠"
+    },
+    marcos: {
+      nome: "Seu Marcos",
+      inicio: [
+        "Opa, Júnior! Eu sou o Marcos, barqueiro. Aqui no Rio, e lá em Arraial do Cabo também, é de barco que a gente conhece o melhor da costa.",
+        "Ontem o mar estava agitado e 3 boias de sinalização do meu barco se soltaram e ficaram boiando perto da areia.",
+        "Dá pra dar uma força? Dê uma volta pela ilha e procure as 3 boias no mar, bem pertinho da praia!"
+      ],
+      andamento: ["Ainda faltam {faltam} boias! Elas estão boiando no mar, pertinho da areia. Dê uma volta pela orla da ilha."],
+      fim: [
+        "Show de bola! As três boias de volta e o passeio de barco está garantido. ⛵",
+        "Olha lá no monumento do Cristo, na pontinha da ilha: algo brilhou. Parece uma lembrança de vocês! ✨"
+      ],
+      bloqueado: ["Oi! Eu sou o Marcos, barqueiro. O mar hoje está de ressaca…", "Volte mais tarde, tá? Aí eu te peço uma ajudinha."],
+      depois: ["O passeio de barco foi demais, né? Arraial do Cabo que o diga! ⛵"]
     },
     ze: {
       nome: "Seu Zé",

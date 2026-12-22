@@ -62,7 +62,7 @@
   /* =========================== ENTIDADES =========================== */
   const P = { x: state.x, y: state.y, dir: 0, anim: 0, moving: false };
   const npcList = [
-    ['chico', 'chico'], ['aurora', 'aurora'], ['lala', 'lala'], ['ze', 'ze'], ['albano', 'albano']
+    ['chico', 'chico'], ['aurora', 'aurora'], ['lala', 'lala'], ['ze', 'ze'], ['marcos', 'marcos'], ['albano', 'albano']
   ].map(([id, style]) => ({ id, style, x: POI.npcs[id][0] * TILE, y: POI.npcs[id][1] * TILE, dir: 0 }));
   const gelinho = { id: 'gelinho', x: POI.npcs.gelinho[0] * TILE, y: POI.npcs.gelinho[1] * TILE };
   const celiane = { id: 'celiane', style: 'celiane', x: 10.9 * TILE, y: 11.9 * TILE, dir: 2 };
@@ -72,6 +72,7 @@
 
   const ITEM_INFO = {
     concha1: { quest: 'chico', nome: 'uma concha' }, concha2: { quest: 'chico', nome: 'uma concha' }, concha3: { quest: 'chico', nome: 'uma concha' },
+    boia1: { quest: 'marcos', nome: 'uma boia' }, boia2: { quest: 'marcos', nome: 'uma boia' }, boia3: { quest: 'marcos', nome: 'uma boia' },
     sombrinha: { quest: 'aurora', nome: 'a sombrinha de frevo' }, cenoura: { quest: 'gelinho', nome: 'uma cenoura' }
   };
   const QUESTS = {
@@ -80,7 +81,8 @@
     gelinho: { ids: ['cenoura'], store: 'items' },
     lala: { ids: ['pot0', 'pot1', 'pot2'], store: 'pots' },
     cleide: { ids: ['niko', 'gato'], store: 'cats' },
-    ze: { ids: ['pool0', 'pool1', 'pool2'], store: 'pools' }
+    ze: { ids: ['pool0', 'pool1', 'pool2'], store: 'pools' },
+    marcos: { ids: ['boia1', 'boia2', 'boia3'], store: 'items' }
   };
   const remaining = q => QUESTS[q].ids.filter(id => !state[QUESTS[q].store][id]).length;
   // itens, vasos e gatinhos de uma missão só aparecem depois de aceitá-la com o morador
@@ -561,7 +563,7 @@
       if (state.uber === 1 && Math.hypot(P.x - npcById.chico.x, P.y - npcById.chico.y) < 36) arrive();
       // coleta automática
       for (const h of heartSpots) if (!state.hearts[h.id] && Math.hypot(P.x - h.x, (P.y - 6) - h.y) < 11) collectHeart(h);
-      for (const it of itemSpots) if (!state.items[it.id] && questOn(ITEM_INFO[it.id].quest) && Math.hypot(P.x - it.x, (P.y - 6) - it.y) < 11) collect(it);
+      for (const it of itemSpots) if (!state.items[it.id] && questOn(ITEM_INFO[it.id].quest) && Math.hypot(P.x - it.x, (P.y - 6) - it.y) < (it.id.startsWith('boia') ? 20 : 11)) collect(it);
       // candidato
       let best = null, bd = 1e9;
       for (const c of interactables()) {
@@ -644,7 +646,7 @@
       list.push({ y: pos.y, f: g => { shadow(g, pos.x, pos.y, 9); g.drawImage(S.catSprite(k, Math.floor(time * 2 + (k === 'gato' ? 1 : 0)) % 2), Math.round(pos.x) - 7, Math.round(pos.y) - 13); } });
     }
     // itens
-    for (const it of itemSpots) if (!state.items[it.id] && questOn(ITEM_INFO[it.id].quest)) list.push({ y: it.y - 6, f: g => { const s = S.get(it.id.startsWith('concha') ? 'concha' : it.id); const bob = Math.round(Math.sin(time * 3 + it.x) * 1.2); shadow(g, it.x, it.y, 8); g.drawImage(s, Math.round(it.x - s.width / 2), Math.round(it.y - s.height + bob - 2)); } });
+    for (const it of itemSpots) if (!state.items[it.id] && questOn(ITEM_INFO[it.id].quest)) list.push({ y: it.y - 6, f: g => { const s = S.get(it.id.startsWith('concha') ? 'concha' : it.id.startsWith('boia') ? 'boia' : it.id); const bob = Math.round(Math.sin(time * 3 + it.x) * 1.2); if (it.id.startsWith('boia')) { g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(Math.round(it.x) - 8, Math.round(it.y) + 1 + (Math.floor(time * 2) % 2), 16, 1); } else shadow(g, it.x, it.y, 8); g.drawImage(s, Math.round(it.x - s.width / 2), Math.round(it.y - s.height + bob - 2)); } });
     // corações
     for (const h of heartSpots) if (!state.hearts[h.id]) list.push({ y: h.y - 6, f: g => { const bob = Math.round(Math.sin(time * 3 + h.x) * 1.5); shadow(g, h.x, h.y, 7); g.drawImage(heartSpr, Math.round(h.x - 6), Math.round(h.y - 14 + bob)); } });
     // lembranças (brilhos)

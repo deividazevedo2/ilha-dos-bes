@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const S = window.SPR;
-  const TILE = 16, W = 48, H = 56;
+  const TILE = 16, W = 48, H = 42;
   const T = { WATER: 0, SHALLOW: 1, RIVER: 2, SAND: 3, GRASS: 4, PATH: 5, PROM: 6, BRIDGE: 7, SNOW: 8, ORANGE: 9, SOIL: 10, STONE: 11, WALL: 12 };
   const isWater = t => t === T.WATER || t === T.SHALLOW || t === T.RIVER;
 
@@ -63,16 +63,15 @@
   paint(T.RIVER, 8, 16, 10, 33, { force: true });   // o rio nasce mais ao sul, longe da casa da Celiane
   paint(T.BRIDGE, 8, 21, 10, 22, { force: true });
 
-  // Rio de Janeiro: morro do Corcovado ao sul, ligado à praia por um istmo de areia
-  const RIO = { cx: 25.5, cy: 47, rx: 11.5, ry: 6.6 };
-  for (let y = 38; y < H; y++) for (let x = 0; x < W; x++) {
+  // Rio de Janeiro: pontinha de terra no sudeste, ao lado do cais do barco (Cristo Redentor em miniatura)
+  const RIO = { cx: 41.5, cy: 36.5, rx: 5.9, ry: 4.4 };
+  for (let y = 31; y < H; y++) for (let x = 30; x < W; x++) {
+    if (!isWater(G[y][x])) continue;
     const nx = (x + 0.5 - RIO.cx) / RIO.rx, ny = (y + 0.5 - RIO.cy) / RIO.ry;
     const d = nx * nx + ny * ny + (Math.sin(x * 0.9 + 2) + Math.cos(y * 1.1) + Math.sin((x + y) * 0.45)) * 0.018;
-    if (d < 1) G[y][x] = d > 0.8 ? T.SAND : T.GRASS;
+    if (d < 1) G[y][x] = d > 0.78 ? T.SAND : T.GRASS;
   }
-  paint(T.SAND, 25, 37, 26, 41, { force: true });     // istmo
-  paint(T.STONE, 21, 43, 30, 49);                     // praça do Cristo
-  paint(T.PROM, 17, 51, 34, 51);                      // calçadão de ondas (nossa homenagem a Copacabana)
+  paint(T.STONE, 38, 34, 44, 38);                     // praça do Cristo
 
   // calçadão e caminhos
   const SK = [T.RIVER, T.BRIDGE, T.WALL];
@@ -89,7 +88,6 @@
   paint(T.PATH, 20, 20, 20, 20, { skip: SK });        // porta da casa
   paint(T.PATH, 9, 11, 16, 11, { skip: SK });         // caminho até a casa da mãe
   paint(T.PATH, 28, 20, 28, 20, { skip: SK });
-  paint(T.PATH, 25, 38, 26, 42, { skip: SK });        // subida até o Cristo
 
   // água rasa (perto da terra)
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -153,12 +151,12 @@
   place('cadeira', 37, 28); place('cadeira', 40, 28);
   [[36, 26], [41, 26], [40, 31], [37, 32], [42, 27]].forEach(([x, y]) => place('pedra', x, y));
   place('veleiro', 43, 29, {}, { force: true, id: 'veleiro' });
-  // Rio de Janeiro: Cristo Redentor no alto do morro
-  place('cristo', 24, 46, {}, { id: 'cristo' });
-  [[16, 44], [35, 44], [15, 47], [36, 47], [17, 50], [34, 50]].forEach(([x, y]) => place('palma', x, y));
-  [[19, 43], [32, 43], [19, 48], [32, 48]].forEach(([x, y]) => place('pedra', x, y));
-  place('banco', 22, 49); place('banco', 27, 49);
-  place('guardasol', 22, 52, { a: '#c8643c' }); place('guardasol', 29, 52, { a: '#2c5aa0' });
+  // Rio de Janeiro: Cristo Redentor pequeno, placa "I ♥ RIO" e um cantinho de descanso
+  place('cristo', 40, 36, {}, { id: 'cristo' });
+  place('placaRio', 43, 37, {}, { id: 'placaRio' });
+  [[36, 37], [46, 37], [39, 39], [44, 39]].forEach(([x, y]) => place('palma', x, y));
+  [[37, 35], [46, 35]].forEach(([x, y]) => place('pedra', x, y));
+  place('banco', 41, 39);
   place('banquinho', 14, 34); place('banquinho', 16, 34);
   // praça das viagens
   place('placaViagens', 30, 13, {}, { id: 'placaViagens' });
@@ -180,11 +178,11 @@
     start: [9.5, 11.8],
     tabatinga: { sentar: [39.0, 29.9], cais: [42.0, 29.7], barco: [45.0, 29.6] },
     spots: {
-      sorvete: [15.0, 33.6], beijo: [27.2, 34.8], namoro: [9.5, 22.0], casamento: [41.0, 27.5], mudanca: [27.4, 24.6], chile: [14.6, 7.4], rio: [26.0, 48.4], vida: [20.5, 22.6], jalapao: [37.0, 17.5]
+      sorvete: [15.0, 33.6], beijo: [27.2, 34.8], namoro: [9.5, 22.0], casamento: [41.0, 27.5], mudanca: [27.4, 24.6], chile: [14.6, 7.4], rio: [41.5, 37.8], vida: [20.5, 22.6], jalapao: [37.0, 17.5]
     },
     npcs: {
       chico: [17.6, 30.7], aurora: [11.6, 19.8], gelinho: [16.5, 9.8], lala: [25.4, 20.6],
-      cleide: [20.5, 21.0], ze: [36.4, 12.6], albano: [21.8, 11.8]
+      cleide: [20.5, 21.0], marcos: [38.6, 37.4], ze: [36.4, 12.6], albano: [21.8, 11.8]
     },
     deivid: [25.4, 9.7],
     pots: [[25.5, 23.6], [30.8, 23.6], [30.6, 18.6]],
@@ -199,7 +197,7 @@
       [21, 13], [26, 17.5], [30, 7.5], [17, 14.5], [8, 7], [6, 19], [5, 24], [13, 22.5], [19.5, 27], [22, 26],
       [29, 24], [38, 19.5], [35, 9], [40, 13], [39, 31], [37, 24.5], [14, 29], [32, 31], [16, 35], [28, 33.5],
       [18.5, 8.5], [14.5, 11], [33, 20], [24.5, 18],
-      [16.5, 47.5], [34.5, 47.5]
+      [37.2, 36.2], [45.6, 36.4]
     ],
     farolFront: [24.0, 10.9]
   };
@@ -245,7 +243,7 @@
   const startReach = reach(POI.start);
   const okTile = (x, y, types, r) => {
     for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { const gx = x + dx, gy = y + dy; if (!walkable(gx, gy) || G[gy][gx] === T.BRIDGE) return false; }
-    return y < 38 && startReach[y][x] && types.includes(G[y][x]);   // itens das missões só na ilha principal (o morro do Rio é só da lembrança)
+    return startReach[y][x] && types.includes(G[y][x]);
   };
   function randomSpots(n, types, o) {
     o = o || {};
@@ -279,6 +277,29 @@
   POI.items.cenoura = randomSpots(1, [T.SOIL], { avoid: 1.6, sep: 2 })[0];   // sempre dentro da horta (campo ao sul)
   POI.pots = randomSpots(3, [T.GRASS], { sep: 7, avoid: 4 });
   POI.pools = randomSpots(3, [T.ORANGE], { sep: 5, avoid: 3, clear: 1 });
+  // boias do barqueiro: sempre no mar rasinho, coladas na areia, espalhadas pela orla da ilha toda
+  (function () {
+    const lands = (x, y) => inb(x, y) && (G[y][x] === T.SAND || G[y][x] === T.GRASS) && walkable(x, y) && startReach[y][x];
+    const ok = [];
+    for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+      if (G[y][x] !== T.SHALLOW || occ[y][x]) continue;
+      if (!(lands(x + 1, y) || lands(x - 1, y) || lands(x, y + 1) || lands(x, y - 1))) continue;
+      const c = [x + .5, y + .5];
+      if (Math.hypot(c[0] - 43.5, c[1] - 29.5) < 6) continue;        // longe do cais do barco
+      ok.push(c);
+    }
+    const out = [];
+    for (let k = 0; k < 3; k++) {
+      let pick = null;
+      for (const sep of [16, 11, 7, 3]) {
+        const pool = ok.filter(c => !reserved.some(q => Math.hypot(q[0] - c[0], q[1] - c[1]) < 2.5) && !out.some(q => Math.hypot(q[0] - c[0], q[1] - c[1]) < sep));
+        if (pool.length) { pick = pool[Math.floor(rnd() * pool.length)]; break; }
+      }
+      if (!pick) pick = ok[0];
+      out.push(pick); reserved.push([pick[0], pick[1]]);
+      POI.items['boia' + (k + 1)] = pick;
+    }
+  })();
   const gatos = randomSpots(2, gTipos.concat([T.PATH]), { sep: 14, avoid: 4, far: [20.5, 21], farD: 10 });
   POI.cats.niko = gatos[0]; POI.cats.gato = gatos[1];
   // as posições fixas podem cair em tiles bloqueados — validar
@@ -312,7 +333,6 @@
     if (x >= 4 && x <= 7 && y >= 14 && y <= 20) p = 0.10;
     if (y >= 23 && y <= 29 && x >= 18 && x <= 32) p = 0.09;
     if (x >= 17 && x <= 21 && y >= 12 && y <= 16) p = 0.1;
-    if (y >= 40 && y <= 52 && ((x >= 13 && x <= 20) || (x >= 31 && x <= 38))) p = 0.16;   // mata do Rio
     if (hash(x, y, 1) < p) {
       if (treeSpots.some(q => Math.abs(q[0] - x) < 2 && Math.abs(q[1] - y) < 2)) continue;
       treeSpots.push([x, y]);

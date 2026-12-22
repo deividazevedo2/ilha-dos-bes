@@ -441,35 +441,43 @@
     R(g, '#ffffff', 10, 8, 1, 1); R(g, '#ffffff', 17, 10, 1, 1); R(g, '#ffffff', 13, 7, 1, 1);
   });
 
-  def('cristo', 64, 96, 4, 2, (g) => {
-    // sombra no chão
-    g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(6, 93, 52, 3);
+  def('cristo', 48, 72, 3, 1, (g) => {
+    g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(4, 69, 40, 3);
     // degraus de granito
-    R(g, '#8f897d', 4, 88, 56, 7); R(g, '#b9b2a5', 4, 88, 56, 2); R(g, '#a39c8f', 4, 92, 56, 3);
-    R(g, '#9e988b', 9, 82, 46, 7); R(g, '#cfc8ba', 9, 82, 46, 2);
+    R(g, '#8f897d', 3, 66, 42, 5); R(g, '#b9b2a5', 3, 66, 42, 2); R(g, '#a39c8f', 3, 69, 42, 2);
+    R(g, '#9e988b', 7, 61, 34, 6); R(g, '#cfc8ba', 7, 61, 34, 2);
     // pedestal
-    R(g, '#c9c2b3', 20, 58, 24, 25); R(g, '#e1dccf', 20, 58, 8, 25); R(g, '#a8a193', 38, 58, 6, 25);
-    R(g, '#e1dccf', 18, 56, 28, 3); R(g, '#a8a193', 18, 58, 28, 1);
-    R(g, '#b3ac9d', 26, 66, 12, 1); R(g, '#b3ac9d', 26, 74, 12, 1);
-    // túnica: do ombro até os pés, abrindo um pouco
-    for (let y = 26; y <= 56; y++) {
-      const w = 5 + Math.floor((y - 26) * 0.2);
-      R(g, '#f1efe5', 32 - w, y, w, 1);           // lado iluminado
-      R(g, '#d3d0c2', 32, y, w, 1);                // lado na sombra
+    R(g, '#c9c2b3', 15, 42, 18, 20); R(g, '#e1dccf', 15, 42, 6, 20); R(g, '#a8a193', 29, 42, 4, 20);
+    R(g, '#e1dccf', 13, 40, 22, 3); R(g, '#a8a193', 13, 42, 22, 1); R(g, '#b3ac9d', 19, 50, 10, 1); R(g, '#b3ac9d', 19, 56, 10, 1);
+    // túnica
+    for (let y = 20; y <= 40; y++) {
+      const w = 4 + Math.floor((y - 20) * 0.19);
+      R(g, '#f1efe5', 24 - w, y, w, 1); R(g, '#d3d0c2', 24, y, w, 1);
     }
-    R(g, '#ffffff', 28, 30, 1, 20); R(g, '#c3bfb0', 33, 34, 1, 20); R(g, '#c3bfb0', 36, 40, 1, 15);
-    // braços abertos, mangas caindo um pouco
-    line(g, '#f1efe5', 29, 26, 4, 28, 5); line(g, '#d3d0c2', 35, 26, 60, 28, 5);
-    R(g, '#ffffff', 6, 25, 20, 1); R(g, '#c3bfb0', 36, 30, 22, 1); R(g, '#c3bfb0', 8, 31, 18, 1);
-    // mãos
-    R(g, '#f1efe5', 1, 26, 4, 6); R(g, '#d3d0c2', 59, 26, 4, 6);
+    R(g, '#ffffff', 21, 23, 1, 14); R(g, '#c3bfb0', 25, 26, 1, 14); R(g, '#c3bfb0', 27, 30, 1, 10);
+    // braços abertos
+    line(g, '#f1efe5', 22, 20, 3, 22, 4); line(g, '#d3d0c2', 26, 20, 45, 22, 4);
+    R(g, '#ffffff', 5, 19, 14, 1); R(g, '#c3bfb0', 27, 23, 16, 1);
+    R(g, '#f1efe5', 0, 19, 3, 5); R(g, '#d3d0c2', 45, 19, 3, 5);
     // pescoço e cabeça
-    R(g, '#e6e3d7', 30, 18, 4, 6); disc(g, '#f1efe5', 32, 13, 6);
-    R(g, '#d3d0c2', 36, 11, 2, 6);                 // lado na sombra
-    R(g, '#b9b5a6', 28, 8, 9, 2);                  // cabelo
-    R(g, '#b9b5a6', 31, 15, 3, 1);                 // sombra do rosto
-    // brilhos
-    P(g, '#ffffff', 30, 9); P(g, '#ffffff', 8, 26);
+    R(g, '#e6e3d7', 22, 13, 4, 5); disc(g, '#f1efe5', 24, 10, 5);
+    R(g, '#d3d0c2', 27, 8, 2, 5); R(g, '#b9b5a6', 20, 6, 8, 2); R(g, '#b9b5a6', 23, 12, 3, 1);
+    P(g, '#ffffff', 22, 7); P(g, '#ffffff', 6, 19);
+  });
+
+  def('placaRio', 52, 30, 3, 1, (g) => {
+    R(g, '#6b4226', 10, 14, 3, 16); R(g, '#6b4226', 39, 14, 3, 16); R(g, '#8a5a34', 10, 14, 1, 16); R(g, '#8a5a34', 39, 14, 1, 16);
+    R(g, '#14213d', 0, 0, 52, 16); R(g, '#f6ecd9', 1, 1, 50, 14);
+    text(g, 'I', 5, 5, '#14213d', 2);
+    const hc = '#d94a3d', rows = ['01010', '11111', '11111', '01110', '00100'];
+    rows.forEach((r, y) => { for (let x = 0; x < 5; x++) if (r[x] === '1') R(g, hc, 14 + x * 2, 5 + y * 2, 2, 2); });
+    text(g, 'RIO', 28, 5, '#14213d', 2);
+  });
+
+  def('boia', 14, 12, 1, 0, (g) => {
+    const ell = (col, cx, cy, rx, ry) => { for (let y = -ry; y <= ry; y++) for (let x = -rx; x <= rx; x++) if ((x * x) / (rx * rx) + (y * y) / (ry * ry) <= 1) R(g, col, cx + x, cy + y, 1, 1); };
+    ell('#d94a3d', 7, 6, 6, 4); g.clearRect(5, 5, 4, 2);
+    R(g, '#ffffff', 3, 4, 2, 2); R(g, '#ffffff', 9, 7, 2, 2); R(g, '#ffffff', 10, 3, 1, 1);
   });
 
   def('banco', 26, 14, 2, 0, (g) => {
@@ -756,6 +764,7 @@
     lala: { tall: false, skin: '#e0b090', hair: 'long', hairC: '#c8703f', dress: true, dressC: '#2f5d46', shirt: '#f6ecd9', shorts: '#2f5d46', blush: true },
     celiane: { tall: false, skin: '#b98560', hair: 'long', hairC: '#4a2f26', dress: true, dressC: '#7a4a8c', shirt: '#f6e9d9', shorts: '#7a4a8c', blush: true },
     cleide: { tall: false, skin: '#c99872', hair: 'gray', dress: true, dressC: '#8a4a6a', shirt: '#f28fb1', shorts: '#8a4a6a', blush: true },
+    marcos: { tall: true, skin: '#b9784f', hair: 'short', hairC: '#2a2420', beard: true, beardC: '#3a2e2a', shirt: '#2c5aa0', shorts: '#f6ecd9', hat: '#f6ecd9', hatBand: '#2c5aa0' },
     ze: { tall: true, skin: '#a9704c', hair: 'short', hairC: '#3a2a22', beard: true, beardC: '#4a3a36', shirt: '#d9a441', shorts: '#6b4a2f', hat: '#d9b66a', hatBand: '#6b4226' },
     albano: { tall: true, skin: '#c99872', hair: 'gray', beard: true, beardC: '#e4e4ea', shirt: '#2c4a7a', stripes: '#f6f2e8', shorts: '#1d3557', hat: '#1d3557', hatBand: '#f4d35e' }
   };
